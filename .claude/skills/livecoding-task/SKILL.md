@@ -1,11 +1,11 @@
 ---
 name: livecoding-task
-description: Format and rules for live coding tasks in the interview trainer (react-interview/src/livecoding/tasks.ts) — task object, in-browser tests, reference solution, bilingual en block, and the mandatory self-check script. Use whenever adding, rewriting or debugging a live coding task, even if the user just says "add a task about debounce/curry/flatten" or "the tests in live coding are wrong".
+description: Format and rules for live coding tasks in the interview trainer (interview-trainer/src/livecoding/tasks.ts) — task object, in-browser tests, reference solution, bilingual en block, and the mandatory self-check script. Use whenever adding, rewriting or debugging a live coding task, even if the user just says "add a task about debounce/curry/flatten" or "the tests in live coding are wrong".
 ---
 
 # Live coding: task format
 
-The trainer (`react-interview/src/livecoding/LiveCoding.tsx`) shows the task,
+The trainer (`interview-trainer/src/livecoding/LiveCoding.tsx`) shows the task,
 gives the user an editor pre-filled with `starter`, runs the user's code with
 `new Function(code + "return " + fnName)` and executes every test against the
 returned function. Tasks live in `src/livecoding/tasks.ts` (the `TASKS`
@@ -69,7 +69,7 @@ defined at the top of tasks.ts — use them, don't add new helpers per task.
 
 ## Mandatory check
 
-Run from `react-interview/` after every change (also for a single task):
+Run from `interview-trainer/` after every change (also for a single task):
 
 ```bash
 node ../.claude/skills/livecoding-task/scripts/check-tasks.mjs          # all tasks

@@ -1,11 +1,11 @@
 ---
 name: interview-topic
-description: Page format for the interview trainer (react-interview) — interviewer's question → model answer → deep dive with live demos → "where they trip you up" traps. Use when creating or reworking ANY topic page in react-interview/src/topics/.
+description: Page format for the interview trainer (interview-trainer) — interviewer's question → model answer → deep dive with live demos → "where they trip you up" traps. Use when creating or reworking ANY topic page in interview-trainer/src/topics/.
 ---
 
 # Topic page format for the interview trainer
 
-Project: `react-interview/` (Vite + React). Every topic page is built as a
+Project: `interview-trainer/` (Vite + React). Every topic page is built as a
 "mini-interview" in a strict order. Reference sample: `src/topics/js/LetVarConst.tsx`.
 The user communicates in Russian; page content is bilingual RU/EN.
 
@@ -79,7 +79,7 @@ import { InterviewQuestion, ModelAnswer, SectionTitle, Gotchas } from "../Interv
   JS Core → React → Redux → ... → Тренировка → Разное).
 - Add 2–3 quiz questions for the new topic to `src/quiz/questions.ts`
   (format `{ t, q, o[4], a, e }`), keeping the topic order in the bank.
-- After changes: `cd react-interview && npm run build && npm test` — both
+- After changes: `cd interview-trainer && npm run build && npm test` — both
   green. `npm test` includes the TRANSLATION GUARD
   (`src/__tests__/translations.test.ts`): it fails if any page's
   `InterviewQuestion` or `ModelAnswer` lacks the `en` prop. A page without

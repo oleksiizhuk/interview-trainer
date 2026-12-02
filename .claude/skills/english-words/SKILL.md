@@ -1,6 +1,6 @@
 ---
 name: english-words
-description: How to add a new section of English vocabulary to the interview trainer (react-interview/src/english/units.ts) — the word-card format (ru, definition, register, examples, usage note with a trap, gap sentence), the story with [[key]] markers, and the guard test. Use whenever the user pastes a list of English words or phrases from their course ("Section 5", "новые слова", "добавь раздел по английскому") or asks to fix a word card.
+description: How to add a new section of English vocabulary to the interview trainer (interview-trainer/src/english/units.ts) — the word-card format (ru, definition, register, examples, usage note with a trap, gap sentence), the story with [[key]] markers, and the guard test. Use whenever the user pastes a list of English words or phrases from their course ("Section 5", "новые слова", "добавь раздел по английскому") or asks to fix a word card.
 ---
 
 # English vocabulary: adding a section
@@ -66,7 +66,7 @@ lexically distinct (not two cards both answering «up»).
 ## Check
 
 ```bash
-cd react-interview && npm test -- english   # data guard + render smoke test
+cd interview-trainer && npm test -- english   # data guard + render smoke test
 npm run build
 ```
 

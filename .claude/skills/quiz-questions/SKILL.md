@@ -1,11 +1,11 @@
 ---
 name: quiz-questions
-description: Format and rules for writing quiz questions for the interview trainer (react-interview/src/quiz/questions.ts). Use when adding questions for a new topic or growing the bank.
+description: Format and rules for writing quiz questions for the interview trainer (interview-trainer/src/quiz/questions.ts). Use when adding questions for a new topic or growing the bank.
 ---
 
 # Quiz: question format
 
-The bank is split by section: `react-interview/src/quiz/sections/{js,react,
+The bank is split by section: `interview-trainer/src/quiz/sections/{js,react,
 redux,native,graphql,ts,enginx,claude}.ts` — each exports an array
 (`JS_QUESTIONS`, `REACT_QUESTIONS`, …). `quiz/questions.ts` only concatenates
 them into `QUESTIONS` in section order. When adding questions, edit the
@@ -68,7 +68,7 @@ bank by section (separator comments `// ═══ SECTION ═══`), then by s
 ## After changes
 
 ```bash
-cd react-interview && npm run build   # a syntax error fails the build
+cd interview-trainer && npm run build   # a syntax error fails the build
 
 # Balance and validity check (rules 6-8):
 node -e "import('./src/quiz/questions.ts').then(({QUESTIONS})=>{

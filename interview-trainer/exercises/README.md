@@ -3,7 +3,7 @@
 Самостоятельные скрипты из ранних раундов подготовки. Запуск любого файла:
 
 ```bash
-node exercises/closure/closure.ts        # из react-interview/
+node exercises/closure/closure.ts        # из interview-trainer/
 ```
 
 Node ≥ 22.6 выполняет `.ts` напрямую (type stripping), ничего собирать не нужно.

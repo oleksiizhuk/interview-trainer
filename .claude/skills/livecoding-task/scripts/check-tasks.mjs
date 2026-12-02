@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Проверка задач live coding: эталонное решение обязано пройти свои же тесты,
 // плюс структурные проверки (уникальный id, fnName, полный en).
-// Запуск из react-interview/:  node ../.claude/skills/livecoding-task/scripts/check-tasks.mjs [id]
+// Запуск из interview-trainer/:  node ../.claude/skills/livecoding-task/scripts/check-tasks.mjs [id]
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 

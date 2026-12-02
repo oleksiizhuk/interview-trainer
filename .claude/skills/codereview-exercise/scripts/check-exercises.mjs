@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Проверка упражнений код-ревью: номера строк в issues попадают в code,
 // в code нет обратных кавычек и ${, у упражнения и каждой issue есть en.
-// Запуск из react-interview/:  node ../.claude/skills/codereview-exercise/scripts/check-exercises.mjs [id]
+// Запуск из interview-trainer/:  node ../.claude/skills/codereview-exercise/scripts/check-exercises.mjs [id]
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 

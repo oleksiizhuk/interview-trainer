@@ -1,20 +1,20 @@
 # Interview Trainer (React / JS)
 
-[![Deploy to GitHub Pages](https://github.com/oleksiizhuk/JS/actions/workflows/deploy.yml/badge.svg)](https://github.com/oleksiizhuk/JS/actions/workflows/deploy.yml)
+[![Deploy to GitHub Pages](https://github.com/oleksiizhuk/interview-trainer/actions/workflows/deploy.yml/badge.svg)](https://github.com/oleksiizhuk/interview-trainer/actions/workflows/deploy.yml)
 
-## 🌐 Live site: **https://oleksiizhuk.github.io/JS/**
+## 🌐 Live site: **https://oleksiizhuk.github.io/interview-trainer/**
 
 Prep materials for a senior React / React Native frontend interview, built as an
 interactive web app plus a set of notes and exercises. The app is bilingual
 (RU/EN toggle in the sidebar) and works straight from the browser — quiz, live
 coding and the code review trainer included, no install needed.
 
-## react-interview/ — the interview trainer (main app)
+## interview-trainer/ — the interview trainer (main app)
 
 Vite + React + TypeScript (strict). Run locally:
 
 ```bash
-cd react-interview
+cd interview-trainer
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # tsc --noEmit + production build
@@ -49,13 +49,13 @@ Sections:
 
 ## Other folders
 
-- `react-interview/exercises/` — standalone JS Core scripts (run with
-  `node exercises/<dir>/<file>.ts` from `react-interview/`): closures,
+- `interview-trainer/exercises/` — standalone JS Core scripts (run with
+  `node exercises/<dir>/<file>.ts` from `interview-trainer/`): closures,
   `this` / call-bind-apply, event loop ordering, Map/Set/WeakMap/WeakSet,
   promises (all / allSettled / any / race / withResolvers), prototypes,
   leetcode, `reverse-string`, plus the `js-core/JS-CORE.md` summary. See
   `exercises/README.md`
-- `react-interview/exercises/react-notes/prop-drilling.tsx` — a read-only
+- `interview-trainer/exercises/react-notes/prop-drilling.tsx` — a read-only
   note: prop drilling and 3 fixes (composition / context / store)
 - Plus a few legacy JS practice files in the repo root (TDZ, curry, recursion,
   linked list…) from earlier study rounds
@@ -69,8 +69,8 @@ Sections:
 
 The site auto-deploys to **GitHub Pages** on every push to `main`
 (`.github/workflows/deploy.yml`): `npm ci → npm test → npm run build` →
-publish `react-interview/dist`. Tests gate the deploy — a red build never
-ships. Production is served from `/JS/` (the repo name), configured via
+publish `interview-trainer/dist`. Tests gate the deploy — a red build never
+ships. Production is served from `/interview-trainer/` (the repo name), configured via
 `base` in `vite.config.ts`; local dev stays at the root.
 
 ## Development notes

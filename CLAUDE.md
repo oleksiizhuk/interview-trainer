@@ -9,7 +9,7 @@ the git-workflow skill).
 
 ## Structure
 
-- `react-interview/` — the Vite + React + **TypeScript (strict)** "interview
+- `interview-trainer/` — the Vite + React + **TypeScript (strict)** "interview
   trainer": topic pages with
   live demos, a quiz (10/20/50 questions, bank in `src/quiz/sections/*.ts`),
   live coding (`src/livecoding/`: in-browser editor, code runs via
@@ -26,7 +26,7 @@ the git-workflow skill).
   a hidden answer; ru + en fields on every point). The ENG tab always renders
   the English UI (RU/EN toggle lives in the RN tab only).
   New word lists → the english-words skill; guard: `english.test.tsx`.
-- `react-interview/exercises/` — standalone JS Core scripts from earlier study
+- `interview-trainer/exercises/` — standalone JS Core scripts from earlier study
   rounds, run with `node exercises/<dir>/<file>.ts`. Deliberately CommonJS
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy
   mode.
@@ -34,7 +34,7 @@ the git-workflow skill).
 ## Deployment
 
 Push to `main` = production deploy to GitHub Pages
-(https://oleksiizhuk.github.io/JS/) via `.github/workflows/deploy.yml`.
+(https://oleksiizhuk.github.io/interview-trainer/) via `.github/workflows/deploy.yml`.
 Details and git rules — in the git-workflow skill.
 
 ## Skills (MANDATORY to use)
@@ -46,7 +46,7 @@ Invoke the matching project skill BEFORE the task, every time: `interview-topic`
 
 ## Project rules
 
-- Register new topics in `react-interview/src/App.tsx` (SECTIONS), section
+- Register new topics in `interview-trainer/src/App.tsx` (SECTIONS), section
   order: JS Core → React → Redux → ... → Тренировка → Разное. The sidebar has
   two top tabs (RN = interview trainer, ENG = English) and section headers
   are accordions (the current topic's section opens automatically).

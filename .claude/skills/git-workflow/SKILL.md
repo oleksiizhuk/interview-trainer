@@ -1,20 +1,20 @@
 ---
 name: git-workflow
-description: Git rules for this repository (oleksiizhuk/JS) — commits, pushing, auto-deploy to GitHub Pages. Use for every commit/push and for any change that affects the deploy.
+description: Git rules for this repository (oleksiizhuk/interview-trainer) — commits, pushing, auto-deploy to GitHub Pages. Use for every commit/push and for any change that affects the deploy.
 ---
 
 # Git: repository rules
 
-Repository: `git@github.com:oleksiizhuk/JS.git`, single branch — `main`,
+Repository: `git@github.com:oleksiizhuk/interview-trainer.git`, single branch — `main`,
 which is also production: **every push to main auto-deploys the site** to
-GitHub Pages → https://oleksiizhuk.github.io/JS/ (workflow
+GitHub Pages → https://oleksiizhuk.github.io/interview-trainer/ (workflow
 `.github/workflows/deploy.yml`: `npm ci → npm test → npm run build` →
-publish `react-interview/dist`). Red tests = no deploy.
+publish `interview-trainer/dist`). Red tests = no deploy.
 
 ## Mandatory gate before committing
 
 ```bash
-cd react-interview && npm run build && npm test
+cd interview-trainer && npm run build && npm test
 ```
 
 Both green — commit away. Pushing with broken tests is pointless: CI reruns
@@ -51,8 +51,8 @@ Claude-Session: https://claude.ai/code/session_...
   lost.
 - Don't commit `node_modules/`, `dist/`, `.idea/`, `.DS_Store` — they're in
   `.gitignore`; if `git status` shows them, the ignore setup is broken.
-- Don't change `base: '/JS/'` in `react-interview/vite.config.ts` or the
-  `react-interview/dist` path in the workflow — Pages depends on them.
+- Don't change `base: '/interview-trainer/'` in `interview-trainer/vite.config.ts` or the
+  `interview-trainer/dist` path in the workflow — Pages depends on them.
   Renaming the repository = update the base, the README links and the badge.
 
 ## After pushing
@@ -60,9 +60,9 @@ Claude-Session: https://claude.ai/code/session_...
 A push triggers the deploy (~40–60 s). For significant changes, verify:
 
 ```bash
-gh run list --repo oleksiizhuk/JS --limit 1        # workflow status
-gh run watch <id> --repo oleksiizhuk/JS --exit-status
-curl -s -o /dev/null -w "%{http_code}" https://oleksiizhuk.github.io/JS/
+gh run list --repo oleksiizhuk/interview-trainer --limit 1        # workflow status
+gh run watch <id> --repo oleksiizhuk/interview-trainer --exit-status
+curl -s -o /dev/null -w "%{http_code}" https://oleksiizhuk.github.io/interview-trainer/
 ```
 
 ## When to commit
