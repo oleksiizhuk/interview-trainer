@@ -80,9 +80,26 @@ import LiveCoding from "./livecoding/LiveCoding";
 import ClaudeAi from "./topics/ClaudeAi";
 import EnglishTrainer from "./english/EnglishTrainer";
 
+import HowToPass from "./topics/assessment/HowToPass";
+import AssessmentTest from "./topics/assessment/AssessmentTest";
+import MyStories from "./topics/assessment/MyStories";
+import Behavioral from "./topics/assessment/Behavioral";
+import Leadership from "./topics/assessment/Leadership";
+import Stakeholders from "./topics/assessment/Stakeholders";
+import ProblemsSolved from "./topics/assessment/ProblemsSolved";
+import AiInDev from "./topics/assessment/AiInDev";
+import AiFeatures from "./topics/assessment/AiFeatures";
+import RnArchitecture from "./topics/assessment/RnArchitecture";
+import NewArchitecture from "./topics/assessment/NewArchitecture";
+import RnPerformance from "./topics/assessment/RnPerformance";
+import ReleaseQuality from "./topics/assessment/ReleaseQuality";
+import MobileSecurity from "./topics/assessment/MobileSecurity";
+import MobileSystemDesign from "./topics/assessment/MobileSystemDesign";
+
 type Topic = { id: string; title: string; title_en?: string; C: ComponentType };
-type Section = { name: string; name_en?: string; topics: Topic[] };
-type Mode = "rn" | "eng";
+type Mode = "rn" | "eng" | "assess";
+// mode — в каком верхнем табе живёт секция (по умолчанию RN)
+type Section = { name: string; name_en?: string; mode?: Mode; topics: Topic[] };
 
 const SECTIONS: Section[] = [
   {
@@ -195,6 +212,7 @@ const SECTIONS: Section[] = [
   {
     name: "English",
     name_en: "English",
+    mode: "eng",
     topics: [
       { id: "english-vocab", title: "🇬🇧 Словарь курса: Sections 2–5", title_en: "🇬🇧 Course vocabulary: Sections 2–5", C: EnglishTrainer },
     ],
@@ -204,27 +222,80 @@ const SECTIONS: Section[] = [
     name_en: "Misc",
     topics: [{ id: "claude-ai", title: "Claude AI 🤖", C: ClaudeAi }],
   },
+
+  // ═══ Таб ASSESS: подготовка к senior-ассессменту (панель из 3 интервьюеров) ═══
+  {
+    name: "Ассессмент",
+    name_en: "Assessment",
+    mode: "assess",
+    topics: [
+      { id: "as-howto", title: "🧭 Как пройти ассессмент", title_en: "🧭 How to pass the assessment", C: HowToPass },
+      { id: "as-test", title: "🎯 Тест ассессмента", title_en: "🎯 Assessment test", C: AssessmentTest },
+      { id: "as-stories", title: "📝 Мои истории (STAR)", title_en: "📝 My stories (STAR)", C: MyStories },
+    ],
+  },
+  {
+    name: "Soft skills",
+    mode: "assess",
+    topics: [
+      { id: "as-behavioral", title: "Behavioral и STAR", title_en: "Behavioral & STAR", C: Behavioral },
+      { id: "as-leadership", title: "Лидерство и менторство", title_en: "Leadership & mentoring", C: Leadership },
+      { id: "as-stakeholders", title: "Коммуникация и конфликты", title_en: "Communication & conflicts", C: Stakeholders },
+      { id: "as-problems", title: "Проблемы и как я их решал ⭐", title_en: "Problems I solved ⭐", C: ProblemsSolved },
+    ],
+  },
+  {
+    name: "AI",
+    mode: "assess",
+    topics: [
+      { id: "as-ai-dev", title: "AI в разработке ⭐", title_en: "AI in development ⭐", C: AiInDev },
+      { id: "as-ai-features", title: "AI-фичи в RN-приложении", title_en: "AI features in a RN app", C: AiFeatures },
+    ],
+  },
+  {
+    name: "Senior RN",
+    mode: "assess",
+    topics: [
+      { id: "as-architecture", title: "Архитектура большого приложения", title_en: "Large app architecture", C: RnArchitecture },
+      { id: "as-newarch", title: "New Architecture и Hermes", title_en: "New Architecture & Hermes", C: NewArchitecture },
+      { id: "as-perf", title: "Performance: поиск и фиксы", title_en: "Performance: find & fix", C: RnPerformance },
+      { id: "as-release", title: "Релизы, OTA и качество", title_en: "Releases, OTA & quality", C: ReleaseQuality },
+      { id: "as-security", title: "Безопасность мобилки", title_en: "Mobile security", C: MobileSecurity },
+      { id: "as-sysdesign", title: "Mobile system design", C: MobileSystemDesign },
+    ],
+  },
 ];
 
 const ALL_TOPICS = SECTIONS.flatMap((s) => s.topics);
 const sectionOf = (topicId: string) => SECTIONS.find((s) => s.topics.some((t) => t.id === topicId))?.name ?? "";
 
-// Два верхних таба: RN — собес-тренажёр (с переключателем RU/EN),
-// ENG — тренажёр английского (язык интерфейса там не нужен).
-const MODES: { id: Mode; label: string; sections: Section[] }[] = [
-  { id: "rn", label: "RN", sections: SECTIONS.filter((s) => s.name !== "English") },
-  { id: "eng", label: "ENG", sections: SECTIONS.filter((s) => s.name === "English") },
-];
-const modeOf = (id: string): Mode => (MODES[1].sections.some((s) => s.topics.some((t) => t.id === id)) ? "eng" : "rn");
+// Верхние табы: RN — собес-тренажёр (с переключателем RU/EN),
+// ENG — тренажёр английского (язык интерфейса там не нужен),
+// ASSESS — подготовка к senior-ассессменту (с переключателем RU/EN).
+const sectionMode = (s: Section): Mode => s.mode ?? "rn";
+const MODES: { id: Mode; label: string; sections: Section[] }[] = (["rn", "eng", "assess"] as const).map((id) => ({
+  id,
+  label: id.toUpperCase(),
+  sections: SECTIONS.filter((s) => sectionMode(s) === id),
+}));
+const modeOf = (id: string): Mode => {
+  const section = SECTIONS.find((s) => s.topics.some((t) => t.id === id));
+  return section ? sectionMode(section) : "rn";
+};
+const MODE_TITLE: Record<Mode, { ru: string; en: string }> = {
+  rn: { ru: "Собес-тренажёр", en: "Interview Trainer" },
+  eng: { ru: "English", en: "English" },
+  assess: { ru: "Ассессмент", en: "Assessment" },
+};
 
 export default function App() {
   const [topicId, setTopicId] = useState("letvarconst");
   const [lang, setLang] = useState<Lang>("ru");
-  const [lastTopic, setLastTopic] = useState<Record<Mode, string>>({ rn: "letvarconst", eng: "english-vocab" }); // куда вернуться при смене таба
+  const [lastTopic, setLastTopic] = useState<Record<Mode, string>>({ rn: "letvarconst", eng: "english-vocab", assess: "as-howto" }); // куда вернуться при смене таба
   const mode = modeOf(topicId);
-  const isRn = mode === "rn";
-  // Таб ENG — всегда английский интерфейс (RU/EN живёт только в RN)
-  const uiLang: Lang = isRn ? lang : "en";
+  const hasLangToggle = mode !== "eng";
+  // Таб ENG — всегда английский интерфейс (RU/EN — в табах RN и ASSESS)
+  const uiLang: Lang = hasLangToggle ? lang : "en";
   const modeSections = MODES.find((m) => m.id === mode)?.sections ?? [];
   const [menuOpen, setMenuOpen] = useState(false); // мобильное меню (≤768px)
   // Секции сайдбара — аккордеон: открыта та, где текущая тема, остальные по клику
@@ -279,7 +350,7 @@ export default function App() {
         </button>
         <span className="topbar-title">{title}</span>
         {modeTabs("topbar-modes")}
-        {isRn && (
+        {hasLangToggle && (
           <button className="topbar-lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")}>
             {lang.toUpperCase()}
           </button>
@@ -288,8 +359,8 @@ export default function App() {
       {menuOpen && <div className="backdrop" onClick={() => setMenuOpen(false)} />}
       <nav className={"sidebar" + (menuOpen ? " open" : "")}>
         {modeTabs("mode-tabs")}
-        <h2>{isRn ? (lang === "en" ? "Interview Trainer" : "Собес-тренажёр") : "English"}</h2>
-        {isRn && (
+        <h2>{MODE_TITLE[mode][uiLang]}</h2>
+        {hasLangToggle && (
           <div className="lang-toggle">
             {(["ru", "en"] as const).map((l) => (
               <button

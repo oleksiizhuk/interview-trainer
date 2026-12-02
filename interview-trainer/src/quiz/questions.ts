@@ -10,6 +10,10 @@ import { GRAPHQL_QUESTIONS } from "./sections/graphql.ts";
 import { TS_QUESTIONS } from "./sections/ts.ts";
 import { ENGINX_QUESTIONS } from "./sections/enginx.ts";
 import { CLAUDE_QUESTIONS } from "./sections/claude.ts";
+import { SENIOR_ARCH_QUESTIONS } from "./sections/senior-arch.ts";
+import { SENIOR_OPS_QUESTIONS } from "./sections/senior-ops.ts";
+import { AI_QUESTIONS } from "./sections/ai.ts";
+import { SOFT_QUESTIONS } from "./sections/soft.ts";
 
 import type { Question } from "./types";
 
@@ -22,4 +26,9 @@ export const QUESTIONS: Question[] = [
   ...TS_QUESTIONS,
   ...ENGINX_QUESTIONS,
   ...CLAUDE_QUESTIONS,
+  // ассессмент (таб ASSESS)
+  ...SENIOR_ARCH_QUESTIONS,
+  ...SENIOR_OPS_QUESTIONS,
+  ...SOFT_QUESTIONS,
+  ...AI_QUESTIONS,
 ];

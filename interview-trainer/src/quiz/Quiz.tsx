@@ -61,6 +61,9 @@ const SECTION_LABELS: Record<string, string> = {
   TS: "TypeScript",
   EnginX: "EnginX (практики)",
   Claude: "Claude AI 🤖",
+  Senior: "Senior RN 🧱",
+  Soft: "Soft skills 🤝",
+  AI: "AI в разработке 🤖",
 };
 const ALL_SECTIONS = [...new Set(QUESTIONS.map(sectionOf))];
 
@@ -132,14 +135,22 @@ const SIZES = [{ n: 10 }, { n: 20 }, { n: 50 }];
 
 type Answer = { q: Question; ok: boolean };
 
-export default function Quiz() {
+type QuizProps = {
+  // Какие секции предлагать (по умолчанию — все). Тест ассессмента сужает список.
+  only?: string[];
+  // Какие из них отмечены на старте (по умолчанию — все предложенные)
+  checked?: string[];
+};
+
+export default function Quiz({ only, checked }: QuizProps) {
   const lang = useLang();
   const T = UI[lang];
+  const offered = only ? only.filter((s) => ALL_SECTIONS.includes(s)) : ALL_SECTIONS;
   const [quiz, setQuiz] = useState<Question[] | null>(null);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [sections, setSections] = useState<string[]>(ALL_SECTIONS);
+  const [sections, setSections] = useState<string[]>(checked ? offered.filter((s) => checked.includes(s)) : offered);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
@@ -167,7 +178,7 @@ export default function Quiz() {
       <>
         <div className="card">
           <h3>{T.pickTopics}</h3>
-          {ALL_SECTIONS.map((s) => (
+          {offered.map((s) => (
             <label key={s} style={{ display: "block", padding: "4px 0", cursor: "pointer" }}>
               <input
                 type="checkbox"

@@ -6,7 +6,7 @@ description: Format and rules for writing quiz questions for the interview train
 # Quiz: question format
 
 The bank is split by section: `interview-trainer/src/quiz/sections/{js,react,
-redux,native,graphql,ts,enginx,claude}.ts` — each exports an array
+redux,native,graphql,ts,enginx,claude,senior-arch,senior-ops,soft,ai}.ts` — each exports an array
 (`JS_QUESTIONS`, `REACT_QUESTIONS`, …). `quiz/questions.ts` only concatenates
 them into `QUESTIONS` in section order. When adding questions, edit the
 relevant section file; a new section = a new file + an import in
@@ -35,7 +35,8 @@ are in Russian in the ru fields, English in `en`.
 
 ## Sections (the `t` prefix)
 
-`JS`, `React`, `Redux`, `Native`, `GraphQL`, `TS`, `EnginX`, `Claude` — add
+`JS`, `React`, `Redux`, `Native`, `GraphQL`, `TS`, `EnginX`, `Claude`,
+`Senior`, `Soft`, `AI` (the last three feed the ASSESS tab test) — add
 new sections to `SECTION_LABELS` in Quiz.tsx as well. Group questions in the
 bank by section (separator comments `// ═══ SECTION ═══`), then by subtopic.
 

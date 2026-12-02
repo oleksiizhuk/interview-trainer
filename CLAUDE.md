@@ -24,8 +24,15 @@ the git-workflow skill).
   grammar (`grammar.ts`: C1 constructions from the unit text, keyed by unit
   id — quote with `**highlight**`, rule, pattern, examples, trap, task with
   a hidden answer; ru + en fields on every point). The ENG tab always renders
-  the English UI (RU/EN toggle lives in the RN tab only).
+  the English UI (the RU/EN toggle lives in the RN and ASSESS tabs).
   New word lists → the english-words skill; guard: `english.test.tsx`.
+  The ASSESS tab (`src/topics/assessment/`): senior-assessment prep for a
+  panel of 3 interviewers — how to pass it (HowToPass), the assessment test
+  (Quiz limited to assessment sections + oral mock panel with a timer,
+  open questions in `mockQuestions.ts`), My stories (STAR builder,
+  localStorage), Soft skills, AI, Senior RN pages. Quiz banks: `soft.ts`,
+  `ai.ts`, `senior-arch.ts`, `senior-ops.ts` (prefixes `Soft`, `AI`,
+  `Senior`). Sections pick their tab via `mode` in SECTIONS.
 - `interview-trainer/exercises/` — standalone JS Core scripts from earlier study
   rounds, run with `node exercises/<dir>/<file>.ts`. Deliberately CommonJS
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy
@@ -48,7 +55,8 @@ Invoke the matching project skill BEFORE the task, every time: `interview-topic`
 
 - Register new topics in `interview-trainer/src/App.tsx` (SECTIONS), section
   order: JS Core → React → Redux → ... → Тренировка → Разное. The sidebar has
-  two top tabs (RN = interview trainer, ENG = English) and section headers
+  three top tabs (RN = interview trainer, ENG = English, ASSESS = senior
+  assessment prep; a section's tab is its `mode` field) and section headers
   are accordions (the current topic's section opens automatically).
 - Add 2–3 questions for every new topic to `src/quiz/questions.ts`
   ({ t, q, o[4], a, e }), keeping the topic order in the bank.
