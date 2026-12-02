@@ -380,6 +380,7 @@ export default function Lifecycle() {
         <h3>
           <L ru="Порядок вызовов: что первое, что второе…" en="Call order: what happens first, what's next…" />
         </h3>
+        <div style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>
           <thead>
             <tr style={{ textAlign: "left", background: "#eef2ff" }}>
@@ -404,17 +405,14 @@ export default function Lifecycle() {
               <tr key={i} style={{ borderTop: "1px solid #e3e5ec" }}>
                 {row.map((cell, j) => (
                   <td key={j} style={{ padding: "6px 10px", fontFamily: j ? "monospace" : "inherit", fontSize: 13 }}>
-                    {j === 1 || j === 4
-                      ? cell === "→ React пишет в DOM"
-                        ? <L ru={cell} en="→ React writes to the DOM" />
-                        : cell
-                      : cell}
+                    {cell === "→ React пишет в DOM" ? <L ru={cell} en="→ React writes to the DOM" /> : cell}
                   </td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
         <p className="hint">
           <L
             ru="Хуки-эквиваленты: didMount ≈ useEffect [] (но позже по таймингу), didUpdate ≈ useEffect [deps], willUnmount ≈ cleanup, shouldComponentUpdate ≈ React.memo, getSnapshotBeforeUpdate ≈ useLayoutEffect. Аналога error boundary в хуках НЕТ — только класс или react-error-boundary."

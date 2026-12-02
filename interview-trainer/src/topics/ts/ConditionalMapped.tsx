@@ -13,7 +13,7 @@ export default function ConditionalMapped() {
             "A <b>mapped type</b> iterates over the keys of another type —
             {"{ [K in keyof T]: ... }"} — transforming each property: make
             them optional, readonly, rename via as, change value types;
-            Partial and Readonly are exactly this. A <b>conditional type</b>
+            Partial and Readonly are exactly this. A <b>conditional type</b>{" "}
             is an if at the type level — T extends U ? X : Y — with
             <b> infer</b> to extract pieces (that's how ReturnType is built),
             and it <b>distributes</b> over unions: Exclude filters a union by

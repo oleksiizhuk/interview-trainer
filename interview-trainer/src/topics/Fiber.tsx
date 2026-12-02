@@ -14,7 +14,7 @@ export default function Fiber() {
             v16. The old stack reconciler walked the tree <b>recursively</b>:
             once a render started, it couldn't stop until the whole tree was
             done — a heavy update froze the main thread and input. Fiber
-            re-implements the same work as a <b>linked list of fiber nodes</b>
+            re-implements the same work as a <b>linked list of fiber nodes</b>{" "}
             (child / sibling / return): each fiber is one <b>unit of work</b>.
             In a concurrent render — transitions, deferred values — React can
             pause after any unit, yield the thread to urgent work like typing

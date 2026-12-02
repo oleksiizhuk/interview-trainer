@@ -21,7 +21,7 @@ export default function EventLoop() {
             There's a call stack and two queues: <b>microtasks</b> —
             Promise.then, queueMicrotask, code after await — and
             <b> macrotasks</b> — setTimeout, setInterval, I/O, events. The
-            cycle: run all synchronous code → drain the <b>entire</b>
+            cycle: run all synchronous code → drain the <b>entire</b>{" "}
             microtask queue, including tasks created along the way → take
             <b> one</b> macrotask → drain microtasks again → repeat.
             Consequences: setTimeout(fn, 0) isn't "immediately" but "after all
@@ -142,12 +142,12 @@ Promise.resolve()
   .then(() => console.log("микро 2"))
   .then(() => console.log("микро 3"));
 // каждая .then создаёт НОВУЮ микротаску — но все они успеют до макро`}
-        run={(log) => {
-          setTimeout(() => log("макро"), 0);
+        run={(log, t) => {
+          setTimeout(() => log(t("макро", "macro")), 0);
           Promise.resolve()
-            .then(() => log("микро 1"))
-            .then(() => log("микро 2"))
-            .then(() => log("микро 3"));
+            .then(() => log(t("микро 1", "micro 1")))
+            .then(() => log(t("микро 2", "micro 2")))
+            .then(() => log(t("микро 3", "micro 3")));
         }}
         hint="Очередь микротасок опустошается ДО КОНЦА, включая свежесозданные. Бесконечная цепочка микротасок заморозила бы страницу — макротаски до неё бы не дошли."
         en={{

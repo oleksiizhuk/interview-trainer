@@ -77,7 +77,10 @@ console.log(again === m);      // true — тот же инстанс из modul
         run={(log) => {
           const src =
             "export let count = 0; export const inc = () => { count++; };";
-          const url = "data:text/javascript," + encodeURIComponent(src);
+          // уникальный #fragment на каждый клик: иначе модуль из module map
+          // переживёт прошлый запуск и повторный ▶ покажет 1, 2, 2 вместо 0, 1, 1
+          const url =
+            "data:text/javascript," + encodeURIComponent(src) + "#run" + Date.now();
           type CounterModule = { count: number; inc: () => void };
           const dynamicImport = new Function("u", "return import(u)") as (
             u: string

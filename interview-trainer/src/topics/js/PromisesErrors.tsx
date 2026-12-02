@@ -73,21 +73,21 @@ Promise.race([ok("быстрый", 5), ok("медленный", 50)])
 
 Promise.any([fail("e1", 5), ok("первый успешный", 20)])
   .then(r => console.log("any:", r));`}
-        run={(log) => {
+        run={(log, t) => {
           const ok = (v: string, ms: number) =>
             new Promise<string>((r) => setTimeout(() => r(v), ms));
           const fail = (e: string, ms: number) =>
             new Promise<never>((_, rj) => setTimeout(() => rj(new Error(e)), ms));
-          Promise.all([ok("A", 10), fail("бум", 5)])
+          Promise.all([ok("A", 10), fail(t("бум", "boom"), 5)])
             .then((r) => log("all:", r))
-            .catch((e) => log("all ОТВАЛИЛСЯ:", e.message));
-          Promise.allSettled([ok("A", 10), fail("бум", 5)]).then((r) =>
+            .catch((e) => log(t("all ОТВАЛИЛСЯ:", "all FAILED:"), e.message));
+          Promise.allSettled([ok("A", 10), fail(t("бум", "boom"), 5)]).then((r) =>
             log("allSettled:", r.map((x) => x.status))
           );
-          Promise.race([ok("быстрый", 5), ok("медленный", 50)]).then((r) =>
+          Promise.race([ok(t("быстрый", "fast"), 5), ok(t("медленный", "slow"), 50)]).then((r) =>
             log("race:", r)
           );
-          Promise.any([fail("e1", 5), ok("первый успешный", 20)]).then((r) =>
+          Promise.any([fail("e1", 5), ok(t("первый успешный", "first success"), 20)]).then((r) =>
             log("any:", r)
           );
         }}
@@ -126,16 +126,16 @@ Promise.any([fail("e1", 5), ok("first success", 20)])
   await Promise.all(["a", "b", "c"].map(n => load(n, 60))); // ✅ разом
   console.log("параллельно ~", Date.now() - t2, "мс");
 })();`}
-        run={(log) => {
+        run={(log, t) => {
           const load = (name: string, ms: number) =>
             new Promise<string>((r) => setTimeout(() => r(name), ms));
           (async () => {
             const t1 = Date.now();
             for (const n of ["a", "b", "c"]) await load(n, 60);
-            log("последовательно ~", Date.now() - t1, "мс");
+            log(t("последовательно ~", "sequential ~"), Date.now() - t1, t("мс", "ms"));
             const t2 = Date.now();
             await Promise.all(["a", "b", "c"].map((n) => load(n, 60)));
-            log("параллельно ~", Date.now() - t2, "мс");
+            log(t("параллельно ~", "parallel ~"), Date.now() - t2, t("мс", "ms"));
           })();
         }}
         hint="~180мс против ~60мс. Await в цикле оправдан, только если следующий запрос зависит от предыдущего — иначе Promise.all."
@@ -178,7 +178,7 @@ function handle(err) {
 console.log(handle(new ValidationError("email")));
 console.log(handle(new ApiError("Server down", 503)));
 console.log(handle(new ApiError("Not found", 404)));`}
-        run={(log) => {
+        run={(log, t) => {
           class ApiError extends Error {
             status: number;
             constructor(message: string, status: number) {
@@ -190,18 +190,18 @@ console.log(handle(new ApiError("Not found", 404)));`}
           class ValidationError extends Error {
             field: string;
             constructor(field: string) {
-              super("Некорректное поле: " + field);
+              super(t("Некорректное поле: ", "Invalid field: ") + field);
               this.name = "ValidationError";
               this.field = field;
             }
           }
           function handle(err: Error) {
             if (err instanceof ValidationError)
-              return "показать подсветку поля " + err.field;
+              return t("показать подсветку поля ", "highlight field ") + err.field;
             if (err instanceof ApiError)
               return err.status >= 500
-                ? "повторить запрос"
-                : "показать текст ошибки";
+                ? t("повторить запрос", "retry the request")
+                : t("показать текст ошибки", "show the error text");
             throw err;
           }
           log(handle(new ValidationError("email")));

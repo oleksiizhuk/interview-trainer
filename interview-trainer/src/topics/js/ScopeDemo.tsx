@@ -17,7 +17,7 @@ export default function ScopeDemo() {
       <ModelAnswer
         en={
           <>
-            "Three levels: <b>global</b>, <b>function</b> and <b>block</b>
+            "Three levels: <b>global</b>, <b>function</b> and <b>block</b>{" "}
             scope (for let/const), plus each ES module has its own scope.
             Scope in JS is <b>lexical</b>, i.e. static: where a variable is
             accessible is determined by <b>where the code is written</b>, not
@@ -25,13 +25,13 @@ export default function ScopeDemo() {
             chain</b> — inside out, stopping at the first match; inner
             declarations shadow outer ones. Closures are a direct consequence
             of lexical scope: a function permanently keeps access to the
-            environment where it was created. Important contrast: <b>this</b>
+            environment where it was created. Important contrast: <b>this</b>{" "}
             works the opposite way — it's determined by the call site, except
             arrow functions, whose this is lexical."
           </>
         }
       >
-        «Три уровня: <b>глобальный</b>, <b>функциональный</b> и <b>блочный</b>
+        «Три уровня: <b>глобальный</b>, <b>функциональный</b> и <b>блочный</b>{" "}
         (для let/const), плюс у каждого ES-модуля свой скоуп. Скоуп в JS
         <b> лексический</b>, то есть статический: где переменная доступна,
         определяется <b>местом написания</b> кода, а не местом вызова. Поиск
@@ -55,13 +55,13 @@ function outer() {
   inner();  // что выведет?
 }
 outer();`}
-        run={(log) => {
-          const x = "глобальный";
+        run={(log, t) => {
+          const x = t("глобальный", "global");
           function inner() {
             log(x);
           }
           function outer() {
-            const x = "локальный outer";
+            const x = t("локальный outer", "outer's local");
             inner();
           }
           outer();
@@ -94,12 +94,12 @@ function f() {
   console.log(v);
 }
 f();`}
-        run={(log) => {
-          const v = "уровень 1";
+        run={(log, t) => {
+          const v = t("уровень 1", "level 1");
           function f() {
-            const v = "уровень 2";
+            const v = t("уровень 2", "level 2");
             {
-              const v = "уровень 3";
+              const v = t("уровень 3", "level 3");
               log(v);
             }
             log(v);

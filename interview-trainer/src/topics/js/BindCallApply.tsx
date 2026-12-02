@@ -54,12 +54,12 @@ console.log(hi.call(user, "Привет", "!"));   // вызов сразу, arg
 console.log(hi.apply(user, ["Hello", "?"])); // вызов сразу, args массивом
 const bound = hi.bind(user, "Yo");           // НЕ вызывает — возвращает функцию
 console.log(bound("."));                     // прибитый this + partial application`}
-        run={(log) => {
+        run={(log, t) => {
           const user = { name: "Olex" };
           function hi(this: { name: string }, greeting: string, mark: string) {
             return greeting + ", " + this.name + mark;
           }
-          log(hi.call(user, "Привет", "!"));
+          log(hi.call(user, t("Привет", "Hi"), "!"));
           log(hi.apply(user, ["Hello", "?"]));
           const bound = hi.bind(user, "Yo");
           log(bound("."));
@@ -87,9 +87,9 @@ console.log(fn());                  // undefined — «голый» вызов
 console.log(fn.call(cat));          // 1) call
 console.log(cat.say.bind(cat)());   // 2) bind
 console.log((() => cat.say())());   // 3) обёртка: внутри вызов через точку`}
-        run={(log) => {
+        run={(log, t) => {
           const cat = {
-            name: "Барсик",
+            name: t("Барсик", "Whiskers"),
             say() {
               return this?.name;
             },

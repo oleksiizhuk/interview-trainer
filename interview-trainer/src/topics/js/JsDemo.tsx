@@ -20,10 +20,12 @@ function fmt(v: unknown) {
 // повторными обновлениями панели.
 // Языки: en = { title, code, hint } — опционально, без него показывается ru.
 export type Logger = (...args: unknown[]) => void;
+// t(ru, en) — выбрать строку под текущий язык, чтобы вывод совпадал с показанным кодом
+export type Translate = (ru: string, en: string) => string;
 export type DemoProps = {
   title: string;
   code: string;
-  run: (log: Logger) => void;
+  run: (log: Logger, t: Translate) => void;
   hint?: ReactNode;
   en?: { title?: string; code?: string; hint?: ReactNode };
 };
@@ -38,7 +40,7 @@ export function Demo({ title, code, run, hint, en }: DemoProps) {
     const out: string[] = [];
     const log: Logger = (...args) => out.push(args.map(fmt).join(" "));
     try {
-      run(log);
+      run(log, (ru, enText) => (lang === "en" ? enText : ru));
     } catch (e) {
       const err = e as Error;
       out.push(`💥 ${err.constructor.name}: ${err.message}`);

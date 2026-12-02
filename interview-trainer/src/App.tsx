@@ -79,10 +79,12 @@ import Quiz from "./quiz/Quiz";
 import LiveCoding from "./livecoding/LiveCoding";
 import ClaudeAi from "./topics/ClaudeAi";
 import EnglishTrainer from "./english/EnglishTrainer";
+import AiChat from "./ai/AiChat";
 
 import HowToPass from "./topics/assessment/HowToPass";
 import AssessmentTest from "./topics/assessment/AssessmentTest";
 import MyStories from "./topics/assessment/MyStories";
+import QuestionsAnswers from "./topics/assessment/QuestionsAnswers";
 import Behavioral from "./topics/assessment/Behavioral";
 import Leadership from "./topics/assessment/Leadership";
 import Stakeholders from "./topics/assessment/Stakeholders";
@@ -225,12 +227,13 @@ const SECTIONS: Section[] = [
 
   // ═══ Таб ASSESS: подготовка к senior-ассессменту (панель из 3 интервьюеров) ═══
   {
-    name: "Ассессмент",
-    name_en: "Assessment",
+    name: "С чего начать",
+    name_en: "Start here",
     mode: "assess",
     topics: [
       { id: "as-howto", title: "🧭 Как пройти ассессмент", title_en: "🧭 How to pass the assessment", C: HowToPass },
-      { id: "as-test", title: "🎯 Тест ассессмента", title_en: "🎯 Assessment test", C: AssessmentTest },
+      { id: "as-test", title: "🧪 Тест ассессмента", title_en: "🧪 Assessment test", C: AssessmentTest },
+      { id: "as-qa", title: "📖 Вопросы с ответами", title_en: "📖 Questions & answers", C: QuestionsAnswers },
       { id: "as-stories", title: "📝 Мои истории (STAR)", title_en: "📝 My stories (STAR)", C: MyStories },
     ],
   },
@@ -288,10 +291,22 @@ const MODE_TITLE: Record<Mode, { ru: string; en: string }> = {
   assess: { ru: "Ассессмент", en: "Assessment" },
 };
 
+// Тема — в hash (#as-test), язык — в localStorage: перезагрузка на телефоне
+// не выкидывает на «Let / var / const» и не сбрасывает RU/EN.
+const LANG_KEY = "ui-lang";
+const initialTopic = () => {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  return ALL_TOPICS.some((t) => t.id === id) ? id : "letvarconst";
+};
+const initialLang = (): Lang => (localStorage.getItem(LANG_KEY) === "en" ? "en" : "ru");
+
 export default function App() {
-  const [topicId, setTopicId] = useState("letvarconst");
-  const [lang, setLang] = useState<Lang>("ru");
-  const [lastTopic, setLastTopic] = useState<Record<Mode, string>>({ rn: "letvarconst", eng: "english-vocab", assess: "as-howto" }); // куда вернуться при смене таба
+  const [topicId, setTopicId] = useState(initialTopic);
+  const [lang, setLang] = useState<Lang>(initialLang);
+  // куда вернуться при смене таба
+  const [lastTopic, setLastTopic] = useState<Record<Mode, string>>(() => ({
+    rn: "letvarconst", eng: "english-vocab", assess: "as-howto", [modeOf(topicId)]: topicId,
+  }));
   const mode = modeOf(topicId);
   const hasLangToggle = mode !== "eng";
   // Таб ENG — всегда английский интерфейс (RU/EN — в табах RN и ASSESS)
@@ -299,7 +314,7 @@ export default function App() {
   const modeSections = MODES.find((m) => m.id === mode)?.sections ?? [];
   const [menuOpen, setMenuOpen] = useState(false); // мобильное меню (≤768px)
   // Секции сайдбара — аккордеон: открыта та, где текущая тема, остальные по клику
-  const [openSections, setOpenSections] = useState(() => new Set([sectionOf("letvarconst")]));
+  const [openSections, setOpenSections] = useState(() => new Set([sectionOf(topicId)]));
   const toggleSection = (name: string) =>
     setOpenSections((s) => { const n = new Set(s); n.has(name) ? n.delete(name) : n.add(name); return n; });
   const topic = ALL_TOPICS.find((t) => t.id === topicId) ?? ALL_TOPICS[0];
@@ -318,15 +333,33 @@ export default function App() {
   const pickMode = (m: Mode) => {
     if (m !== mode) pickTopic(lastTopic[m]);
   };
+  // RN | ENG — переключатель тренажёров; «Ассессмент» — отдельная кнопка,
+  // чтобы не выглядеть третьим «языком» в одном ряду с ENG.
   const modeTabs = (cls: string) => (
     <div className={cls}>
-      {MODES.map((m) => (
+      {MODES.filter((m) => m.id !== "assess").map((m) => (
         <button key={m.id} className={mode === m.id ? "active" : ""} onClick={() => pickMode(m.id)}>
           {m.label}
         </button>
       ))}
     </div>
   );
+  const assessButton = (cls: string, label: string) => (
+    <button
+      className={cls + (mode === "assess" ? " active" : "")}
+      aria-pressed={mode === "assess"}
+      onClick={() => pickMode("assess")}
+      title={MODE_TITLE.assess[uiLang]}
+    >
+      {label}
+    </button>
+  );
+  useEffect(() => {
+    window.history.replaceState(null, "", "#" + topicId);
+  }, [topicId]);
+  useEffect(() => {
+    localStorage.setItem(LANG_KEY, lang);
+  }, [lang]);
   useEffect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
     return () => document.body.classList.remove("menu-open");
@@ -350,18 +383,26 @@ export default function App() {
         </button>
         <span className="topbar-title">{title}</span>
         {modeTabs("topbar-modes")}
+        {assessButton("topbar-assess", "🎯")}
         {hasLangToggle && (
-          <button className="topbar-lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")}>
-            {lang.toUpperCase()}
+          <button
+            className="topbar-lang"
+            onClick={() => setLang(lang === "ru" ? "en" : "ru")}
+            aria-label={lang === "ru" ? "Язык: RU → EN" : "Language: EN → RU"}
+            title={lang === "ru" ? "Язык интерфейса" : "Interface language"}
+          >
+            🌐 {lang.toUpperCase()}
           </button>
         )}
       </header>
       {menuOpen && <div className="backdrop" onClick={() => setMenuOpen(false)} />}
       <nav className={"sidebar" + (menuOpen ? " open" : "")}>
         {modeTabs("mode-tabs")}
+        {assessButton("assess-btn", "🎯 " + MODE_TITLE.assess[uiLang])}
         <h2>{MODE_TITLE[mode][uiLang]}</h2>
         {hasLangToggle && (
-          <div className="lang-toggle">
+          <div className="lang-toggle" role="group" aria-label={uiLang === "en" ? "Language" : "Язык"}>
+            <span className="lang-label">🌐 {uiLang === "en" ? "Language" : "Язык"}</span>
             {(["ru", "en"] as const).map((l) => (
               <button
                 key={l}
@@ -404,6 +445,8 @@ export default function App() {
         {/* key заставляет демо размонтироваться при смене темы — чистый старт */}
         <Current key={topic.id} />
       </main>
+      {/* AI-помощник: знает текущую страницу, видит выделенный текст */}
+      <AiChat page={title} />
     </div>
     </LangContext.Provider>
   );

@@ -11,7 +11,7 @@ export default function StaticAnalysis() {
         en={
           <>
             "Static analysis is everything that finds problems <b>without
-            running the code</b>, and I stack several layers. <b>TypeScript</b>
+            running the code</b>, and I stack several layers. <b>TypeScript</b>{" "}
             — the strongest one: type errors, null-safety, dead branches.
             <b> ESLint</b> — rules about code correctness and patterns:
             unused vars, react-hooks/exhaustive-deps catching stale closures,
@@ -39,7 +39,7 @@ export default function StaticAnalysis() {
         <b> Prettier</b> — только форматирование, и он отделён намеренно:
         споры о стиле исчезают из ревью. Слои работают в три момента: в
         <b> редакторе</b> при наборе, на <b>pre-commit</b> через husky +
-        lint-staged — только по staged-файлам, поэтому быстро — и в <b>CI</b>
+        lint-staged — только по staged-файлам, поэтому быстро — и в <b>CI</b>{" "}
         как источник правды, потому что локальные хуки можно обойти. Сверху:
         <b> knip</b> находит мёртвый код и неиспользуемые экспорты/зависимости,
         <b> npm audit</b> и Dependabot следят за уязвимыми пакетами,

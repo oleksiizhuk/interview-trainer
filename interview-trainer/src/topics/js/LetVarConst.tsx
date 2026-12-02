@@ -103,13 +103,13 @@ arr = [9];           // TypeError: Assignment to constant variable`,
 }
 console.log(leaked);     // работает
 console.log(contained);  // ReferenceError`}
-        run={(log) => {
+        run={(log, t) => {
           if (true) {
-            var leaked = "я вытек из блока";
-            let contained = "я живу в блоке";
+            var leaked = t("я вытек из блока", "I leaked out of the block");
+            let contained = t("я живу в блоке", "I live inside the block");
           }
           log(leaked);
-          new Function("if (true) { let c = 1; } return c;")(); // ReferenceError
+          new Function("if (true) { let contained = 1; } return contained;")(); // ReferenceError
         }}
         hint="Блок {} для var — не граница, граница только функция. let/const живут строго в своём блоке."
         en={{

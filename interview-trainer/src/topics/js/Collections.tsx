@@ -27,7 +27,7 @@ export default function Collections() {
             for records with a known shape, and it's still the only one that
             serializes to JSON directly. <b>Set</b> is a collection of unique
             values — dedupe, membership checks, and it's the reason
-            [...new Set(arr)] is the idiomatic dedupe. <b>WeakMap/WeakSet</b>
+            [...new Set(arr)] is the idiomatic dedupe. <b>WeakMap/WeakSet</b>{" "}
             hold keys <b>weakly</b>: if nothing else references the object, it
             gets garbage collected together with its entry. They accept only
             objects as keys, aren't iterable and have no size — precisely
@@ -70,14 +70,14 @@ map.set(1, "число").set("1", "строка").set(keyObj, "объект ка
 console.log(map.size);
 console.log(map.get(1), map.get("1"), map.get(keyObj));
 console.log(map.get({ id: 1 }));   // другой объект → другая ссылка!`}
-        run={(log) => {
+        run={(log, t) => {
           const obj: Record<string, string> = {};
-          obj[1] = "число";
-          obj["1"] = "строка";
+          obj[1] = t("число", "number");
+          obj["1"] = t("строка", "string");
           log(obj);
           const map = new Map();
           const keyObj = { id: 1 };
-          map.set(1, "число").set("1", "строка").set(keyObj, "объект как ключ");
+          map.set(1, t("число", "number")).set("1", t("строка", "string")).set(keyObj, t("объект как ключ", "object as a key"));
           log(map.size);
           log(map.get(1), map.get("1"), map.get(keyObj));
           log(map.get({ id: 1 }));

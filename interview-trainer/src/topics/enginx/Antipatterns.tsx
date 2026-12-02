@@ -12,7 +12,7 @@ export default function Antipatterns() {
           <>
             "General ones first: <b>god object</b> — a 900-line component
             doing fetch, validation, three modals and analytics;
-            <b> copy-paste</b> instead of extraction; <b>magic values</b>
+            <b> copy-paste</b> instead of extraction; <b>magic values</b>{" "}
             scattered around; premature optimization; and its opposite —
             <b> the wrong abstraction</b>: a shared helper bent by flags for
             every caller, where duplication would be cheaper. React-specific

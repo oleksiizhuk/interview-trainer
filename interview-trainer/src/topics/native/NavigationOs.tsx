@@ -16,7 +16,7 @@ export default function NavigationOs() {
             navigation and route props, params via navigate('Screen',
             {"{ id }"}), typed with TypeScript. Expo Router adds file-based
             routing on top. Deep linking is configured declaratively.
-            For <b>OS-specific</b> code, three levels: the <b>Platform</b>
+            For <b>OS-specific</b> code, three levels: the <b>Platform</b>{" "}
             module — Platform.OS and Platform.select for small forks;
             <b> file extensions</b> — Button.ios.tsx / Button.android.tsx,
             the bundler picks automatically; and knowing platform behavioral

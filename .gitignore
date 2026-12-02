@@ -6,3 +6,8 @@ dist/
 
 # temporary agent worktrees
 .claude/worktrees/
+
+# секреты: .env никогда не коммитим, шаблон — .env.example
+.env
+.env.*
+!.env.example

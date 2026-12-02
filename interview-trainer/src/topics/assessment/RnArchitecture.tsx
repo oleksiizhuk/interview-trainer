@@ -211,6 +211,7 @@ export function useLogin() {
 
       <div className="card">
         <h3><L ru="Server state vs client state — таблица решений" en="Server state vs client state — a decision table" /></h3>
+        <div style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>
           <thead>
             <tr>
@@ -247,6 +248,7 @@ export function useLogin() {
             </tr>
           </tbody>
         </table>
+        </div>
         <p className="hint">
           <L
             ru="Главный аргумент на собесе: дублировать ответ API в Redux = вручную переизобретать кэш, инвалидацию и loading/error-флаги. Если в проекте уже RTK — берите RTK Query, чтобы не тащить вторую библиотеку; иначе TanStack Query."

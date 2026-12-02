@@ -21,9 +21,9 @@ export default function Coercion() {
             "Coercion is either <b>explicit</b> — Number(x), String(x),
             Boolean(x) — or <b>implicit</b>: in operators, in ==, in if
             conditions. Key rules: <b>plus</b> with a string concatenates, the
-            rest of arithmetic coerces to number; there are exactly <b>six</b>
+            rest of arithmetic coerces to number; there are exactly <b>six</b>{" "}
             falsy values — false, 0, empty string, null, undefined, NaN — and
-            any object, including empty [] and {"{}"}, is truthy. <b>==</b>
+            any object, including empty [] and {"{}"}, is truthy. <b>==</b>{" "}
             compares with coercion and is full of surprises ('' == 0 is true),
             so my rule is: always <b>===</b>, and the only == I allow is the
             <b> x == null</b> idiom — it catches both null and undefined.

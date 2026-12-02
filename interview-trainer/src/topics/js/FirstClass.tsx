@@ -55,15 +55,15 @@ function makeGreeter(name) {                     // функция как РЕЗ
 console.log(fn());
 console.log(callTwice(() => "🎲"));
 console.log(makeGreeter("Olex")());`}
-        run={(log) => {
+        run={(log, t) => {
           const fn = function () {
-            return "лежу в переменной";
+            return t("лежу в переменной", "I live in a variable");
           };
           function callTwice(f: () => string) {
             return [f(), f()];
           }
           function makeGreeter(name: string) {
-            return () => "Привет, " + name;
+            return () => t("Привет, ", "Hello, ") + name;
           }
           log(fn());
           log(callTwice(() => "🎲"));

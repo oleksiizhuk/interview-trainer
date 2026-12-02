@@ -12,7 +12,7 @@ export default function TypeVsInterface() {
           <>
             "For describing an object shape they're ~equivalent — both can be
             extended and implemented. The real differences: <b>type</b> can
-            express things interface can't — <b>unions</b>
+            express things interface can't — <b>unions</b>{" "}
             (A | B), primitives, tuples, mapped and conditional types;
             <b> interface</b> supports <b>declaration merging</b> — declaring
             it twice merges the members, which is how libraries let you

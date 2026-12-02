@@ -11,7 +11,7 @@ export default function QueryPage() {
         en={
           <>
             "Query is the <b>read</b> operation. I declare the fields I need —
-            the response mirrors that shape. Queries take <b>variables</b>
+            the response mirrors that shape. Queries take <b>variables</b>{" "}
             ($id: ID!), can alias fields, reuse field sets via
             <b> fragments</b>, and by convention are <b>idempotent</b> — no
             side effects, like GET in REST. Sibling query fields may resolve

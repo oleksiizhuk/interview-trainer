@@ -1,11 +1,12 @@
 // Тест ассессмента: 1) квиз с вариантами по senior-секциям (движок Quiz),
 // 2) устная тренировка — случайный открытый вопрос от одной из 3 персон,
 // таймер 2 минуты, затем ключевые тезисы и самооценка.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Quiz from "../../quiz/Quiz";
 import { useLang } from "../../LangContext";
 import { L } from "../InterviewBlocks";
 import { MOCK_QUESTIONS, type MockQuestion, type Persona } from "./mockQuestions";
+import { MOCK_ANSWERS } from "./mockAnswers";
 
 // Секции квиза для ассессмента: сначала новые senior-банки, потом базовые
 const ASSESSMENT_SECTIONS = ["Senior", "Soft", "AI", "Native", "EnginX", "React", "JS", "TS", "Redux", "GraphQL"];
@@ -32,6 +33,12 @@ function MockPanel() {
   const [revealed, setRevealed] = useState(false);
   const [grades, setGrades] = useState<Record<Grade, number>>({ ok: 0, partial: 0, miss: 0 });
   const [graded, setGraded] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  // На телефоне карточка вопроса ниже первого экрана — подкручиваем к ней
+  useEffect(() => {
+    if (current) cardRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [current]);
 
   useEffect(() => {
     if (!running) return;
@@ -104,9 +111,9 @@ function MockPanel() {
       </div>
 
       {current ? (
-        <div className="card">
+        <div className="card" ref={cardRef}>
           <p className="hint" style={{ marginTop: 0 }}>
-            <span className="badge">{t(PERSONA_LABEL[current.p])}</span>{" "}
+            <span className="badge" style={{ marginLeft: 0 }}>{t(PERSONA_LABEL[current.p])}</span>{" "}
             <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: left <= 20 ? "#e5484d" : undefined }}>
               ⏱ {mm}:{ss}
             </span>
@@ -133,6 +140,12 @@ function MockPanel() {
                   ))}
                 </ul>
               </div>
+              {MOCK_ANSWERS[current.q.en] && (
+                <details className="qa-item" style={{ marginBottom: 10 }}>
+                  <summary><L ru="📖 Полный ответ" en="📖 Full answer" /></summary>
+                  <div className="qa-body">{t(MOCK_ANSWERS[current.q.en])}</div>
+                </details>
+              )}
               {!graded ? (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button className="btn" onClick={() => grade("ok")}><L ru="✅ Всё сказал" en="✅ Covered it" /></button>

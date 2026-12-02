@@ -21,7 +21,7 @@ export default function ObjectsJs() {
             "Objects are compared and passed <b>by reference</b> —
             {" {} === {} "} is false, and assignment copies the reference, not
             the object. Copying: spread and Object.assign are <b>shallow</b>,
-            nested objects stay shared; deep copy — <b>structuredClone</b>
+            nested objects stay shared; deep copy — <b>structuredClone</b>{" "}
             (the old JSON.parse/stringify trick loses functions, Dates and
             undefined). A missing property is looked up through the
             <b> prototype chain</b> — that's how array methods work and how
@@ -122,11 +122,11 @@ console.log(dog.eats);               // найдено в прототипе!
 console.log(dog.walk());             // метод из прототипа
 console.log(Object.keys(dog));       // только СВОИ ключи
 console.log("eats" in dog);          // in смотрит и в прототип`}
-        run={(log) => {
+        run={(log, t) => {
           const animal = {
             eats: true,
             walk() {
-              return "иду";
+              return t("иду", "walking");
             },
           };
           const dog = Object.create(animal);

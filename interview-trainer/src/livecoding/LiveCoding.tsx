@@ -70,7 +70,7 @@ function withTimeout<T>(promise: Promise<T>): Promise<T> {
 }
 
 // результат одного теста (error — только при провале)
-type TestResult = { name: string; ok: boolean; error?: string };
+type TestResult = { name: string; nameEn?: string; ok: boolean; error?: string };
 
 export default function LiveCoding() {
   const lang = useLang();
@@ -80,7 +80,11 @@ export default function LiveCoding() {
   // отображаемые поля — в выбранном языке (task.en опционален)
   const tv = lang === "en" && task.en ? { ...task, ...task.en } : task;
 
-  const [code, setCode] = useState("");
+  const [rawCode, setCode] = useState("");
+  // Нетронутый стартовый код показываем на текущем языке (комментарий
+  // «// твой код» / «// your code»), правленый — как есть
+  const code =
+    rawCode === task.starter || rawCode === task.en.starter ? tv.starter : rawCode;
   const [results, setResults] = useState<TestResult[] | null>(null); // [{name, ok, error}]
   const [running, setRunning] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
@@ -153,9 +157,9 @@ export default function LiveCoding() {
     for (const t of task.tests) {
       try {
         await withTimeout(Promise.resolve(t.run(fn)));
-        out.push({ name: t.name, ok: true });
+        out.push({ name: t.name, nameEn: t.nameEn, ok: true });
       } catch (e) {
-        out.push({ name: t.name, ok: false, error: (e as Error).message });
+        out.push({ name: t.name, nameEn: t.nameEn, ok: false, error: (e as Error).message });
       }
       if (!alive()) return; // задачу переключили — не пишем результаты в чужой UI
       setResults([...out]); // показываем по мере выполнения (async-тесты)
@@ -247,7 +251,7 @@ export default function LiveCoding() {
                 className={r.ok ? "explain" : "redflag"}
                 style={{ marginTop: 6, padding: "6px 12px" }}
               >
-                {r.ok ? "✅" : "❌"} {r.name}
+                {r.ok ? "✅" : "❌"} {lang === "en" && r.nameEn ? r.nameEn : r.name}
                 {r.error && <span className="hint"> — {r.error}</span>}
               </div>
             ))}

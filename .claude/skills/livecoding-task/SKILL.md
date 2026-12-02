@@ -63,7 +63,8 @@ defined at the top of tasks.ts — use them, don't add new helpers per task.
 - **Bilingual**: the EN toggle swaps in `task.en` (`{...task, ...task.en}`),
   so every text field the page shows needs an `en` twin. Code in
   `en.starter`/`en.solution` is identical, only comments and messages are
-  translated. Test names stay as they are (mostly code already).
+  translated. A test whose `name` contains Russian text gets a `nameEn`
+  (shown in EN mode); names that are pure code need none.
 - No backticks or `${` inside the `starter`/`solution` template literals
   unless escaped — they terminate the literal.
 

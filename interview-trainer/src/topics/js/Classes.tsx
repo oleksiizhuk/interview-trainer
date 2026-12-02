@@ -21,7 +21,7 @@ export default function Classes() {
             Prototype, fields on the instance, and extends just wires the
             prototype chains. What they add on top: <b>strict mode</b> inside,
             no hoisting into a callable state (a class is in the TDZ),
-            <b> super</b> for the parent constructor and methods, <b>static</b>
+            <b> super</b> for the parent constructor and methods, <b>static</b>{" "}
             members and static blocks, and real <b>private fields</b> with #,
             which are enforced by the engine — unlike the underscore
             convention. Details worth mentioning: in a derived constructor you
@@ -62,11 +62,11 @@ console.log(Object.keys(a));                          // свои поля
 console.log(a.hasOwnProperty("walk"));                // метод не свой
 console.log(Object.getPrototypeOf(a) === Animal.prototype);
 console.log(typeof Animal);                           // класс — это функция!`}
-        run={(log) => {
+        run={(log, t) => {
           class Animal {
             legs = 4;
             walk() {
-              return "иду";
+              return t("иду", "walking");
             }
           }
           const a = new Animal();
@@ -107,10 +107,10 @@ console.log(c.inc());
 console.log(Object.keys(c));      // #count не видно вообще
 console.log(c._legacy);           // а это доступно всем
 console.log(Counter.has(c), Counter.has({}));`}
-        run={(log) => {
+        run={(log, t) => {
           class Counter {
             #count = 0;
-            _legacy = "просто конвенция";
+            _legacy = t("просто конвенция", "just a convention");
             inc() {
               return ++this.#count;
             }
@@ -157,7 +157,7 @@ class Child extends Base {
   init() { console.log("Child.init, value =", this.value); }
 }
 new Child();   // что выведет?`}
-        run={(log) => {
+        run={(log, t) => {
           class Base {
             constructor() {
               this.init();
@@ -167,7 +167,7 @@ new Child();   // что выведет?`}
             }
           }
           class Child extends Base {
-            value = "поле ребёнка";
+            value = t("поле ребёнка", "child's field");
             init() {
               log("Child.init, value =", this.value);
             }

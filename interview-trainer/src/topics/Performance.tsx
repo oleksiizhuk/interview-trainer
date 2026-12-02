@@ -75,7 +75,7 @@ export default function Performance() {
         ссылкам. Архитектура state: <b>colocation</b> — опустить state вниз,
         сузив зону ре-рендера, или children-композиция — дети, переданные
         снаружи, не рендерятся со своей обёрткой. Тяжёлые обновления:
-        useTransition/useDeferredValue. Длинные списки: <b>виртуализация</b>
+        useTransition/useDeferredValue. Длинные списки: <b>виртуализация</b>{" "}
         (react-window). Бандл: lazy + Suspense. Ну и React Compiler теперь
         автоматизирует мемоизацию. Red flag — начинать с «оберну всё в memo»:
         лечение симптома без диагноза.»

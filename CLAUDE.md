@@ -38,6 +38,14 @@ the git-workflow skill).
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy
   mode.
 
+- AI chat (`src/ai/AiChat.tsx`, floating "🤖" button on every tab): Claude
+  (`@anthropic-ai/sdk`, streaming) with the current page title and the
+  selected text as context. Key handling: in `npm run dev` the key comes from
+  `interview-trainer/.env` (`ANTHROPIC_API_KEY`, gitignored; template
+  `.env.example`) and is injected by the Vite dev proxy `/api/anthropic` —
+  never a `VITE_` var, never in the bundle. On GitHub Pages there is no server,
+  so the user enters their own key in the chat (stored in localStorage only).
+
 ## Deployment
 
 Push to `main` = production deploy to GitHub Pages

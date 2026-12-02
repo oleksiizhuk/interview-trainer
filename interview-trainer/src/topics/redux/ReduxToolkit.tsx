@@ -99,7 +99,7 @@ export default function ReduxToolkit() {
       >
         «RTK — официальный стандарт написания Redux, убравший ~70%
         boilerplate. <b>configureStore</b> из коробки подключает DevTools,
-        thunk и dev-проверки на мутации и несериализуемое. <b>createSlice</b>
+        thunk и dev-проверки на мутации и несериализуемое. <b>createSlice</b>{" "}
         собирает actions и reducer в одном месте и автогенерирует action
         creators и типы. «Мутирующий» синтаксис внутри createSlice работает
         благодаря <b>Immer</b>: он проксирует state, записывает мои «мутации»

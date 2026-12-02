@@ -18,11 +18,13 @@ function BiList({ items, ordered = false }: { items: Bi[]; ordered?: boolean }) 
   );
 }
 
+type Ask = { q: Bi; a: Bi };
+
 type Persona = {
   icon: string;
   role: Bi;
   checks: Bi;
-  asks: Bi[];
+  asks: Ask[];
   win: Bi;
 };
 
@@ -35,11 +37,34 @@ const PERSONAS: Persona[] = [
       en: "Depth: do you understand HOW the platform works, not just how to use it.",
     },
     asks: [
-      { ru: "New Architecture: JSI, Fabric, TurboModules, Hermes — что изменилось и зачем?", en: "New Architecture: JSI, Fabric, TurboModules, Hermes — what changed and why?" },
-      { ru: "Приложение тормозит / долго стартует — как будешь искать причину?", en: "The app is janky / starts slowly — how do you find the cause?" },
-      { ru: "Нативные модули, OS-specific код, навигация, списки, анимации.", en: "Native modules, OS-specific code, navigation, lists, animations." },
-      { ru: "JS Core и React под капотом: event loop, closures, reconciliation, хуки.", en: "JS Core and React internals: event loop, closures, reconciliation, hooks." },
-      { ru: "Live coding: async-задача, работа со строками/массивами.", en: "Live coding: an async task, string/array manipulation." },
+      {
+        q: { ru: "New Architecture: JSI, Fabric, TurboModules, Hermes — что изменилось и зачем?", en: "New Architecture: JSI, Fabric, TurboModules, Hermes — what changed and why?" },
+        a: {
+          ru: "Асинхронный bridge с JSON-сериализацией заменили на JSI — C++-интерфейс, через который JS напрямую держит ссылки на нативные объекты, вызовы могут быть синхронными. Fabric — новый рендерер: C++ shadow tree, синхронный layout, поддержка concurrent-фич React. TurboModules грузятся лениво и типизируются через Codegen из TS-спеки. Hermes исполняет заранее скомпилированный bytecode — быстрее старт и меньше памяти. С RN 0.76 всё это включено по умолчанию, старые модули работают через interop layer.",
+          en: "The asynchronous bridge with JSON serialization was replaced by JSI — a C++ interface through which JS holds direct references to native objects; calls can be synchronous. Fabric is the new renderer: a C++ shadow tree, synchronous layout, support for React concurrent features. TurboModules load lazily and are typed via Codegen from a TS spec. Hermes runs precompiled bytecode — faster startup and less memory. Since RN 0.76 all of this is on by default; legacy modules work via the interop layer.",
+        },
+      },
+      {
+        q: { ru: "Приложение тормозит / долго стартует — как будешь искать причину?", en: "The app is janky / starts slowly — how do you find the cause?" },
+        a: {
+          ru: "Сначала измеряю, а не угадываю. Для тормозов — Perf Monitor: проседает JS FPS (лишние ре-рендеры, тяжёлый JS) или UI FPS (тяжёлые view, анимации), плюс React DevTools profiler. Для старта — замер TTI по фазам: нативная инициализация, загрузка бандла, первый рендер. Типичные фиксы: memo и стабильные пропсы, FlashList, анимации на Reanimated, Hermes, lazy-экраны, отложенная инициализация SDK. В конце снова меряю, чтобы подтвердить эффект цифрами.",
+          en: "I measure first instead of guessing. For jank — the Perf Monitor: is it JS FPS (extra re-renders, heavy JS) or UI FPS (heavy views, animations), plus the React DevTools profiler. For startup — TTI measured by phase: native init, bundle load, first render. Typical fixes: memo and stable props, FlashList, animations on Reanimated, Hermes, lazy screens, deferred SDK init. Finally I measure again to confirm the effect with numbers.",
+        },
+      },
+      {
+        q: { ru: "Нативные модули, OS-specific код, навигация, списки, анимации.", en: "Native modules, OS-specific code, navigation, lists, animations." },
+        a: {
+          ru: "Нативный модуль — когда нет JS API (вендорский SDK, Bluetooth, фоновые задачи): сначала ищу готовый, свой пишу через Expo Modules API или TurboModule. Различия платформ — Platform.select и файлы .ios/.android: разрешения, Back на Android, safe area, клавиатура, тени. Навигация — условные стеки для auth, типизированные маршруты, валидация deep links. Длинные списки — FlashList или настроенный FlatList, никогда ScrollView. Анимации — на UI-потоке через Reanimated.",
+          en: "A native module — when there's no JS API (a vendor SDK, Bluetooth, background work): first I look for an existing one, my own goes via the Expo Modules API or a TurboModule. Platform differences — Platform.select and .ios/.android files: permissions, Android Back, safe area, keyboard, shadows. Navigation — conditional stacks for auth, typed routes, deep-link validation. Long lists — FlashList or a tuned FlatList, never a ScrollView. Animations — on the UI thread via Reanimated.",
+        },
+      },
+      {
+        q: { ru: "JS Core и React под капотом: event loop, closures, reconciliation, хуки.", en: "JS Core and React internals: event loop, closures, reconciliation, hooks." },
+        a: {
+          ru: "Event loop: сначала синхронный код, потом вся очередь microtasks (Promise.then, await), потом следующая macrotask (setTimeout). Closure — функция помнит переменные места, где создана; отсюда «устаревшие замыкания» в хуках. Reconciliation сравнивает дерево по типу и key и обновляет только изменившееся; поэтому key в списках — стабильный id, а не индекс. Хуки вызываются в одном и том же порядке на каждом рендере, поэтому их нельзя ставить в условия и циклы. Подробно — в разделах JS Core и React вкладки RN.",
+          en: "Event loop: synchronous code first, then the whole microtask queue (Promise.then, await), then the next macrotask (setTimeout). A closure — a function remembers the variables of where it was created; hence 'stale closures' in hooks. Reconciliation compares the tree by type and key and updates only what changed; that's why list keys are stable ids, not indexes. Hooks are called in the same order on every render, so they can't go inside conditions or loops. Details — in the JS Core and React sections of the RN tab.",
+        },
+      },
     ],
     win: {
       ru: "Отвечай слоями: суть за 20–30 секунд → механизм → когда применяю и когда НЕТ → пример из проекта. Он будет копать «почему?» — это нормально, это проверка глубины, а не придирка.",
@@ -54,12 +79,48 @@ const PERSONAS: Persona[] = [
       en: "Engineering maturity: decisions, trade-offs, quality, processes, AI practices.",
     },
     asks: [
-      { ru: "Как структурируешь большое RN-приложение? Где живёт server state, где client state?", en: "How do you structure a large RN app? Where does server state live vs client state?" },
-      { ru: "Design patterns / antipatterns, SOLID, testing pyramid, static analysis.", en: "Design patterns / antipatterns, SOLID, the testing pyramid, static analysis." },
-      { ru: "CI/CD для мобайла, релизы, OTA, feature flags, мониторинг.", en: "Mobile CI/CD, releases, OTA, feature flags, monitoring." },
-      { ru: "Безопасность: OWASP, хранение токенов, pinning.", en: "Security: OWASP, token storage, pinning." },
-      { ru: "Как используешь AI в разработке и как контролируешь качество AI-кода?", en: "How do you use AI in development and how do you control the quality of AI code?" },
-      { ru: "System design: «спроектируй чат / ленту с offline-режимом».", en: "System design: 'design a chat / feed with offline support'." },
+      {
+        q: { ru: "Как структурируешь большое RN-приложение? Где живёт server state, где client state?", en: "How do you structure a large RN app? Where does server state live vs client state?" },
+        a: {
+          ru: "По фичам (вертикальные слайсы) с публичным API у каждой фичи; внутри — UI, хуки/view-model, domain и data-слой. Общее — в shared или пакетах монорепо, границы закрепляю линтером, решения — в ADR. Server state — в TanStack Query или RTK Query (кэш, инвалидация, ретраи), client state — локально или в Zustand/Redux, Context — для редко меняющегося. Не копирую ответы API в Redux вручную.",
+          en: "By feature (vertical slices) with a public API per feature; inside — UI, hooks/view-model, domain and a data layer. Shared code goes to shared or monorepo packages, boundaries are enforced by lint, decisions recorded in ADRs. Server state — in TanStack Query or RTK Query (cache, invalidation, retries), client state — local or in Zustand/Redux, Context — for rarely changing values. I don't manually copy API responses into Redux.",
+        },
+      },
+      {
+        q: { ru: "Design patterns / antipatterns, SOLID, testing pyramid, static analysis.", en: "Design patterns / antipatterns, SOLID, the testing pyramid, static analysis." },
+        a: {
+          ru: "Паттерны: Adapter/Facade над SDK, Repository для данных, Observer, Strategy, DI через Provider, композиция хуками. Антипаттерны: god component, prop drilling, useEffect как обработчик событий, server state в Redux — убираю постепенно, под тестами. SOLID в React: один компонент — одна ответственность, расширение через props и children, зависимость от абстракций. Пирамида: много unit (Jest), меньше компонентных (RNTL), немного e2e (Detox/Maestro). Статанализ: TypeScript strict, ESLint, Prettier — обязательные проверки в CI.",
+          en: "Patterns: Adapter/Facade over SDKs, Repository for data, Observer, Strategy, DI via Provider, composition with hooks. Antipatterns: god components, prop drilling, useEffect as an event handler, server state in Redux — removed gradually, under tests. SOLID in React: one component — one responsibility, extension via props and children, depend on abstractions. The pyramid: lots of unit tests (Jest), fewer component tests (RNTL), a few e2e (Detox/Maestro). Static analysis: TypeScript strict, ESLint, Prettier — required checks in CI.",
+        },
+      },
+      {
+        q: { ru: "CI/CD для мобайла, релизы, OTA, feature flags, мониторинг.", en: "Mobile CI/CD, releases, OTA, feature flags, monitoring." },
+        a: {
+          ru: "На PR — линт, tsc и тесты как обязательные проверки. Сборка через Fastlane или EAS, подпись — секреты в CI. Дистрибуция: TestFlight и internal track → staged rollout в сторах. OTA (EAS Update) — только JS и ассеты, совместимость по runtimeVersion. Feature flags и kill switch — чтобы выключить проблемную фичу без релиза. Мониторинг: Sentry или Crashlytics с source maps, crash-free rate, ANR, время старта.",
+          en: "On PRs — lint, tsc and tests as required checks. Builds via Fastlane or EAS, signing — secrets in CI. Distribution: TestFlight and the internal track → staged rollout in the stores. OTA (EAS Update) — JS and assets only, compatibility via runtimeVersion. Feature flags and a kill switch — to turn off a broken feature without a release. Monitoring: Sentry or Crashlytics with source maps, crash-free rate, ANR, startup time.",
+        },
+      },
+      {
+        q: { ru: "Безопасность: OWASP, хранение токенов, pinning.", en: "Security: OWASP, token storage, pinning." },
+        a: {
+          ru: "Ориентируюсь на OWASP MASVS и Mobile Top 10. Токены — только в Keychain/Keystore: короткий access, ротируемый refresh, отзыв при логауте. Секретов в бандле нет — он извлекается, секреты на бэкенде. Только HTTPS; certificate pinning — для чувствительных приложений и обязательно с резервным пином, иначе ротация сертификата сломает приложение. Плюс валидация deep links, логи без персональных данных, App Attest / Play Integrity как дополнительный слой.",
+          en: "I follow OWASP MASVS and the Mobile Top 10. Tokens — only in the Keychain/Keystore: a short-lived access token, a rotating refresh token, revocation at logout. No secrets in the bundle — it can be extracted; secrets live on the backend. HTTPS only; certificate pinning — for sensitive apps and always with a backup pin, otherwise certificate rotation breaks the app. Plus deep-link validation, logs without personal data, App Attest / Play Integrity as an extra layer.",
+        },
+      },
+      {
+        q: { ru: "Как используешь AI в разработке и как контролируешь качество AI-кода?", en: "How do you use AI in development and how do you control the quality of AI code?" },
+        a: {
+          ru: "Workflow: даю контекст и правила проекта → прошу план → генерирую маленькими шагами → ревьюю каждую строку как чужой PR → тесты. Где помогает: boilerplate, тесты, миграции, скрипты, разбор legacy. Где слаб: новая архитектура, нативные нюансы RN, свежие API библиотек. Риски: выдуманные API и пакеты, устаревший код, утечка секретов — поэтому проверяю пакеты и документацию и не отправляю код под NDA в публичные инструменты. Принцип: я отвечаю за код, который коммичу.",
+          en: "Workflow: give context and project rules → ask for a plan → generate in small steps → review every line like someone else's PR → tests. Where it helps: boilerplate, tests, migrations, scripts, understanding legacy code. Where it's weak: novel architecture, RN native quirks, fresh library APIs. Risks: hallucinated APIs and packages, outdated code, leaked secrets — so I verify packages and docs and never send NDA code to public tools. The principle: I own the code I commit.",
+        },
+      },
+      {
+        q: { ru: "System design: «спроектируй чат / ленту с offline-режимом».", en: "System design: 'design a chat / feed with offline support'." },
+        a: {
+          ru: "Сначала требования: объёмы, real-time, offline, медиа, платформы, нефункциональные — батарея и трафик. Потом схема: клиент, API (REST или GraphQL, cursor-пагинация), push, CDN. Клиент: локальная БД как источник для UI, outbox-очередь с idempotency key, optimistic updates, ретраи с backoff, разрешение конфликтов. Real-time — WebSocket с переподключением при возврате на передний план, в фоне — пуши. В конце — мониторинг, аналитика, безопасность и как это масштабировать.",
+          en: "Requirements first: volume, real time, offline, media, platforms, non-functional — battery and data usage. Then a diagram: client, API (REST or GraphQL, cursor pagination), push, CDN. Client: a local DB as the UI's source, an outbox queue with idempotency keys, optimistic updates, retries with backoff, conflict resolution. Real time — a WebSocket reconnecting on foreground, push in the background. Finally — monitoring, analytics, security and how it scales.",
+        },
+      },
     ],
     win: {
       ru: "Ключевое слово — trade-off. На любое «что выберешь?» отвечай: «зависит от X и Y; при X — вот это, потому что…, цена — вот такая». Называй критерии выбора, а не любимую библиотеку.",
@@ -74,12 +135,48 @@ const PERSONAS: Persona[] = [
       en: "Senior behaviour: ownership, influence on the team, communication, working with the business.",
     },
     asks: [
-      { ru: "Расскажи о самой сложной проблеме на проекте и как ты её решил.", en: "Tell me about the hardest problem on your project and how you solved it." },
-      { ru: "Конфликт с коллегой / несогласие с лидом или PM — как разрулил?", en: "A conflict with a colleague / disagreement with a lead or PM — how did you handle it?" },
-      { ru: "Сорванный дедлайн, ошибка в проде — что сделал и чему научился?", en: "A missed deadline, a production bug — what did you do and what did you learn?" },
-      { ru: "Менторство, онбординг, code review, как поднимаешь планку команды.", en: "Mentoring, onboarding, code review, how you raise the team's bar." },
-      { ru: "Оценки, «нет» бизнесу, техдолг, приоритеты.", en: "Estimates, saying 'no' to the business, tech debt, priorities." },
-      { ru: "Как AI изменил твою работу и работу команды?", en: "How has AI changed your work and your team's work?" },
+      {
+        q: { ru: "Расскажи о самой сложной проблеме на проекте и как ты её решил.", en: "Tell me about the hardest problem on your project and how you solved it." },
+        a: {
+          ru: "STAR за 2 минуты: ситуация и ставки коротко, задача — что требовалось от тебя, основное время — на твои действия (гипотезы, замеры, почему такое решение), результат в цифрах и вывод — что изменил, чтобы не повторилось. Говори «я», а не «мы». Шаблоны технических историй — на странице «Проблемы и как я их решал», свою историю заполни в «Мои истории».",
+          en: "STAR in 2 minutes: the situation and stakes briefly, the task — what was required of you, most of the time on your actions (hypotheses, measurements, why that solution), the result in numbers and the lesson — what you changed so it won't recur. Say 'I', not 'we'. Technical story templates are on 'Problems I solved'; fill in your own in 'My stories'.",
+        },
+      },
+      {
+        q: { ru: "Конфликт с коллегой / несогласие с лидом или PM — как разрулил?", en: "A conflict with a colleague / disagreement with a lead or PM — how did you handle it?" },
+        a: {
+          ru: "Сначала выслушать и понять контекст другой стороны — часто у неё есть информация, которой нет у тебя. Перейти от эмоций к фактам и общей цели, разговор один на один, а не в комментариях к PR. Принести аргументы и данные, при сомнениях — PoC, риски зафиксировать письменно. Если решение принято не в твою пользу — disagree and commit. В истории обязательно результат и то, какими стали рабочие отношения; никого не обвинять.",
+          en: "First listen and understand the other side's context — they often have information you don't. Move from emotions to facts and the shared goal, a one-on-one rather than PR comments. Bring arguments and data, a PoC when in doubt, write the risks down. If the decision doesn't go your way — disagree and commit. The story must include the result and how the working relationship turned out; blame no one.",
+        },
+      },
+      {
+        q: { ru: "Сорванный дедлайн, ошибка в проде — что сделал и чему научился?", en: "A missed deadline, a production bug — what did you do and what did you learn?" },
+        a: {
+          ru: "Реальная своя ситуация, без перекладывания ответственности. Как быстро сообщил команде и стейкхолдерам, как снизил ущерб — остановил rollout, флаг, OTA-фикс, урезанный объём к сроку. Потом root cause и blameless postmortem. Главное — что изменилось в процессе: тест, чек-лист релиза, алерт, буфер в оценках. Ответ «ошибок не было» — red flag.",
+          en: "A real situation of your own, no shifting blame. How quickly you told the team and stakeholders, how you limited the damage — halted the rollout, a flag, an OTA fix, reduced scope for the deadline. Then the root cause and a blameless postmortem. The key part — what changed in the process: a test, a release checklist, an alert, a buffer in estimates. 'I've made no mistakes' is a red flag.",
+        },
+      },
+      {
+        q: { ru: "Менторство, онбординг, code review, как поднимаешь планку команды.", en: "Mentoring, onboarding, code review, how you raise the team's bar." },
+        a: {
+          ru: "Онбординг: план на первые недели, buddy, задачи нарастающей сложности. Менторство: работа в паре, регулярный фидбек, постепенная передача ownership. Code review как обучение: объясняю «почему», хвалю хорошие решения, крупное обсуждаю голосом. Планку поднимаю системно: стандарты и линт-правила, обязательные проверки в CI, шаблоны PR, внутренние доклады и документация. Результат — в цифрах: когда новичок стал самостоятельным, меньше замечаний на ревью.",
+          en: "Onboarding: a plan for the first weeks, a buddy, tasks of growing complexity. Mentoring: pairing, regular feedback, gradually handing over ownership. Code review as teaching: I explain 'why', praise good solutions, discuss big things by voice. I raise the bar systematically: standards and lint rules, required CI checks, PR templates, internal talks and docs. The result in numbers: when the newcomer became independent, fewer review comments.",
+        },
+      },
+      {
+        q: { ru: "Оценки, «нет» бизнесу, техдолг, приоритеты.", en: "Estimates, saying 'no' to the business, tech debt, priorities." },
+        a: {
+          ru: "Оценки даю диапазоном с допущениями, неизвестное снимаю spike-ом и переоцениваю, когда узнаю больше. «Нет» звучит как варианты: урезанный MVP, поэтапно, за feature flag — с рисками каждого; качество тихо не жертвую. Техдолг перевожу на язык бизнеса — скорость фич, крэши, время релиза — и гашу маленькими шагами рядом с фичами. Приоритеты обсуждаю с PM через влияние и стоимость, а договорённости фиксирую письменно.",
+          en: "I give estimates as a range with assumptions, remove unknowns with a spike and re-estimate as I learn more. 'No' sounds like options: a cut-down MVP, phased delivery, behind a feature flag — each with its risks; I never quietly sacrifice quality. I translate tech debt into business terms — feature speed, crashes, release time — and pay it down in small steps alongside features. I discuss priorities with the PM through impact and cost and put agreements in writing.",
+        },
+      },
+      {
+        q: { ru: "Как AI изменил твою работу и работу команды?", en: "How has AI changed your work and your team's work?" },
+        a: {
+          ru: "Конкретно и честно: какие задачи ускорились — тесты, миграции, boilerplate, разбор чужого кода — и примерно насколько. Командные договорённости: какие инструменты разрешены, что нельзя отправлять (секреты, NDA, персональные данные), AI-код проходит ту же планку ревью, общий контекст и правила проекта для AI. И пример, где AI подвёл — несуществующий API или устаревший подход — и как это поймали на ревью или тестах.",
+          en: "Concretely and honestly: which tasks got faster — tests, migrations, boilerplate, understanding unfamiliar code — and roughly by how much. Team agreements: which tools are allowed, what must not be sent (secrets, NDA code, personal data), AI code meets the same review bar, shared context and project rules for AI. And an example where AI failed — a non-existent API or an outdated approach — and how it was caught in review or tests.",
+        },
+      },
     ],
     win: {
       ru: "Только STAR и только конкретика: «Я сделал…», цифры результата, вывод «что сделал бы иначе». Готовые истории — во вкладке «Мои истории». Одна история может закрыть несколько вопросов.",
@@ -90,7 +187,7 @@ const PERSONAS: Persona[] = [
 
 const SCORECARD: Bi[] = [
   { ru: "Submitted level → Proposed level: заявленный уровень vs тот, который тебе поставят по итогу.", en: "Submitted level → Proposed level: the level you applied for vs the one you end up with." },
-  { ru: "Tech skills check: по каждой теме (JS Core, React, Redux, Native, GraphQL, TS, EnginX, Live coding) — уровень + Good points / Bad points.", en: "Tech skills check: per topic (JS Core, React, Redux, Native, GraphQL, TS, EnginX, Live coding) — a level + good points / bad points." },
+  { ru: "Tech skills check: по каждой теме (JS Core, React, Redux, Native, GraphQL, TS, EnginX) — уровень + Good points / Bad points.", en: "Tech skills check: per topic (JS Core, React, Redux, Native, GraphQL, TS, EnginX) — a level + good points / bad points." },
   { ru: "Green flags / Red flags: короткие пометки по ходу. Каждый ответ добавляет либо зелёный, либо красный флаг.", en: "Green flags / red flags: short notes during the interview. Every answer adds either a green or a red flag." },
   { ru: "Overall impression + Proceed: итоговое впечатление, ради которого и стоит работать над подачей.", en: "Overall impression + proceed: the final impression — the reason delivery matters as much as knowledge." },
 ];
@@ -205,7 +302,7 @@ const PLAN: { when: Bi; items: Bi[] }[] = [
     when: { ru: "☀️ Утром", en: "☀️ In the morning" },
     items: [
       { ru: "Перечитать заголовки историй и самопрезентацию — не учить новое.", en: "Re-read story headlines and the self-intro — don't learn anything new." },
-      { ru: "Проверить камеру, микрофон, интернет, демонстрацию экрана, IDE/песочницу для live coding.", en: "Check camera, mic, internet, screen sharing, IDE/sandbox for live coding." },
+      { ru: "Проверить камеру, микрофон, интернет и демонстрацию экрана.", en: "Check camera, mic, internet and screen sharing." },
       { ru: "Вода, тихое место, уведомления выключены, зарядка подключена.", en: "Water, a quiet place, notifications off, charger plugged in." },
     ],
   },
@@ -224,14 +321,6 @@ const PLAN: { when: Bi; items: Bi[] }[] = [
       { ru: "Если дадут фидбек — спокойно принять, задать уточняющие вопросы, без споров.", en: "If you get feedback — accept it calmly, ask clarifying questions, don't argue." },
     ],
   },
-];
-
-const LIVE_CODING: Bi[] = [
-  { ru: "Перескажи задачу своими словами и уточни входы/выходы и edge cases (пустая строка, null, unicode).", en: "Restate the task in your words, clarify inputs/outputs and edge cases (empty string, null, unicode)." },
-  { ru: "Сначала простое рабочее решение, потом оптимизация — и проговори сложность O(n).", en: "First a simple working solution, then optimise — and state the complexity O(n)." },
-  { ru: "Думай вслух: молчаливые 5 минут — худший сценарий для интервьюера.", en: "Think out loud: 5 silent minutes is the worst scenario for the interviewer." },
-  { ru: "Async: Promise.all vs allSettled vs race, обработка ошибок, отмена, порядок вывода event loop.", en: "Async: Promise.all vs allSettled vs race, error handling, cancellation, event-loop output order." },
-  { ru: "В конце сам прогони 2–3 теста, включая граничный случай.", en: "At the end, run 2–3 tests yourself, including an edge case." },
 ];
 
 export default function HowToPass() {
@@ -284,8 +373,15 @@ export default function HowToPass() {
         <div className="card" key={p.role.en}>
           <h3>{p.icon} {t(p.role)}</h3>
           <p><b><L ru="Проверяет: " en="Checks: " /></b>{t(p.checks)}</p>
-          <p style={{ margin: "8px 0 0" }}><b><L ru="Типичные вопросы:" en="Typical questions:" /></b></p>
-          <BiList items={p.asks} />
+          <p style={{ margin: "8px 0 0" }}><b><L ru="Типичные вопросы" en="Typical questions" /></b> <span className="hint"><L ru="(нажми — откроется ответ)" en="(click to open the answer)" /></span></p>
+          <div>
+            {p.asks.map((ask) => (
+              <details key={ask.q.en} className="qa-item">
+                <summary>{t(ask.q)}</summary>
+                <div className="qa-body">{t(ask.a)}</div>
+              </details>
+            ))}
+          </div>
           <div className="explain"><b><L ru="Как выиграть: " en="How to win: " /></b>{t(p.win)}</div>
         </div>
       ))}
@@ -384,13 +480,6 @@ export default function HowToPass() {
         </p>
       </div>
 
-      <div className="card">
-        <h3><L ru="💻 Live coding" en="💻 Live coding" /></h3>
-        <BiList items={LIVE_CODING} ordered />
-        <p className="hint">
-          <L ru="Потренироваться: «Тренировка → Live coding» во вкладке RN." en="Practice: 'Practice → Live coding' in the RN tab." />
-        </p>
-      </div>
 
       <SectionTitle en="Flags">Флаги</SectionTitle>
       <div className="card">

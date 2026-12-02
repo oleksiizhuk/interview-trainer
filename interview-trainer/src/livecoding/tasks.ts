@@ -8,7 +8,8 @@ export type Level = "easy" | "medium" | "hard";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type UserFn = { (...args: any[]): any; new (...args: any[]): any };
 /* eslint-enable @typescript-eslint/no-explicit-any */
-export type TaskTest = { name: string; run: (fn: UserFn) => void | Promise<void> };
+// nameEn — EN-подпись теста, если name не на английском/не чистый код
+export type TaskTest = { name: string; nameEn?: string; run: (fn: UserFn) => void | Promise<void> };
 export type Task = {
   id: string;
   title: string;
@@ -52,10 +53,10 @@ export const TASKS: Task[] = [
 }`,
     tests: [
       { name: 'reverse("hello") → "olleh"', run: (fn) => assertEq(fn("hello"), "olleh") },
-      { name: "пустая строка", run: (fn) => assertEq(fn(""), "") },
-      { name: "один символ", run: (fn) => assertEq(fn("а"), "а") },
+      { name: "пустая строка", nameEn: "empty string", run: (fn) => assertEq(fn(""), "") },
+      { name: "один символ", nameEn: "single character", run: (fn) => assertEq(fn("а"), "а") },
       { name: 'reverse("Hello World!") → "!dlroW olleH"', run: (fn) => assertEq(fn("Hello World!"), "!dlroW olleH") },
-      { name: "эмодзи не ломаются: reverse('ab👍')", run: (fn) => assertEq(fn("ab👍"), "👍ba") },
+      { name: "эмодзи не ломаются: reverse('ab👍')", nameEn: "emoji don't break: reverse('ab👍')", run: (fn) => assertEq(fn("ab👍"), "👍ba") },
     ],
     solution: `const reverse = (str) => [...str].reverse().join("");
 
@@ -100,11 +101,11 @@ function reverse2(str) {
 }`,
     tests: [
       { name: "[1,2,2,3,1] → [1,2,3]", run: (fn) => assertEq(fn([1, 2, 2, 3, 1]), [1, 2, 3]) },
-      { name: "строки", run: (fn) => assertEq(fn(["a", "b", "a"]), ["a", "b"]) },
-      { name: "пустой массив", run: (fn) => assertEq(fn([]), []) },
-      { name: "без дублей — без изменений", run: (fn) => assertEq(fn([3, 1, 2]), [3, 1, 2]) },
-      { name: "не мутирует исходный", run: (fn) => { const a = [1, 1]; fn(a); assertEq(a, [1, 1], "исходный массив"); } },
-      { name: "1 и '1' — разные значения", run: (fn) => assertEq(fn([1, "1", 2]), [1, "1", 2]) },
+      { name: "строки", nameEn: "strings", run: (fn) => assertEq(fn(["a", "b", "a"]), ["a", "b"]) },
+      { name: "пустой массив", nameEn: "empty array", run: (fn) => assertEq(fn([]), []) },
+      { name: "без дублей — без изменений", nameEn: "no duplicates — unchanged", run: (fn) => assertEq(fn([3, 1, 2]), [3, 1, 2]) },
+      { name: "не мутирует исходный", nameEn: "doesn't mutate the input", run: (fn) => { const a = [1, 1]; fn(a); assertEq(a, [1, 1], "исходный массив"); } },
+      { name: "1 и '1' — разные значения", nameEn: "1 and '1' are different values", run: (fn) => assertEq(fn([1, "1", 2]), [1, "1", 2]) },
     ],
     solution: `const uniq = (arr) => [...new Set(arr)];
 
@@ -147,10 +148,10 @@ function uniq2(arr) {
 }`,
     tests: [
       { name: "[1,[2,[3,[4]]]] → [1,2,3,4]", run: (fn) => assertEq(fn([1, [2, [3, [4]]]]), [1, 2, 3, 4]) },
-      { name: "плоский — без изменений", run: (fn) => assertEq(fn([1, 2]), [1, 2]) },
-      { name: "пустые вложенности", run: (fn) => assertEq(fn([[], [1, []], 2]), [1, 2]) },
-      { name: "глубина 6", run: (fn) => assertEq(fn([[[[[[42]]]]]]), [42]) },
-      { name: "смешанные типы", run: (fn) => assertEq(fn([1, ["a", [true, [null]]]]), [1, "a", true, null]) },
+      { name: "плоский — без изменений", nameEn: "already flat — unchanged", run: (fn) => assertEq(fn([1, 2]), [1, 2]) },
+      { name: "пустые вложенности", nameEn: "empty nested arrays", run: (fn) => assertEq(fn([[], [1, []], 2]), [1, 2]) },
+      { name: "глубина 6", nameEn: "depth 6", run: (fn) => assertEq(fn([[[[[[42]]]]]]), [42]) },
+      { name: "смешанные типы", nameEn: "mixed types", run: (fn) => assertEq(fn([1, ["a", [true, [null]]]]), [1, "a", true, null]) },
     ],
     solution: `function flatten(arr) {
   return arr.reduce(
@@ -212,6 +213,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "слова по первой букве",
+        nameEn: "words by first letter",
         run: (fn) =>
           assertEq(fn(["apple", "avocado", "banana"], (w: string) => w[0]), {
             a: ["apple", "avocado"],
@@ -220,13 +222,14 @@ function flatten2(arr) {
       },
       {
         name: "числа по чёт/нечет",
+        nameEn: "numbers by even/odd",
         run: (fn) =>
           assertEq(fn([1, 2, 3, 4], (n: number) => (n % 2 ? "odd" : "even")), {
             odd: [1, 3],
             even: [2, 4],
           }),
       },
-      { name: "пустой массив → {}", run: (fn) => assertEq(fn([], (x: unknown) => x), {}) },
+      { name: "пустой массив → {}", nameEn: "empty array → {}", run: (fn) => assertEq(fn([], (x: unknown) => x), {}) },
     ],
     solution: `function groupBy(arr, keyFn) {
   return arr.reduce((acc, item) => {
@@ -270,6 +273,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "fn вызвана один раз",
+        nameEn: "fn is called once",
         run: (fn) => {
           let calls = 0;
           const init = fn(() => ++calls);
@@ -279,6 +283,7 @@ function flatten2(arr) {
       },
       {
         name: "возвращается ПЕРВЫЙ результат",
+        nameEn: "returns the FIRST result",
         run: (fn) => {
           let n = 0;
           const g = fn(() => ++n);
@@ -288,6 +293,7 @@ function flatten2(arr) {
       },
       {
         name: "аргументы первого вызова передаются",
+        nameEn: "first call's arguments are passed",
         run: (fn) => {
           const g = fn((a: number, b: number) => a + b);
           assertEq(g(2, 3), 5);
@@ -296,6 +302,7 @@ function flatten2(arr) {
       },
       {
         name: "fn вернула undefined — всё равно один вызов",
+        nameEn: "fn returned undefined — still one call",
         run: (fn) => {
           let calls = 0;
           const g = fn(() => { calls++; return undefined; });
@@ -352,6 +359,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "повтор аргументов → 1 вызов",
+        nameEn: "repeated arguments → 1 call",
         run: (fn) => {
           let calls = 0;
           const m = fn((a: number, b: number) => { calls++; return a + b; });
@@ -362,6 +370,7 @@ function flatten2(arr) {
       },
       {
         name: "разные аргументы → разные вызовы",
+        nameEn: "different arguments → different calls",
         run: (fn) => {
           let calls = 0;
           const m = fn((a: number) => { calls++; return a * 2; });
@@ -371,6 +380,7 @@ function flatten2(arr) {
       },
       {
         name: "различает (1,2) и (12)",
+        nameEn: "distinguishes (1,2) from (12)",
         run: (fn) => {
           let calls = 0;
           const m = fn((...a: unknown[]) => { calls++; return a.length; });
@@ -381,6 +391,7 @@ function flatten2(arr) {
       },
       {
         name: "ключ учитывает ВСЕ аргументы",
+        nameEn: "the key accounts for ALL arguments",
         run: (fn) => {
           let calls = 0;
           const m = fn((a: number, b: number) => { calls++; return a + b; });
@@ -390,6 +401,7 @@ function flatten2(arr) {
       },
       {
         name: "join(',') как ключ даёт коллизию",
+        nameEn: "join(',') as a key causes a collision",
         run: (fn) => {
           let calls = 0;
           const m = fn((...a: unknown[]) => { calls++; return a.length; });
@@ -447,6 +459,7 @@ function flatten2(arr) {
       },
       {
         name: "смешанно: add(1,2)(3) и add(1)(2,3)",
+        nameEn: "mixed: add(1,2)(3) and add(1)(2,3)",
         run: (fn) => {
           const c = fn((a: number, b: number, c: number) => a + b + c);
           assertEq(c(1, 2)(3), 6, "c(1,2)(3)");
@@ -455,10 +468,12 @@ function flatten2(arr) {
       },
       {
         name: "все аргументы сразу",
+        nameEn: "all arguments at once",
         run: (fn) => assertEq(fn((a: number, b: number) => a * b)(3, 4), 12),
       },
       {
         name: "каррированные версии независимы",
+        nameEn: "curried versions are independent",
         run: (fn) => {
           const c = fn((a: number, b: number) => a + b);
           const add5 = c(5);
@@ -507,6 +522,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "this подставляется",
+        nameEn: "this is bound",
         run: (my) => {
           function who(this: { name: string }, greet: string) { return greet + " " + this.name; }
           assertEq(my.apply(who, [{ name: "A" }, "hi"]), "hi A");
@@ -514,6 +530,7 @@ function flatten2(arr) {
       },
       {
         name: "ctx = null → globalThis (не падает)",
+        nameEn: "ctx = null → globalThis (doesn't throw)",
         run: (my) => {
           function f(this: unknown) { return typeof this; }
           const t = my.apply(f, [null]);
@@ -522,6 +539,7 @@ function flatten2(arr) {
       },
       {
         name: "не оставляет следов на ctx",
+        nameEn: "leaves no traces on ctx",
         run: (my) => {
           const obj = { name: "B" };
           function who(this: { name: string }) { return this.name; }
@@ -535,6 +553,7 @@ function flatten2(arr) {
       },
       {
         name: "возвращает результат",
+        nameEn: "returns the result",
         run: (my) => {
           function sum(this: { base?: number }, a: number, b: number) { return a + b + (this.base || 0); }
           assertEq(my.apply(sum, [{ base: 10 }, 1, 2]), 13);
@@ -587,6 +606,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "успех с 3-й попытки",
+        nameEn: "succeeds on the 3rd attempt",
         run: async (fn) => {
           let n = 0;
           const flaky = async () => {
@@ -600,6 +620,7 @@ function flatten2(arr) {
       },
       {
         name: "лимит попыток соблюдается",
+        nameEn: "the attempt limit is respected",
         run: async (fn) => {
           let n = 0;
           const dead = async () => { n++; throw new Error("always"); };
@@ -611,6 +632,7 @@ function flatten2(arr) {
       },
       {
         name: "успех с первой — один вызов",
+        nameEn: "succeeds on the first — one call",
         run: async (fn) => {
           let n = 0;
           assertEq(await fn(async () => { n++; return 42; }, 3), 42);
@@ -676,6 +698,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "порядок входа, не завершения",
+        nameEn: "input order, not completion order",
         run: async (fn) => {
           const slow = new Promise((r) => setTimeout(() => r("slow"), 40));
           const fast = new Promise((r) => setTimeout(() => r("fast"), 5));
@@ -684,10 +707,12 @@ function flatten2(arr) {
       },
       {
         name: "обычные значения допустимы",
+        nameEn: "plain values are allowed",
         run: async (fn) => assertEq(await fn([1, Promise.resolve(2), 3]), [1, 2, 3]),
       },
       {
         name: "реджект первой ошибкой",
+        nameEn: "rejects with the first error",
         run: async (fn) => {
           let msg: string | null = null;
           try {
@@ -698,6 +723,7 @@ function flatten2(arr) {
       },
       {
         name: "пустой массив → []",
+        nameEn: "empty array → []",
         run: async (fn) => assertEq(await fn([]), []),
       },
     ],
@@ -763,6 +789,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "серия вызовов → один, с последними аргументами",
+        nameEn: "a burst of calls → one call, with the last arguments",
         run: async (fn) => {
           let calls = 0, last: number | null = null;
           const d = fn((x: number) => { calls++; last = x; }, 30);
@@ -774,6 +801,7 @@ function flatten2(arr) {
       },
       {
         name: "до истечения ms вызова нет",
+        nameEn: "no call before ms elapse",
         run: async (fn) => {
           let calls = 0;
           const d = fn(() => calls++, 50);
@@ -786,6 +814,7 @@ function flatten2(arr) {
       },
       {
         name: "новая серия — новый вызов",
+        nameEn: "a new burst — a new call",
         run: async (fn) => {
           let calls = 0;
           const d = fn(() => calls++, 25);
@@ -837,6 +866,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "базовый trailing: d(1); d(2); d(3) → один вызов с 3",
+        nameEn: "basic trailing: d(1); d(2); d(3) → one call with 3",
         run: async (fn) => {
           let calls = 0, last: number | null = null;
           const d = fn((x: number) => { calls++; last = x; }, 30);
@@ -849,6 +879,7 @@ function flatten2(arr) {
       },
       {
         name: "cancel(): ожидающий вызов не происходит",
+        nameEn: "cancel(): the pending call never happens",
         run: async (fn) => {
           let calls = 0;
           const d = fn(() => calls++, 30);
@@ -863,6 +894,7 @@ function flatten2(arr) {
       },
       {
         name: "flush(): вызов сразу, с последними аргументами, и без повтора по таймеру",
+        nameEn: "flush(): calls immediately, with the last arguments, and no repeat on the timer",
         run: async (fn) => {
           let calls = 0, last: number | null = null;
           const d = fn((x: number) => { calls++; last = x; }, 30);
@@ -878,6 +910,7 @@ function flatten2(arr) {
       },
       {
         name: "{ leading: true }: d(1); d(2); d(3) → сразу с 1, затем trailing с 3",
+        nameEn: "{ leading: true }: d(1); d(2); d(3) → immediately with 1, then trailing with 3",
         run: async (fn) => {
           const got: number[] = [];
           const d = fn((x: number) => got.push(x), 30, { leading: true });
@@ -889,6 +922,7 @@ function flatten2(arr) {
       },
       {
         name: "{ leading: true }: одиночный вызов не дублируется trailing-вызовом",
+        nameEn: "{ leading: true }: a single call isn't duplicated by a trailing call",
         run: async (fn) => {
           let calls = 0;
           const d = fn(() => calls++, 30, { leading: true });
@@ -900,6 +934,7 @@ function flatten2(arr) {
       },
       {
         name: "{ leading: true, trailing: false }: только первый вызов серии",
+        nameEn: "{ leading: true, trailing: false }: only the first call of a burst",
         run: async (fn) => {
           const got: number[] = [];
           const d = fn((x: number) => got.push(x), 30, { leading: true, trailing: false });
@@ -913,6 +948,7 @@ function flatten2(arr) {
       },
       {
         name: "this сохраняется: obj.method() → this === obj",
+        nameEn: "this is preserved: obj.method() → this === obj",
         run: async (fn) => {
           let seen: number | null = null;
           const obj = { value: 42, method: fn(function (this: { value: number }) { seen = this.value; }, 20) };
@@ -1028,6 +1064,7 @@ function flatten2(arr) {
     tests: [
       {
         name: "on + emit с аргументами",
+        nameEn: "on + emit with arguments",
         run: (EE) => {
           const e = new EE();
           let got: string | null = null;
@@ -1038,6 +1075,7 @@ function flatten2(arr) {
       },
       {
         name: "несколько подписчиков",
+        nameEn: "multiple subscribers",
         run: (EE) => {
           const e = new EE();
           let n = 0;
@@ -1049,6 +1087,7 @@ function flatten2(arr) {
       },
       {
         name: "off убирает только указанный handler",
+        nameEn: "off removes only the given handler",
         run: (EE) => {
           const e = new EE();
           let a = 0, b = 0;
@@ -1062,6 +1101,7 @@ function flatten2(arr) {
       },
       {
         name: "emit несуществующего события не падает",
+        nameEn: "emitting an unknown event doesn't throw",
         run: (EE) => {
           const e = new EE();
           e.emit("nope", 1, 2);

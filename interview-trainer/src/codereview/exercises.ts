@@ -330,7 +330,7 @@ const BASE: Exercise[] = [
 
     const name = new URLSearchParams(location.search).get("name");
     document.getElementById("welcome").innerHTML =
-      "Привет, " + name;
+      "Hi, " + name;
   }
 
   return <PasswordInput value={password} onChange={setPassword}

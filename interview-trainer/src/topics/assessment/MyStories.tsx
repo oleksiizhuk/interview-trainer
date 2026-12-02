@@ -148,7 +148,7 @@ export default function MyStories() {
           <span className="hint"><L ru="(цель на вечер — минимум 5–6)" en="(tonight's goal — at least 5–6)" /></span>
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-          <button className="btn primary" onClick={copy}>
+          <button className="btn primary" onClick={copy} disabled={!exportText()}>
             {copied ? <L ru="✅ Скопировано" en="✅ Copied" /> : <L ru="📋 Скопировать всё текстом" en="📋 Copy everything as text" />}
           </button>
           {confirmClear ? (

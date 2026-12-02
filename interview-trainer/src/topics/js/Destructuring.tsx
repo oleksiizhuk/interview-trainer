@@ -18,7 +18,7 @@ export default function Destructuring() {
         en={
           <>
             "Destructuring is syntax for extracting values from objects and
-            arrays directly into variables. It supports <b>renaming</b>
+            arrays directly into variables. It supports <b>renaming</b>{" "}
             ({"{ name: userName }"}), <b>defaults</b> (they only kick in on
             undefined, not on null), <b>rest</b> to collect the remainder,
             <b> nested</b> paths, and destructuring <b>in function
@@ -123,9 +123,9 @@ console.log(name);             // pulled from deep down (data and user are NOT c
 }
 console.log(greet({ name: "Olex" }));
 console.log(greet());   // не упало! спасло = {}`}
-        run={(log) => {
-          function greet({ name, lang = "ru" }: { name?: string; lang?: string } = {}) {
-            return `[${lang}] Привет, ${name}`;
+        run={(log, t) => {
+          function greet({ name, lang = t("ru", "en") }: { name?: string; lang?: string } = {}) {
+            return `[${lang}] ${t("Привет", "Hello")}, ${name}`;
           }
           log(greet({ name: "Olex" }));
           log(greet());

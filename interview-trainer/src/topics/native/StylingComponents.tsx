@@ -28,7 +28,7 @@ export default function StylingComponents() {
         }
       >
         «CSS нет — стили это <b>JS-объекты</b> через StyleSheet.create,
-        подмножество CSS-свойств в camelCase. Раскладка — <b>только flexbox</b>
+        подмножество CSS-свойств в camelCase. Раскладка — <b>только flexbox</b>{" "}
         (движок Yoga) с другими дефолтами: flexDirection — <b>column</b>, всё
         display:flex. Нет каскада и наследования (кроме вложенных Text),
         единицы — density-independent points, не px. Стили компонуются

@@ -65,6 +65,13 @@ const SECTION_LABELS: Record<string, string> = {
   Soft: "Soft skills 🤝",
   AI: "AI в разработке 🤖",
 };
+// EN-подписи только там, где русская отличается
+const SECTION_LABELS_EN: Record<string, string> = {
+  EnginX: "EnginX (practices)",
+  AI: "AI in development 🤖",
+};
+const sectionLabel = (s: string, lang: Lang) =>
+  (lang === "en" ? SECTION_LABELS_EN[s] : undefined) ?? SECTION_LABELS[s] ?? s;
 const ALL_SECTIONS = [...new Set(QUESTIONS.map(sectionOf))];
 
 // ── «Без повторов между прогонами»: ключи показанных вопросов в localStorage
@@ -185,7 +192,7 @@ export default function Quiz({ only, checked }: QuizProps) {
                 checked={sections.includes(s)}
                 onChange={() => toggle(s)}
               />{" "}
-              {SECTION_LABELS[s] ?? s}{" "}
+              {sectionLabel(s, lang)}{" "}
               <span className="hint">({counts[s]} {T.qCount})</span>
             </label>
           ))}
@@ -233,7 +240,7 @@ export default function Quiz({ only, checked }: QuizProps) {
           </h3>
           {Object.entries(bySection).map(([name, s]) => (
             <p key={name}>
-              {SECTION_LABELS[name] ?? name}: <b>{s.ok}/{s.total}</b>
+              {sectionLabel(name, lang)}: <b>{s.ok}/{s.total}</b>
             </p>
           ))}
           <button className="btn primary" onClick={() => setQuiz(null)}>

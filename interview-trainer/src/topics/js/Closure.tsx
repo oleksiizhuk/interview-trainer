@@ -102,14 +102,14 @@ const box = make();
 console.log(box.get());  // ?
 box.set("новое");
 console.log(box.get());  // ? — обе функции видят ОДНУ переменную`}
-        run={(log) => {
+        run={(log, t) => {
           function make() {
-            let secret = "старое";
+            let secret = t("старое", "old");
             return { get: () => secret, set: (v: string) => (secret = v) };
           }
           const box = make();
           log(box.get());
-          box.set("новое");
+          box.set(t("новое", "new"));
           log(box.get());
         }}
         hint="get и set замкнуты на одну и ту же переменную — изменение через set видно в get. Именно поэтому var в цикле даёт всем таймерам одно и то же i."
@@ -144,16 +144,16 @@ const init = once(() => "инициализация!");
 console.log(init());
 console.log(init());
 console.log(init());`}
-        run={(log) => {
+        run={(log, t) => {
           function once<A extends unknown[], R>(fn: (...args: A) => R) {
             let done = false;
             return (...args: A) => {
-              if (done) return "уже вызывалась";
+              if (done) return t("уже вызывалась", "already called");
               done = true;
               return fn(...args);
             };
           }
-          const init = once(() => "инициализация!");
+          const init = once(() => t("инициализация!", "initializing!"));
           log(init());
           log(init());
           log(init());
