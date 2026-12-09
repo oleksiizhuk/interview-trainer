@@ -30,161 +30,43 @@ export const RN_TRACK: PathTrack = {
       title: t("Каркас приложения", "App skeleton"),
       emoji: "🧱",
       goal: t(
-        "Минимум, чтобы начать: монорепо, в котором bare RN-магазин с пустыми табами «Каталог / Корзина / Профиль» запускается у обоих на iOS и Android.",
-        "The minimum to start: a monorepo where the bare RN shop with empty “Catalog / Cart / Profile” tabs runs on iOS and Android for both of us."
+        "Минимум, чтобы начать: bare RN-магазин с env, навигацией и пустыми табами «Каталог / Корзина / Профиль» запускается у обоих на iOS и Android.",
+        "The minimum to start: the bare RN shop with env, navigation and empty “Catalog / Cart / Profile” tabs runs on iOS and Android for both of us."
       ),
       steps: [
         {
-          id: "rn-monorepo-init",
-          title: t("Монорепо: pnpm workspaces + Turborepo + packages/shared", "Monorepo: pnpm workspaces + Turborepo + packages/shared"),
-          kind: "learn",
-          why: t(
-            "Мобилка, API и веб магазина делят одни zod-схемы (товар, заказ, пользователь) без публикации пакетов. Turborepo кэширует lint/test/build и гоняет их только для изменённых пакетов.",
-            "The shop's mobile app, API and web share the same zod schemas (product, order, user) without publishing packages. Turborepo caches lint/test/build and runs them only for changed packages."
-          ),
-          tasks: [
-            t(
-              "Создать репо, `pnpm init`, `pnpm-workspace.yaml` с `apps/*` и `packages/*`; папки apps/mobile, apps/api, apps/web, packages/shared, packages/config",
-              "Create the repo, `pnpm init`, `pnpm-workspace.yaml` with `apps/*` and `packages/*`; folders apps/mobile, apps/api, apps/web, packages/shared, packages/config"
-            ),
-            t(
-              "Turborepo: задачи lint, typecheck, test, build в `turbo.json` с `dependsOn: [\"^build\"]`",
-              "Turborepo: lint, typecheck, test, build tasks in `turbo.json` with `dependsOn: [\"^build\"]`"
-            ),
-            t(
-              "Закрепить Node в `.nvmrc` и pnpm через `\"packageManager\"` в корневом package.json",
-              "Pin Node in `.nvmrc` and pnpm via `\"packageManager\"` in the root package.json"
-            ),
-            t(
-              "packages/config: `tsconfig.base.json` (strict) и общий ESLint-конфиг, пакеты наследуют через `extends`",
-              "packages/config: `tsconfig.base.json` (strict) and a shared ESLint config, inherited via `extends`"
-            ),
-            t(
-              "packages/shared: первая схема `ProductSchema` и тип через `z.infer`; `main` указывает на TS-исходник — Metro сам его транспилирует",
-              "packages/shared: the first `ProductSchema` and its type via `z.infer`; `main` points at the TS source — Metro transpiles it itself"
-            ),
-          ],
-          done: t(
-            "`pnpm install && pnpm turbo run lint typecheck` проходит в чистом клоне у обоих, а изменение схемы в shared ломает typecheck потребителей.",
-            "`pnpm install && pnpm turbo run lint typecheck` passes in a fresh clone for both of us, and changing a schema in shared breaks the consumers' typecheck."
-          ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["pnpm", "Turborepo", "corepack", "zod"],
-          code: `# pnpm-workspace.yaml
-packages:
-  - "apps/*"
-  - "packages/*"
-
-// packages/shared/src/product.ts
-export const ProductSchema = z.object({
-  id: z.string(), title: z.string(), price: z.number().int(), imageUrl: z.string().url(),
-});
-export type Product = z.infer<typeof ProductSchema>;`,
-          links: [
-            { label: "pnpm workspaces", url: "https://pnpm.io/workspaces" },
-            { label: "Turborepo docs", url: "https://turborepo.com/docs" },
-            { label: "zod", url: "https://zod.dev/" },
-          ],
-          questions: [
-            q(
-              "Зачем мобильному проекту монорепо, и какую цену за это платим?",
-              "Why would a mobile project use a monorepo, and what's the cost?",
-              "Плюс — общий контракт: zod-схемы и типы из `packages/shared` используют и мобилка, и API, и веб, поэтому переименование поля ломает typecheck, а не прод. Атомарные PR меняют API и клиент разом. Цена — сложнее тулинг: Metro, autolinking и CocoaPods ждут плоский `node_modules`, а дубль `react-native` в дереве ломает нативные модули самым непонятным образом.",
-              "The upside is a shared contract: zod schemas and types from `packages/shared` are used by mobile, API and web, so renaming a field breaks typecheck, not production. Atomic PRs change API and client together. The cost is tooling complexity: Metro, autolinking and CocoaPods expect a flat `node_modules`, and a duplicate `react-native` in the tree breaks native modules in the most confusing ways."
-            ),
-            q(
-              "Что выносить в общий код между web и mobile, а что нет?",
-              "What goes into shared code between web and mobile, and what doesn't?",
-              "Общими делаем то, что не зависит от платформы: zod-схемы и типы API, API-клиент, бизнес-правила (цены, валидация), ключи переводов, дизайн-токены. UI-компоненты обычно не шарят: `View` и `div`, навигация и жесты разные, а попытка «одного компонента на всё» даёт худший UX на обеих платформах. Границы держат правилом линтера: packages/shared не импортирует ни `react-native`, ни `next`.",
-              "Share what's platform-independent: zod schemas and API types, the API client, business rules (prices, validation), translation keys, design tokens. UI components usually aren't shared: `View` vs `div`, navigation and gestures differ, and “one component for everything” gives the worst UX on both platforms. Boundaries are enforced by a lint rule: packages/shared imports neither `react-native` nor `next`."
-            ),
-          ],
-        },
-        {
-          id: "rn-env-toolchain",
-          title: t("Окружение: Xcode, CocoaPods, Android Studio, JDK 17", "Environment: Xcode, CocoaPods, Android Studio, JDK 17"),
-          kind: "learn",
-          why: t(
-            "В bare RN всё собирают ваши локальные тулчейны. Половина ошибок «не собирается» — не та версия JDK, Ruby или CocoaPods, поэтому окружение у обоих должно совпадать.",
-            "In bare RN everything is built by your local toolchains. Half of “it doesn't build” errors are the wrong JDK, Ruby or CocoaPods version, so both of you need the same environment."
-          ),
-          tasks: [
-            t(
-              "Xcode + Command Line Tools, iOS Simulator, Watchman",
-              "Xcode + Command Line Tools, the iOS Simulator, Watchman"
-            ),
-            t(
-              "Ruby + bundler: CocoaPods через `bundle install` (Gemfile из шаблона закрепляет версию), а не глобально",
-              "Ruby + bundler: CocoaPods via `bundle install` (the template's Gemfile pins the version), not globally"
-            ),
-            t(
-              "Android Studio: SDK, Platform-Tools, эмулятор (AVD); `ANDROID_HOME` и `platform-tools` в PATH; JDK 17 и `JAVA_HOME`",
-              "Android Studio: SDK, Platform-Tools, an emulator (AVD); `ANDROID_HOME` and `platform-tools` in PATH; JDK 17 and `JAVA_HOME`"
-            ),
-            t(
-              "Прогнать `npx react-native doctor`, починить красное, версии записать в README",
-              "Run `npx react-native doctor`, fix everything red, write the versions into the README"
-            ),
-          ],
-          done: t(
-            "`npx react-native doctor` зелёный на обоих ноутбуках, версии Xcode/JDK/Ruby/CocoaPods записаны в README.",
-            "`npx react-native doctor` is green on both laptops, and Xcode/JDK/Ruby/CocoaPods versions are in the README."
-          ),
-          estimate: t("1 вечер", "1 evening"),
-          tools: ["Xcode", "CocoaPods", "Android Studio", "JDK 17", "Watchman"],
-          links: [
-            { label: "React Native: set up your environment", url: "https://reactnative.dev/docs/set-up-your-environment" },
-            { label: "Android Studio", url: "https://developer.android.com/studio" },
-            { label: "CocoaPods guides", url: "https://guides.cocoapods.org/" },
-          ],
-        },
-        {
           id: "rn-mobile-cli-init",
-          title: t("apps/mobile: Community CLI init в монорепо", "apps/mobile: Community CLI init in the monorepo"),
+          title: t("Проект: Community CLI init и первый запуск", "Project: Community CLI init and the first run"),
           kind: "learn",
           why: t(
-            "CLI создаёт bare-проект, где ios/ и android/ — обычный код в git. Монорепо добавляет грабли: Metro должен видеть пакеты вне apps/mobile, а autolinking и CocoaPods — находить нативные модули.",
-            "The CLI creates a bare project where ios/ and android/ are ordinary code in git. A monorepo adds pitfalls: Metro must see packages outside apps/mobile, and autolinking and CocoaPods must find native modules."
+            "CLI создаёт bare-проект, где ios/ и android/ — обычный код в git. Начинаем с одного приложения и сразу пишем экраны; в монорепо разложим его на этапе качества.",
+            "The CLI creates a bare project where ios/ and android/ are ordinary code in git. We start with a single app and write screens right away; we lay it out as a monorepo in the quality stage."
           ),
           tasks: [
             t(
-              "`npx @react-native-community/cli@latest init Shop --directory apps/mobile --skip-install`; удалить вложенный `.git`, если создался",
-              "`npx @react-native-community/cli@latest init Shop --directory apps/mobile --skip-install`; remove the nested `.git` if one was created"
+              "`npx react-native doctor` — окружение (Xcode, CocoaPods, Android SDK, JDK 17) зелёное у обоих; версии записать в README",
+              "`npx react-native doctor` — the environment (Xcode, CocoaPods, Android SDK, JDK 17) is green for both of us; write the versions into the README"
             ),
             t(
-              "В корне `.npmrc` с `node-linker=hoisted` — плоский node_modules, как ждут autolinking и Podfile",
-              "Add `.npmrc` with `node-linker=hoisted` at the root — a flat node_modules, as autolinking and the Podfile expect"
+              "`npx @react-native-community/cli@latest init Shop` (TypeScript-шаблон), первый коммит",
+              "`npx @react-native-community/cli@latest init Shop` (the TypeScript template), first commit"
             ),
             t(
-              "`metro.config.js`: `watchFolders` на корень и `resolver.nodeModulesPaths` на оба node_modules",
-              "`metro.config.js`: `watchFolders` on the root and `resolver.nodeModulesPaths` on both node_modules"
+              "`cd ios && bundle exec pod install` (CocoaPods через Gemfile шаблона, не глобально), затем `run-ios` и `run-android`",
+              "`cd ios && bundle exec pod install` (CocoaPods via the template's Gemfile, not globally), then `run-ios` and `run-android`"
             ),
             t(
-              "`cd ios && bundle exec pod install`, затем `run-ios` / `run-android` через `pnpm --filter mobile`",
-              "`cd ios && bundle exec pod install`, then `run-ios` / `run-android` via `pnpm --filter mobile`"
-            ),
-            t(
-              "Импортировать `Product` из packages/shared на экране и убедиться, что Fast Refresh подхватывает правки в shared",
-              "Import `Product` from packages/shared on a screen and confirm Fast Refresh picks up edits in shared"
+              "Поменять текст на главном экране и увидеть Fast Refresh на обеих платформах; открыть Dev Menu",
+              "Change the text on the main screen and see Fast Refresh on both platforms; open the Dev Menu"
             ),
           ],
+
           done: t(
-            "Приложение открывается на симуляторе и эмуляторе, а правка в packages/shared видна сразу через Fast Refresh.",
-            "The app opens on the simulator and emulator, and an edit in packages/shared shows up immediately via Fast Refresh."
+            "Приложение открывается на симуляторе и эмуляторе у обоих, правка видна сразу через Fast Refresh.",
+            "The app opens on the simulator and emulator for both of us, and an edit shows up immediately via Fast Refresh."
           ),
           estimate: t("1–2 вечера", "1–2 evenings"),
           tools: ["React Native CLI", "Metro", "CocoaPods", "Gradle"],
-          code: `// apps/mobile/metro.config.js
-const path = require("path");
-const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
-const root = path.resolve(__dirname, "../..");
-
-module.exports = mergeConfig(getDefaultConfig(__dirname), {
-  watchFolders: [root],
-  resolver: {
-    nodeModulesPaths: [path.resolve(__dirname, "node_modules"), path.resolve(root, "node_modules")],
-  },
-});`,
           links: [
             { label: "React Native: get started without a framework", url: "https://reactnative.dev/docs/getting-started-without-a-framework" },
             { label: "React Native Community CLI", url: "https://github.com/react-native-community/cli" },
@@ -204,46 +86,6 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
               "Metro — бандлер: резолвит импорты, транспилирует TS/JSX через Babel и отдаёт один JS-бандл (в Debug — с dev-сервера, в Release — вшитым в приложение). Hermes — JS-движок RN: в Release компилирует бандл в байткод на этапе сборки, поэтому старт быстрее и памяти меньше. Autolinking — CLI сам находит нативные части пакетов в node_modules и подключает их в Podfile и Gradle, без ручной правки нативки.",
               "Metro is the bundler: it resolves imports, transpiles TS/JSX via Babel and produces one JS bundle (served by the dev server in Debug, embedded in the app in Release). Hermes is RN's JS engine: in Release it compiles the bundle to bytecode at build time, so startup is faster and memory is lower. Autolinking means the CLI finds native parts of packages in node_modules and wires them into the Podfile and Gradle without manual native edits."
             ),
-          ],
-        },
-        {
-          id: "rn-native-anatomy",
-          title: t("Анатомия проекта: ios/ и android/", "Project anatomy: ios/ and android/"),
-          kind: "learn",
-          why: t(
-            "На senior-собеседовании спрашивают, где меняются bundle id, разрешения и версия и что делает Podfile. В bare-проекте это ваша зона ответственности, а не генератора.",
-            "Senior interviews ask where the bundle id, permissions and version are changed and what the Podfile does. In a bare project that's your responsibility, not a generator's."
-          ),
-          tasks: [
-            t(
-              "iOS: открыть `.xcworkspace` (не `.xcodeproj`), разобрать Podfile, Info.plist, AppDelegate, targets и Build Settings",
-              "iOS: open the `.xcworkspace` (not the `.xcodeproj`), go through the Podfile, Info.plist, AppDelegate, targets and Build Settings"
-            ),
-            t(
-              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt",
-              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt"
-            ),
-            t(
-              "Руками поменять display name и bundle id / applicationId на обеих платформах",
-              "Change the display name and bundle id / applicationId by hand on both platforms"
-            ),
-            t(
-              "Шпаргалка «какой файл за что отвечает» в docs/ репозитория",
-              "A “which file does what” cheat sheet in the repo's docs/"
-            ),
-          ],
-          done: t(
-            "Без гугла называешь, где на обеих платформах меняются имя, bundle id, версия и разрешения — и уже поменял их.",
-            "Without googling you can name where the name, bundle id, version and permissions live on both platforms — and you've already changed them."
-          ),
-          estimate: t("1 вечер", "1 evening"),
-          tools: ["Xcode", "Android Studio", "CocoaPods", "Gradle"],
-          links: [
-            {
-              label: "Apple: Information Property List",
-              url: "https://developer.apple.com/documentation/bundleresources/information-property-list",
-            },
-            { label: "Android: app manifest overview", url: "https://developer.android.com/guide/topics/manifest/manifest-intro" },
           ],
         },
         {
@@ -278,7 +120,7 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
           ),
           estimate: t("1 вечер", "1 evening"),
           tools: ["react-native-config"],
-          code: `# apps/mobile/.env.example
+          code: `# .env.example
 API_URL=https://api.example.com
 SENTRY_DSN=
 
@@ -433,6 +275,74 @@ rules: {
         "Before the first feature: lint, types, three test levels and CI on every PR — so every next feature lands with tests."
       ),
       steps: [
+        {
+          id: "rn-monorepo-init",
+          title: t("Монорепо: приложение в apps/mobile, packages/config и packages/shared", "Monorepo: the app in apps/mobile, packages/config and packages/shared"),
+          kind: "learn",
+          why: t(
+            "Перед линтерами и CI раскладываем репо: мобилка в apps/mobile, рядом место под свой API и общие пакеты — конфиги и zod-схемы (товар, заказ, пользователь) делятся без публикации. Turborepo кэширует lint/test/build и гоняет их только для изменённых пакетов.",
+            "Before linters and CI we lay out the repo: the mobile app in apps/mobile, with room for our own API and shared packages next to it — configs and zod schemas (product, order, user) are shared without publishing. Turborepo caches lint/test/build and runs them only for changed packages."
+          ),
+          tasks: [
+            t(
+              "`pnpm-workspace.yaml` с `apps/*` и `packages/*`; перенести приложение `git mv` в apps/mobile (история сохранится); Node в `.nvmrc`, pnpm через `\"packageManager\"`",
+              "`pnpm-workspace.yaml` with `apps/*` and `packages/*`; move the app with `git mv` into apps/mobile (history is kept); Node in `.nvmrc`, pnpm via `\"packageManager\"`"
+            ),
+            t(
+              "В корне `.npmrc` с `node-linker=hoisted` — плоский node_modules, как ждут autolinking и Podfile; заново `pod install`",
+              "Add `.npmrc` with `node-linker=hoisted` at the root — a flat node_modules, as autolinking and the Podfile expect; run `pod install` again"
+            ),
+            t(
+              "`metro.config.js`: `watchFolders` на корень и `resolver.nodeModulesPaths` на оба node_modules",
+              "`metro.config.js`: `watchFolders` on the root and `resolver.nodeModulesPaths` on both node_modules"
+            ),
+            t(
+              "Turborepo: задачи lint, typecheck, test, build; packages/config с `tsconfig.base.json` и общим ESLint",
+              "Turborepo: lint, typecheck, test, build tasks; packages/config with `tsconfig.base.json` and a shared ESLint"
+            ),
+            t(
+              "packages/shared: первая схема `UserSchema` / `ProductSchema` через zod; импортировать в мобилке и убедиться, что Fast Refresh подхватывает правки в shared",
+              "packages/shared: the first `UserSchema` / `ProductSchema` with zod; import it in the mobile app and confirm Fast Refresh picks up edits in shared"
+            ),
+          ],
+
+          done: t(
+            "Приложение запускается из apps/mobile, `pnpm turbo run lint typecheck` зелёный в чистом клоне, а изменение схемы в shared ломает typecheck мобилки.",
+            "The app runs from apps/mobile, `pnpm turbo run lint typecheck` is green in a fresh clone, and changing a schema in shared breaks the mobile typecheck."
+          ),
+          estimate: t("1–2 вечера", "1–2 evenings"),
+          tools: ["pnpm", "Turborepo", "corepack", "zod"],
+          code: `// apps/mobile/metro.config.js
+const path = require("path");
+const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
+const root = path.resolve(__dirname, "../..");
+
+module.exports = mergeConfig(getDefaultConfig(__dirname), {
+  watchFolders: [root],
+  resolver: {
+    nodeModulesPaths: [path.resolve(__dirname, "node_modules"), path.resolve(root, "node_modules")],
+  },
+});`,
+          links: [
+            { label: "pnpm workspaces", url: "https://pnpm.io/workspaces" },
+            { label: "Turborepo docs", url: "https://turborepo.com/docs" },
+            { label: "zod", url: "https://zod.dev/" },
+          ],
+          questions: [
+            q(
+              "Зачем мобильному проекту монорепо, и какую цену за это платим?",
+              "Why would a mobile project use a monorepo, and what's the cost?",
+              "Плюс — общий контракт: zod-схемы и типы из `packages/shared` используют и мобилка, и API, и веб, поэтому переименование поля ломает typecheck, а не прод. Атомарные PR меняют API и клиент разом. Цена — сложнее тулинг: Metro, autolinking и CocoaPods ждут плоский `node_modules`, а дубль `react-native` в дереве ломает нативные модули самым непонятным образом.",
+              "The upside is a shared contract: zod schemas and types from `packages/shared` are used by mobile, API and web, so renaming a field breaks typecheck, not production. Atomic PRs change API and client together. The cost is tooling complexity: Metro, autolinking and CocoaPods expect a flat `node_modules`, and a duplicate `react-native` in the tree breaks native modules in the most confusing ways."
+            ),
+            q(
+              "Что выносить в общий код между web и mobile, а что нет?",
+              "What goes into shared code between web and mobile, and what doesn't?",
+              "Общими делаем то, что не зависит от платформы: zod-схемы и типы API, API-клиент, бизнес-правила (цены, валидация), ключи переводов, дизайн-токены. UI-компоненты обычно не шарят: `View` и `div`, навигация и жесты разные, а попытка «одного компонента на всё» даёт худший UX на обеих платформах. Границы держат правилом линтера: packages/shared не импортирует ни `react-native`, ни `next`.",
+              "Share what's platform-independent: zod schemas and API types, the API client, business rules (prices, validation), translation keys, design tokens. UI components usually aren't shared: `View` vs `div`, navigation and gestures differ, and “one component for everything” gives the worst UX on both platforms. Boundaries are enforced by a lint rule: packages/shared imports neither `react-native` nor `next`."
+            ),
+          ],
+        },
         {
           id: "rn-quality-gates",
           title: t("TS strict, ESLint, Prettier, husky + lint-staged, commitlint", "TS strict, ESLint, Prettier, husky + lint-staged, commitlint"),
@@ -765,6 +675,46 @@ jobs:
       ),
       steps: [
         {
+          id: "rn-native-anatomy",
+          title: t("Анатомия проекта: ios/ и android/", "Project anatomy: ios/ and android/"),
+          kind: "learn",
+          why: t(
+            "На senior-собеседовании спрашивают, где меняются bundle id, разрешения и версия и что делает Podfile. В bare-проекте это ваша зона ответственности, а не генератора.",
+            "Senior interviews ask where the bundle id, permissions and version are changed and what the Podfile does. In a bare project that's your responsibility, not a generator's."
+          ),
+          tasks: [
+            t(
+              "iOS: открыть `.xcworkspace` (не `.xcodeproj`), разобрать Podfile, Info.plist, AppDelegate, targets и Build Settings",
+              "iOS: open the `.xcworkspace` (not the `.xcodeproj`), go through the Podfile, Info.plist, AppDelegate, targets and Build Settings"
+            ),
+            t(
+              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt",
+              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt"
+            ),
+            t(
+              "Руками поменять display name и bundle id / applicationId на обеих платформах",
+              "Change the display name and bundle id / applicationId by hand on both platforms"
+            ),
+            t(
+              "Шпаргалка «какой файл за что отвечает» в docs/ репозитория",
+              "A “which file does what” cheat sheet in the repo's docs/"
+            ),
+          ],
+          done: t(
+            "Без гугла называешь, где на обеих платформах меняются имя, bundle id, версия и разрешения — и уже поменял их.",
+            "Without googling you can name where the name, bundle id, version and permissions live on both platforms — and you've already changed them."
+          ),
+          estimate: t("1 вечер", "1 evening"),
+          tools: ["Xcode", "Android Studio", "CocoaPods", "Gradle"],
+          links: [
+            {
+              label: "Apple: Information Property List",
+              url: "https://developer.apple.com/documentation/bundleresources/information-property-list",
+            },
+            { label: "Android: app manifest overview", url: "https://developer.android.com/guide/topics/manifest/manifest-intro" },
+          ],
+        },
+        {
           id: "rn-release-variants",
           title: t("Варианты сборки: dev / staging / prod", "Build variants: dev / staging / prod"),
           kind: "learn",
@@ -1080,55 +1030,6 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
       ),
       steps: [
         {
-          id: "rn-ui-kit",
-          title: t("Мини-UI kit: токены, Text, Button, Card", "A mini UI kit: tokens, Text, Button, Card"),
-          kind: "learn",
-          why: t(
-            "Без своих примитивов каждый экран рисует кнопки по-своему, а тёмная тема и доступность превращаются в правку сотни файлов. Маленький UI kit на токенах окупается уже к экрану корзины.",
-            "Without your own primitives every screen draws buttons its own way, and dark mode and accessibility turn into editing a hundred files. A small token-based UI kit pays off by the cart screen."
-          ),
-          tasks: [
-            t(
-              "Токены в packages/shared: цвета (light/dark), отступы, радиусы, типографика",
-              "Tokens in packages/shared: colors (light/dark), spacing, radii, typography"
-            ),
-            t(
-              "`src/shared/ui`: `Text` (варианты), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` с safe area",
-              "`src/shared/ui`: `Text` (variants), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` with safe area"
-            ),
-            t(
-              "Доступность встроена в примитивы: `accessibilityRole`, состояния, минимальная зона нажатия 44pt / 48dp",
-              "Accessibility built into primitives: `accessibilityRole`, states, a minimum touch target of 44pt / 48dp"
-            ),
-            t(
-              "Экран-витрина (dev-only) со всеми компонентами; ESLint запрещает сырые цвета вне токенов",
-              "A dev-only showcase screen with all components; ESLint bans raw colors outside the tokens"
-            ),
-            t(
-              "Строки экранов сразу через `t('auth.title')` (i18next с одним языком) — второй язык на этапе профиля добавится без переписывания экранов",
-              "Screen strings go through `t('auth.title')` from the start (i18next with one language) — the second language in the profile stage then needs no screen rewrites"
-            ),
-          ],
-          done: t(
-            "Экраны-заглушки собраны только из примитивов UI kit, а смена токена цвета меняет его во всём приложении.",
-            "Placeholder screens are built only from UI kit primitives, and changing a color token changes it across the app."
-          ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["StyleSheet", "TypeScript"],
-          links: [
-            { label: "React Native: StyleSheet", url: "https://reactnative.dev/docs/stylesheet" },
-            { label: "React Native: accessibility", url: "https://reactnative.dev/docs/accessibility" },
-          ],
-          questions: [
-            q(
-              "Как построить design system / UI kit для приложения?",
-              "How do you build a design system / UI kit for an app?",
-              "Снизу вверх: токены (цвета с темами, отступы, типографика, радиусы) → примитивы (`Text`, `Button`, `Input`, `Card`) → составные компоненты. Доступность, состояния (loading/disabled/error) и тёмная тема встроены в примитивы, а не в экраны. Витрина компонентов и правило линтера против «сырых» цветов не дают kit'у размыться. Ловушка — строить огромную систему заранее: выделяем примитив, когда паттерн повторился 2–3 раза.",
-              "Bottom up: tokens (themed colors, spacing, typography, radii) → primitives (`Text`, `Button`, `Input`, `Card`) → composite components. Accessibility, states (loading/disabled/error) and dark mode are built into primitives, not screens. A component showcase and a lint rule against raw colors keep the kit from eroding. The trap is building a huge system upfront: extract a primitive once a pattern repeats 2–3 times."
-            ),
-          ],
-        },
-        {
           id: "rn-api-bootstrap",
           title: t("API магазина: NestJS + Postgres + Prisma, staging-деплой", "Shop API: NestJS + Postgres + Prisma, staging deploy"),
           kind: "vibe",
@@ -1216,6 +1117,55 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
               "What is refresh token rotation with reuse detection, and what does it protect against?",
               "Каждый обмен выдаёт новый refresh, а старый помечается использованным. Если кто-то предъявил уже использованный refresh, значит, токен скопирован — сервер отзывает всю «семью» токенов, и вор, и владелец разлогинены. Это превращает украденный refresh в одноразовый. Ловушка: без single-flight на клиенте параллельные запросы сами отправят один refresh дважды и разлогинят честного пользователя.",
               "Every exchange issues a new refresh token and marks the old one as used. If someone presents an already-used refresh token, it was copied — the server revokes the whole token “family”, logging out both the thief and the owner. This makes a stolen refresh token single-use. The trap: without single-flight on the client, parallel requests will send the same refresh twice themselves and log out an honest user."
+            ),
+          ],
+        },
+        {
+          id: "rn-ui-kit",
+          title: t("Мини-UI kit: токены, Text, Button, Card", "A mini UI kit: tokens, Text, Button, Card"),
+          kind: "learn",
+          why: t(
+            "Без своих примитивов каждый экран рисует кнопки по-своему, а тёмная тема и доступность превращаются в правку сотни файлов. Маленький UI kit на токенах окупается уже к экрану корзины.",
+            "Without your own primitives every screen draws buttons its own way, and dark mode and accessibility turn into editing a hundred files. A small token-based UI kit pays off by the cart screen."
+          ),
+          tasks: [
+            t(
+              "Токены в packages/shared: цвета (light/dark), отступы, радиусы, типографика",
+              "Tokens in packages/shared: colors (light/dark), spacing, radii, typography"
+            ),
+            t(
+              "`src/shared/ui`: `Text` (варианты), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` с safe area",
+              "`src/shared/ui`: `Text` (variants), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` with safe area"
+            ),
+            t(
+              "Доступность встроена в примитивы: `accessibilityRole`, состояния, минимальная зона нажатия 44pt / 48dp",
+              "Accessibility built into primitives: `accessibilityRole`, states, a minimum touch target of 44pt / 48dp"
+            ),
+            t(
+              "Экран-витрина (dev-only) со всеми компонентами; ESLint запрещает сырые цвета вне токенов",
+              "A dev-only showcase screen with all components; ESLint bans raw colors outside the tokens"
+            ),
+            t(
+              "Строки экранов сразу через `t('auth.title')` (i18next с одним языком) — второй язык на этапе профиля добавится без переписывания экранов",
+              "Screen strings go through `t('auth.title')` from the start (i18next with one language) — the second language in the profile stage then needs no screen rewrites"
+            ),
+          ],
+          done: t(
+            "Экраны-заглушки собраны только из примитивов UI kit, а смена токена цвета меняет его во всём приложении.",
+            "Placeholder screens are built only from UI kit primitives, and changing a color token changes it across the app."
+          ),
+          estimate: t("1–2 вечера", "1–2 evenings"),
+          tools: ["StyleSheet", "TypeScript"],
+          links: [
+            { label: "React Native: StyleSheet", url: "https://reactnative.dev/docs/stylesheet" },
+            { label: "React Native: accessibility", url: "https://reactnative.dev/docs/accessibility" },
+          ],
+          questions: [
+            q(
+              "Как построить design system / UI kit для приложения?",
+              "How do you build a design system / UI kit for an app?",
+              "Снизу вверх: токены (цвета с темами, отступы, типографика, радиусы) → примитивы (`Text`, `Button`, `Input`, `Card`) → составные компоненты. Доступность, состояния (loading/disabled/error) и тёмная тема встроены в примитивы, а не в экраны. Витрина компонентов и правило линтера против «сырых» цветов не дают kit'у размыться. Ловушка — строить огромную систему заранее: выделяем примитив, когда паттерн повторился 2–3 раза.",
+              "Bottom up: tokens (themed colors, spacing, typography, radii) → primitives (`Text`, `Button`, `Input`, `Card`) → composite components. Accessibility, states (loading/disabled/error) and dark mode are built into primitives, not screens. A component showcase and a lint rule against raw colors keep the kit from eroding. The trap is building a huge system upfront: extract a primitive once a pattern repeats 2–3 times."
             ),
           ],
         },
