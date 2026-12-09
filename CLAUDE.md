@@ -38,6 +38,18 @@ the git-workflow skill).
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy
   mode.
 
+- The PATH tab (`src/learnpath/`): a shared Learn Path for the user and a
+  friend — tracks RN / Health / Career (`data/*.ts`, contract in
+  `types.ts`; step/habit ids are server progress keys — never rename),
+  task checklists + a habit week grid. The RN track is project-driven,
+  bare RN CLI (no Expo): one shop app built feature by feature, each step's
+  `questions` close the senior-assessment topics where the feature raises
+  them (answer first, then reveal; "got it" ticks count in progress). Progress lives on the NEST backend
+  (`../NEST`, module `learn-path`: name+password register, optional
+  `LEARN_PATH_INVITE`); the app reads `VITE_LEARN_PATH_API` (default: the
+  NEST Vercel URL), polls the board every 20 s. Guards:
+  `learnpath-data.test.ts`, `learnpath.test.ts`.
+
 - AI chat (`src/ai/AiChat.tsx`, floating "🤖" button on every tab): Claude
   (`@anthropic-ai/sdk`, streaming) with the current page title and the
   selected text as context. Key handling: in `npm run dev` the key comes from

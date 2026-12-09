@@ -97,9 +97,11 @@ import RnPerformance from "./topics/assessment/RnPerformance";
 import ReleaseQuality from "./topics/assessment/ReleaseQuality";
 import MobileSecurity from "./topics/assessment/MobileSecurity";
 import MobileSystemDesign from "./topics/assessment/MobileSystemDesign";
+import { LpOverviewPage, LpRnPage, LpHealthPage, LpCareerPage } from "./learnpath/LearnPath";
+import { trackTopicTitle } from "./learnpath/topics";
 
 type Topic = { id: string; title: string; title_en?: string; C: ComponentType };
-type Mode = "rn" | "eng" | "assess";
+type Mode = "rn" | "eng" | "path" | "assess";
 // mode — в каком верхнем табе живёт секция (по умолчанию RN)
 type Section = { name: string; name_en?: string; mode?: Mode; topics: Topic[] };
 
@@ -267,6 +269,19 @@ const SECTIONS: Section[] = [
       { id: "as-sysdesign", title: "Mobile system design", C: MobileSystemDesign },
     ],
   },
+
+  // ═══ Таб PATH: общая карта роста на двоих (прогресс — на NEST-бэкенде) ═══
+  {
+    name: "Learn Path",
+    name_en: "Learn Path",
+    mode: "path",
+    topics: [
+      { id: "lp-overview", title: "🗺️ Обзор", title_en: "🗺️ Overview", C: LpOverviewPage },
+      { id: "lp-rn", ...trackTopicTitle("rn", "📱 React Native", "📱 React Native"), C: LpRnPage },
+      { id: "lp-health", ...trackTopicTitle("health", "💪 Здоровье", "💪 Health"), C: LpHealthPage },
+      { id: "lp-career", ...trackTopicTitle("career", "🚀 Карьера", "🚀 Career"), C: LpCareerPage },
+    ],
+  },
 ];
 
 const ALL_TOPICS = SECTIONS.flatMap((s) => s.topics);
@@ -274,9 +289,10 @@ const sectionOf = (topicId: string) => SECTIONS.find((s) => s.topics.some((t) =>
 
 // Верхние табы: RN — собес-тренажёр (с переключателем RU/EN),
 // ENG — тренажёр английского (язык интерфейса там не нужен),
+// PATH — Learn Path, общий прогресс с другом (с переключателем RU/EN),
 // ASSESS — подготовка к senior-ассессменту (с переключателем RU/EN).
 const sectionMode = (s: Section): Mode => s.mode ?? "rn";
-const MODES: { id: Mode; label: string; sections: Section[] }[] = (["rn", "eng", "assess"] as const).map((id) => ({
+const MODES: { id: Mode; label: string; sections: Section[] }[] = (["rn", "eng", "path", "assess"] as const).map((id) => ({
   id,
   label: id.toUpperCase(),
   sections: SECTIONS.filter((s) => sectionMode(s) === id),
@@ -288,6 +304,7 @@ const modeOf = (id: string): Mode => {
 const MODE_TITLE: Record<Mode, { ru: string; en: string }> = {
   rn: { ru: "Собес-тренажёр", en: "Interview Trainer" },
   eng: { ru: "English", en: "English" },
+  path: { ru: "Learn Path", en: "Learn Path" },
   assess: { ru: "Ассессмент", en: "Assessment" },
 };
 
@@ -305,7 +322,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   // куда вернуться при смене таба
   const [lastTopic, setLastTopic] = useState<Record<Mode, string>>(() => ({
-    rn: "letvarconst", eng: "english-vocab", assess: "as-howto", [modeOf(topicId)]: topicId,
+    rn: "letvarconst", eng: "english-vocab", path: "lp-overview", assess: "as-howto", [modeOf(topicId)]: topicId,
   }));
   const mode = modeOf(topicId);
   const hasLangToggle = mode !== "eng";
@@ -333,7 +350,7 @@ export default function App() {
   const pickMode = (m: Mode) => {
     if (m !== mode) pickTopic(lastTopic[m]);
   };
-  // RN | ENG — переключатель тренажёров; «Ассессмент» — отдельная кнопка,
+  // RN | ENG | PATH — переключатель тренажёров; «Ассессмент» — отдельная кнопка,
   // чтобы не выглядеть третьим «языком» в одном ряду с ENG.
   const modeTabs = (cls: string) => (
     <div className={cls}>
@@ -357,6 +374,15 @@ export default function App() {
   useEffect(() => {
     window.history.replaceState(null, "", "#" + topicId);
   }, [topicId]);
+  // Ссылки <a href="#topic-id"> внутри страниц (Learn Path: карточки треков)
+  useEffect(() => {
+    const onHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (ALL_TOPICS.some((t) => t.id === id)) pickTopic(id);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  });
   useEffect(() => {
     localStorage.setItem(LANG_KEY, lang);
   }, [lang]);
