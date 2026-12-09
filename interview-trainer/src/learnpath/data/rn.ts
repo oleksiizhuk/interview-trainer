@@ -30,8 +30,8 @@ export const RN_TRACK: PathTrack = {
       title: t("Каркас приложения", "App skeleton"),
       emoji: "🧱",
       goal: t(
-        "Монорепо, в котором bare RN-магазин с пустыми табами «Каталог / Корзина / Профиль», UI kit, темой и двумя языками запускается у обоих на iOS и Android.",
-        "A monorepo where the bare RN shop with empty “Catalog / Cart / Profile” tabs, a UI kit, theming and two languages runs on iOS and Android for both of us."
+        "Минимум, чтобы начать: монорепо, в котором bare RN-магазин с пустыми табами «Каталог / Корзина / Профиль» запускается у обоих на iOS и Android.",
+        "The minimum to start: a monorepo where the bare RN shop with empty “Catalog / Cart / Profile” tabs runs on iOS and Android for both of us."
       ),
       steps: [
         {
@@ -247,58 +247,6 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
           ],
         },
         {
-          id: "rn-new-architecture",
-          title: t("New Architecture: Fabric, TurboModules, Codegen, bridgeless", "New Architecture: Fabric, TurboModules, Codegen, bridgeless"),
-          kind: "learn",
-          why: t(
-            "В свежем RN New Architecture включена по умолчанию, и от неё зависят библиотеки, которые мы возьмём дальше (FlashList v2, Reanimated, MMKV). Это вопрос почти на каждом RN-собеседовании.",
-            "In current RN the New Architecture is on by default, and the libraries we'll use later (FlashList v2, Reanimated, MMKV) depend on it. It's a question in almost every RN interview."
-          ),
-          tasks: [
-            t(
-              "Прочитать раздел New Architecture и объяснить своими словами: JSI, Fabric, TurboModules, Codegen, bridgeless",
-              "Read the New Architecture section and explain in your own words: JSI, Fabric, TurboModules, Codegen, bridgeless"
-            ),
-            t(
-              "Проверить `newArchEnabled=true` в android/gradle.properties и что Podfile ничего не отключает",
-              "Check `newArchEnabled=true` in android/gradle.properties and that the Podfile doesn't disable anything"
-            ),
-            t(
-              "Убедиться, что движок — Hermes, и открыть React Native DevTools (`j` в терминале Metro)",
-              "Make sure the engine is Hermes and open React Native DevTools (`j` in the Metro terminal)"
-            ),
-            t(
-              "Каждую новую нативную зависимость проверять на поддержку New Architecture в React Native Directory",
-              "Check every new native dependency for New Architecture support in React Native Directory"
-            ),
-          ],
-          done: t(
-            "Объясняешь другу за 3 минуты, чем bridge отличался от JSI, и показываешь, где в проекте включена New Architecture.",
-            "You explain to your friend in 3 minutes how the bridge differed from JSI and show where the New Architecture is enabled in the project."
-          ),
-          estimate: t("1 вечер", "1 evening"),
-          tools: ["Hermes", "React Native DevTools"],
-          links: [
-            { label: "React Native: New Architecture", url: "https://reactnative.dev/docs/the-new-architecture/landing-page" },
-            { label: "React Native Directory", url: "https://reactnative.directory/" },
-            { label: "React Native DevTools", url: "https://reactnative.dev/docs/react-native-devtools" },
-          ],
-          questions: [
-            q(
-              "Расскажи про New Architecture в одном абзаце.",
-              "Explain the New Architecture in one paragraph.",
-              "Старый bridge гонял асинхронные JSON-сообщения пачками между JS и нативкой — сериализация, задержки, никаких синхронных вызовов. JSI — C++-интерфейс, через который JS держит прямые ссылки на нативные объекты и может вызывать их синхронно. На нём стоят Fabric (новый рендерер, синхронный layout, поддержка concurrent-фич React) и TurboModules (лениво загружаемые нативные модули), а Codegen генерирует типизированные C++/Kotlin/ObjC-интерфейсы из TS-спек. Bridgeless — режим, где старого bridge нет вовсе.",
-              "The old bridge passed async JSON messages in batches between JS and native — serialization, latency, no synchronous calls. JSI is a C++ interface through which JS holds direct references to native objects and can call them synchronously. On top of it sit Fabric (the new renderer, synchronous layout, support for React's concurrent features) and TurboModules (lazily loaded native modules), while Codegen generates typed C++/Kotlin/ObjC interfaces from TS specs. Bridgeless is the mode where the old bridge is gone entirely."
-            ),
-            q(
-              "Библиотека не поддерживает New Architecture. Что делаешь?",
-              "A library doesn't support the New Architecture. What do you do?",
-              "Сначала проверяю React Native Directory и issues: часто есть свежая версия или форк. Interop-слой позволяет многим старым модулям работать и в новой архитектуре, но это временный костыль, и в последних версиях RN откатиться на старую архитектуру уже нельзя. Если библиотека мертва — замена или свой Turbo Module на нужные 2–3 метода; это обычно дешевле, чем держать проект на старой версии RN.",
-              "First I check React Native Directory and issues: there's often a newer version or a fork. The interop layer lets many old modules work in the new architecture, but it's a temporary crutch, and recent RN versions no longer let you fall back to the old architecture. If the library is dead — replace it or write a Turbo Module for the 2–3 methods you need; that's usually cheaper than keeping the project on an old RN version."
-            ),
-          ],
-        },
-        {
           id: "rn-env-config",
           title: t("Env: react-native-config и что никогда не идёт в бандл", "Env: react-native-config and what never goes into the bundle"),
           kind: "learn",
@@ -468,98 +416,6 @@ rules: {
               "Which patterns and anti-patterns have you met in RN code?",
               "Полезные: custom hooks для логики, композиция и compound components в UI kit, container/presentational для тестируемости, адаптеры над нативными SDK (чтобы мокать и менять), фабрика API-клиента. Антипаттерны: серверные данные в Redux с ручными `isLoading`, один глобальный контекст на всё, бизнес-логика в компонентах экранов, инлайн-стили и стрелки в пропсах списков, `useEffect` для вычисляемых значений. Убирал постепенно — правило линтера плюс рефакторинг по ходу задач.",
               "Useful: custom hooks for logic, composition and compound components in the UI kit, container/presentational for testability, adapters over native SDKs (to mock and swap them), an API client factory. Anti-patterns: server data in Redux with hand-written `isLoading`, one global context for everything, business logic in screen components, inline styles and arrows in list props, `useEffect` for derived values. I removed them gradually — a lint rule plus refactoring along with tasks."
-            ),
-          ],
-        },
-        {
-          id: "rn-ui-kit",
-          title: t("Мини-UI kit: токены, Text, Button, Card", "A mini UI kit: tokens, Text, Button, Card"),
-          kind: "learn",
-          why: t(
-            "Без своих примитивов каждый экран рисует кнопки по-своему, а тёмная тема и доступность превращаются в правку сотни файлов. Маленький UI kit на токенах окупается уже к экрану корзины.",
-            "Without your own primitives every screen draws buttons its own way, and dark mode and accessibility turn into editing a hundred files. A small token-based UI kit pays off by the cart screen."
-          ),
-          tasks: [
-            t(
-              "Токены в packages/shared: цвета (light/dark), отступы, радиусы, типографика",
-              "Tokens in packages/shared: colors (light/dark), spacing, radii, typography"
-            ),
-            t(
-              "`src/shared/ui`: `Text` (варианты), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` с safe area",
-              "`src/shared/ui`: `Text` (variants), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` with safe area"
-            ),
-            t(
-              "Доступность встроена в примитивы: `accessibilityRole`, состояния, минимальная зона нажатия 44pt / 48dp",
-              "Accessibility built into primitives: `accessibilityRole`, states, a minimum touch target of 44pt / 48dp"
-            ),
-            t(
-              "Экран-витрина (dev-only) со всеми компонентами; ESLint запрещает сырые цвета вне токенов",
-              "A dev-only showcase screen with all components; ESLint bans raw colors outside the tokens"
-            ),
-          ],
-          done: t(
-            "Экраны-заглушки собраны только из примитивов UI kit, а смена токена цвета меняет его во всём приложении.",
-            "Placeholder screens are built only from UI kit primitives, and changing a color token changes it across the app."
-          ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["StyleSheet", "TypeScript"],
-          links: [
-            { label: "React Native: StyleSheet", url: "https://reactnative.dev/docs/stylesheet" },
-            { label: "React Native: accessibility", url: "https://reactnative.dev/docs/accessibility" },
-          ],
-          questions: [
-            q(
-              "Как построить design system / UI kit для приложения?",
-              "How do you build a design system / UI kit for an app?",
-              "Снизу вверх: токены (цвета с темами, отступы, типографика, радиусы) → примитивы (`Text`, `Button`, `Input`, `Card`) → составные компоненты. Доступность, состояния (loading/disabled/error) и тёмная тема встроены в примитивы, а не в экраны. Витрина компонентов и правило линтера против «сырых» цветов не дают kit'у размыться. Ловушка — строить огромную систему заранее: выделяем примитив, когда паттерн повторился 2–3 раза.",
-              "Bottom up: tokens (themed colors, spacing, typography, radii) → primitives (`Text`, `Button`, `Input`, `Card`) → composite components. Accessibility, states (loading/disabled/error) and dark mode are built into primitives, not screens. A component showcase and a lint rule against raw colors keep the kit from eroding. The trap is building a huge system upfront: extract a primitive once a pattern repeats 2–3 times."
-            ),
-          ],
-        },
-        {
-          id: "rn-settings-theme-i18n",
-          title: t("Тёмная тема и i18n", "Dark theme and i18n"),
-          kind: "learn",
-          why: t(
-            "Тема и язык — настройки, которые читаются до первого кадра: если они приходят асинхронно, пользователь видит вспышку светлой темы или английский текст. Переводы дёшево заложить сразу и дорого добавлять потом.",
-            "Theme and language are settings read before the first frame: if they arrive asynchronously, the user sees a flash of the light theme or English text. Translations are cheap to build in early and expensive to add later."
-          ),
-          tasks: [
-            t(
-              "Тема: токены из UI kit (светлые/тёмные), `useColorScheme()` + выбор «система/светлая/тёмная» в настройках",
-              "Theme: tokens from the UI kit (light/dark), `useColorScheme()` + a “system/light/dark” choice in settings"
-            ),
-            t(
-              "Настройки в Zustand + MMKV — читаются синхронно, без вспышки при старте; цвет splash и StatusBar совпадают с темой",
-              "Settings in Zustand + MMKV — read synchronously, no flash at startup; the splash and StatusBar colors match the theme"
-            ),
-            t(
-              "i18next + react-i18next, язык устройства через react-native-localize, ключи переводов типизированы",
-              "i18next + react-i18next, device language via react-native-localize, typed translation keys"
-            ),
-            t(
-              "Цены и даты через `Intl.NumberFormat` / `Intl.DateTimeFormat`; плюралы «1 товар / 2 товара / 5 товаров»",
-              "Prices and dates via `Intl.NumberFormat` / `Intl.DateTimeFormat`; plurals “1 item / 2 items / 5 items” (Russian has 3 forms)"
-            ),
-          ],
-          done: t(
-            "Холодный старт в тёмной теме без белой вспышки, а смена языка устройства меняет язык, валюту и плюралы.",
-            "A cold start in dark mode without a white flash, and changing the device language changes the language, currency and plurals."
-          ),
-          estimate: t("2 вечера", "2 evenings"),
-          tools: ["i18next", "react-native-localize", "Zustand", "react-native-mmkv"],
-          links: [
-            { label: "React Native: useColorScheme", url: "https://reactnative.dev/docs/usecolorscheme" },
-            { label: "react-i18next", url: "https://react.i18next.com/" },
-            { label: "i18next: plurals", url: "https://www.i18next.com/translation-function/plurals" },
-            { label: "react-native-localize", url: "https://github.com/zoontek/react-native-localize" },
-          ],
-          questions: [
-            q(
-              "Почему при старте мигает светлая тема, хотя пользователь выбрал тёмную?",
-              "Why does the light theme flash at startup even though the user chose dark?",
-              "Настройка читается асинхронно (AsyncStorage), и первый кадр рендерится с дефолтом, а потом перекрашивается. Лечится синхронным чтением до первого рендера (MMKV), а splash держится, пока не готовы тема и сессия. Плюс нативный слой: цвет фона окна и splash должны совпадать с темой, иначе белая вспышка появится ещё до JS.",
-              "The setting is read asynchronously (AsyncStorage), so the first frame renders with the default and then repaints. The fix is a synchronous read before the first render (MMKV), with the splash held until theme and session are ready. Plus the native layer: the window background and splash colors must match the theme, otherwise a white flash appears even before JS."
             ),
           ],
         },
@@ -1223,6 +1079,55 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
         "A shopper signs up, logs in, stays logged in after a restart, and tokens live in Keychain/Keystore, not in MMKV."
       ),
       steps: [
+        {
+          id: "rn-ui-kit",
+          title: t("Мини-UI kit: токены, Text, Button, Card", "A mini UI kit: tokens, Text, Button, Card"),
+          kind: "learn",
+          why: t(
+            "Без своих примитивов каждый экран рисует кнопки по-своему, а тёмная тема и доступность превращаются в правку сотни файлов. Маленький UI kit на токенах окупается уже к экрану корзины.",
+            "Without your own primitives every screen draws buttons its own way, and dark mode and accessibility turn into editing a hundred files. A small token-based UI kit pays off by the cart screen."
+          ),
+          tasks: [
+            t(
+              "Токены в packages/shared: цвета (light/dark), отступы, радиусы, типографика",
+              "Tokens in packages/shared: colors (light/dark), spacing, radii, typography"
+            ),
+            t(
+              "`src/shared/ui`: `Text` (варианты), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` с safe area",
+              "`src/shared/ui`: `Text` (variants), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` with safe area"
+            ),
+            t(
+              "Доступность встроена в примитивы: `accessibilityRole`, состояния, минимальная зона нажатия 44pt / 48dp",
+              "Accessibility built into primitives: `accessibilityRole`, states, a minimum touch target of 44pt / 48dp"
+            ),
+            t(
+              "Экран-витрина (dev-only) со всеми компонентами; ESLint запрещает сырые цвета вне токенов",
+              "A dev-only showcase screen with all components; ESLint bans raw colors outside the tokens"
+            ),
+            t(
+              "Строки экранов сразу через `t('auth.title')` (i18next с одним языком) — второй язык на этапе профиля добавится без переписывания экранов",
+              "Screen strings go through `t('auth.title')` from the start (i18next with one language) — the second language in the profile stage then needs no screen rewrites"
+            ),
+          ],
+          done: t(
+            "Экраны-заглушки собраны только из примитивов UI kit, а смена токена цвета меняет его во всём приложении.",
+            "Placeholder screens are built only from UI kit primitives, and changing a color token changes it across the app."
+          ),
+          estimate: t("1–2 вечера", "1–2 evenings"),
+          tools: ["StyleSheet", "TypeScript"],
+          links: [
+            { label: "React Native: StyleSheet", url: "https://reactnative.dev/docs/stylesheet" },
+            { label: "React Native: accessibility", url: "https://reactnative.dev/docs/accessibility" },
+          ],
+          questions: [
+            q(
+              "Как построить design system / UI kit для приложения?",
+              "How do you build a design system / UI kit for an app?",
+              "Снизу вверх: токены (цвета с темами, отступы, типографика, радиусы) → примитивы (`Text`, `Button`, `Input`, `Card`) → составные компоненты. Доступность, состояния (loading/disabled/error) и тёмная тема встроены в примитивы, а не в экраны. Витрина компонентов и правило линтера против «сырых» цветов не дают kit'у размыться. Ловушка — строить огромную систему заранее: выделяем примитив, когда паттерн повторился 2–3 раза.",
+              "Bottom up: tokens (themed colors, spacing, typography, radii) → primitives (`Text`, `Button`, `Input`, `Card`) → composite components. Accessibility, states (loading/disabled/error) and dark mode are built into primitives, not screens. A component showcase and a lint rule against raw colors keep the kit from eroding. The trap is building a huge system upfront: extract a primitive once a pattern repeats 2–3 times."
+            ),
+          ],
+        },
         {
           id: "rn-api-bootstrap",
           title: t("API магазина: NestJS + Postgres + Prisma, staging-деплой", "Shop API: NestJS + Postgres + Prisma, staging deploy"),
@@ -2517,11 +2422,11 @@ new QueryClient({
     /* ---------------- 8. Профиль ---------------- */
     {
       id: "rn-s8-profile",
-      title: t("Профиль", "Profile"),
+      title: t("Профиль и настройки", "Profile and settings"),
       emoji: "👤",
       goal: t(
-        "Профиль с аватаром, историей заказов и удалением аккаунта, а весь магазин проходит аудит доступности с VoiceOver и TalkBack.",
-        "A profile with an avatar, order history and account deletion, and the whole shop passes an accessibility audit with VoiceOver and TalkBack."
+        "Профиль с аватаром, историей заказов и удалением аккаунта, настройки темы и языка без вспышки при старте, а весь магазин проходит аудит доступности с VoiceOver и TalkBack.",
+        "A profile with an avatar, order history and account deletion, theme and language settings with no flash at startup, and the whole shop passes an accessibility audit with VoiceOver and TalkBack."
       ),
       steps: [
         {
@@ -2577,6 +2482,53 @@ new QueryClient({
               "How do you upload an avatar: multipart through your API or a presigned URL?",
               "Multipart через API прост, но тяжёлые файлы идут через ваш сервер — память, таймауты, трафик. Presigned URL: сервер проверяет права и выдаёт короткоживущую ссылку, клиент грузит файл прямо в хранилище (S3-совместимое), а потом сообщает API ключ файла. Перед загрузкой фото сжимают и уменьшают на клиенте — 12-мегапиксельный оригинал для аватара не нужен.",
               "Multipart through the API is simple, but heavy files pass through your server — memory, timeouts, traffic. Presigned URL: the server checks permissions and issues a short-lived URL, the client uploads straight to storage (S3-compatible), then tells the API the file key. Before upload the photo is compressed and resized on the client — a 12-megapixel original isn't needed for an avatar."
+            ),
+          ],
+        },
+        {
+          id: "rn-settings-theme-i18n",
+          title: t("Тёмная тема и i18n", "Dark theme and i18n"),
+          kind: "learn",
+          why: t(
+            "Тема и язык — настройки, которые читаются до первого кадра: если они приходят асинхронно, пользователь видит вспышку светлой темы или английский текст. Переводы дёшево заложить сразу и дорого добавлять потом.",
+            "Theme and language are settings read before the first frame: if they arrive asynchronously, the user sees a flash of the light theme or English text. Translations are cheap to build in early and expensive to add later."
+          ),
+          tasks: [
+            t(
+              "Тема: токены из UI kit (светлые/тёмные), `useColorScheme()` + выбор «система/светлая/тёмная» в настройках",
+              "Theme: tokens from the UI kit (light/dark), `useColorScheme()` + a “system/light/dark” choice in settings"
+            ),
+            t(
+              "Настройки в Zustand + MMKV — читаются синхронно, без вспышки при старте; цвет splash и StatusBar совпадают с темой",
+              "Settings in Zustand + MMKV — read synchronously, no flash at startup; the splash and StatusBar colors match the theme"
+            ),
+            t(
+              "i18next + react-i18next, язык устройства через react-native-localize, ключи переводов типизированы",
+              "i18next + react-i18next, device language via react-native-localize, typed translation keys"
+            ),
+            t(
+              "Цены и даты через `Intl.NumberFormat` / `Intl.DateTimeFormat`; плюралы «1 товар / 2 товара / 5 товаров»",
+              "Prices and dates via `Intl.NumberFormat` / `Intl.DateTimeFormat`; plurals “1 item / 2 items / 5 items” (Russian has 3 forms)"
+            ),
+          ],
+          done: t(
+            "Холодный старт в тёмной теме без белой вспышки, а смена языка устройства меняет язык, валюту и плюралы.",
+            "A cold start in dark mode without a white flash, and changing the device language changes the language, currency and plurals."
+          ),
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["i18next", "react-native-localize", "Zustand", "react-native-mmkv"],
+          links: [
+            { label: "React Native: useColorScheme", url: "https://reactnative.dev/docs/usecolorscheme" },
+            { label: "react-i18next", url: "https://react.i18next.com/" },
+            { label: "i18next: plurals", url: "https://www.i18next.com/translation-function/plurals" },
+            { label: "react-native-localize", url: "https://github.com/zoontek/react-native-localize" },
+          ],
+          questions: [
+            q(
+              "Почему при старте мигает светлая тема, хотя пользователь выбрал тёмную?",
+              "Why does the light theme flash at startup even though the user chose dark?",
+              "Настройка читается асинхронно (AsyncStorage), и первый кадр рендерится с дефолтом, а потом перекрашивается. Лечится синхронным чтением до первого рендера (MMKV), а splash держится, пока не готовы тема и сессия. Плюс нативный слой: цвет фона окна и splash должны совпадать с темой, иначе белая вспышка появится ещё до JS.",
+              "The setting is read asynchronously (AsyncStorage), so the first frame renders with the default and then repaints. The fix is a synchronous read before the first render (MMKV), with the splash held until theme and session are ready. Plus the native layer: the window background and splash colors must match the theme, otherwise a white flash appears even before JS."
             ),
           ],
         },
@@ -3125,10 +3077,62 @@ useEffect(() => {
       title: t("Свой нативный модуль", "Your own native module"),
       emoji: "⚙️",
       goal: t(
-        "Написать свой Turbo Module для тактильного отклика «в корзину» и обновить RN по Upgrade Helper.",
-        "Write your own Turbo Module for “add to cart” haptic feedback and upgrade RN with the Upgrade Helper."
+        "Разобраться в New Architecture, написать свой Turbo Module для тактильного отклика «в корзину» и обновить RN по Upgrade Helper.",
+        "Understand the New Architecture, write your own Turbo Module for “add to cart” haptic feedback and upgrade RN with the Upgrade Helper."
       ),
       steps: [
+        {
+          id: "rn-new-architecture",
+          title: t("New Architecture: Fabric, TurboModules, Codegen, bridgeless", "New Architecture: Fabric, TurboModules, Codegen, bridgeless"),
+          kind: "learn",
+          why: t(
+            "В свежем RN New Architecture включена по умолчанию, и от неё зависят библиотеки, которые мы возьмём дальше (FlashList v2, Reanimated, MMKV). Это вопрос почти на каждом RN-собеседовании.",
+            "In current RN the New Architecture is on by default, and the libraries we'll use later (FlashList v2, Reanimated, MMKV) depend on it. It's a question in almost every RN interview."
+          ),
+          tasks: [
+            t(
+              "Прочитать раздел New Architecture и объяснить своими словами: JSI, Fabric, TurboModules, Codegen, bridgeless",
+              "Read the New Architecture section and explain in your own words: JSI, Fabric, TurboModules, Codegen, bridgeless"
+            ),
+            t(
+              "Проверить `newArchEnabled=true` в android/gradle.properties и что Podfile ничего не отключает",
+              "Check `newArchEnabled=true` in android/gradle.properties and that the Podfile doesn't disable anything"
+            ),
+            t(
+              "Убедиться, что движок — Hermes, и открыть React Native DevTools (`j` в терминале Metro)",
+              "Make sure the engine is Hermes and open React Native DevTools (`j` in the Metro terminal)"
+            ),
+            t(
+              "Каждую новую нативную зависимость проверять на поддержку New Architecture в React Native Directory",
+              "Check every new native dependency for New Architecture support in React Native Directory"
+            ),
+          ],
+          done: t(
+            "Объясняешь другу за 3 минуты, чем bridge отличался от JSI, и показываешь, где в проекте включена New Architecture.",
+            "You explain to your friend in 3 minutes how the bridge differed from JSI and show where the New Architecture is enabled in the project."
+          ),
+          estimate: t("1 вечер", "1 evening"),
+          tools: ["Hermes", "React Native DevTools"],
+          links: [
+            { label: "React Native: New Architecture", url: "https://reactnative.dev/docs/the-new-architecture/landing-page" },
+            { label: "React Native Directory", url: "https://reactnative.directory/" },
+            { label: "React Native DevTools", url: "https://reactnative.dev/docs/react-native-devtools" },
+          ],
+          questions: [
+            q(
+              "Расскажи про New Architecture в одном абзаце.",
+              "Explain the New Architecture in one paragraph.",
+              "Старый bridge гонял асинхронные JSON-сообщения пачками между JS и нативкой — сериализация, задержки, никаких синхронных вызовов. JSI — C++-интерфейс, через который JS держит прямые ссылки на нативные объекты и может вызывать их синхронно. На нём стоят Fabric (новый рендерер, синхронный layout, поддержка concurrent-фич React) и TurboModules (лениво загружаемые нативные модули), а Codegen генерирует типизированные C++/Kotlin/ObjC-интерфейсы из TS-спек. Bridgeless — режим, где старого bridge нет вовсе.",
+              "The old bridge passed async JSON messages in batches between JS and native — serialization, latency, no synchronous calls. JSI is a C++ interface through which JS holds direct references to native objects and can call them synchronously. On top of it sit Fabric (the new renderer, synchronous layout, support for React's concurrent features) and TurboModules (lazily loaded native modules), while Codegen generates typed C++/Kotlin/ObjC interfaces from TS specs. Bridgeless is the mode where the old bridge is gone entirely."
+            ),
+            q(
+              "Библиотека не поддерживает New Architecture. Что делаешь?",
+              "A library doesn't support the New Architecture. What do you do?",
+              "Сначала проверяю React Native Directory и issues: часто есть свежая версия или форк. Interop-слой позволяет многим старым модулям работать и в новой архитектуре, но это временный костыль, и в последних версиях RN откатиться на старую архитектуру уже нельзя. Если библиотека мертва — замена или свой Turbo Module на нужные 2–3 метода; это обычно дешевле, чем держать проект на старой версии RN.",
+              "First I check React Native Directory and issues: there's often a newer version or a fork. The interop layer lets many old modules work in the new architecture, but it's a temporary crutch, and recent RN versions no longer let you fall back to the old architecture. If the library is dead — replace it or write a Turbo Module for the 2–3 methods you need; that's usually cheaper than keeping the project on an old RN version."
+            ),
+          ],
+        },
         {
           id: "rn-native-turbo-module",
           title: t("Turbo Module NativeHaptics: Codegen + Kotlin + Objective-C++", "Turbo Module NativeHaptics: Codegen + Kotlin + Objective-C++"),
