@@ -30,8 +30,8 @@ export const RN_TRACK: PathTrack = {
       title: t("Каркас приложения", "App skeleton"),
       emoji: "🧱",
       goal: t(
-        "Монорепо, в котором bare RN-магазин с пустыми табами «Каталог / Корзина / Профиль» запускается у обоих на iOS и Android.",
-        "A monorepo where the bare RN shop with empty “Catalog / Cart / Profile” tabs runs on iOS and Android for both of us."
+        "Монорепо, в котором bare RN-магазин с пустыми табами «Каталог / Корзина / Профиль», UI kit, темой и двумя языками запускается у обоих на iOS и Android.",
+        "A monorepo where the bare RN shop with empty “Catalog / Cart / Profile” tabs, a UI kit, theming and two languages runs on iOS and Android for both of us."
       ),
       steps: [
         {
@@ -204,6 +204,46 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
               "Metro — бандлер: резолвит импорты, транспилирует TS/JSX через Babel и отдаёт один JS-бандл (в Debug — с dev-сервера, в Release — вшитым в приложение). Hermes — JS-движок RN: в Release компилирует бандл в байткод на этапе сборки, поэтому старт быстрее и памяти меньше. Autolinking — CLI сам находит нативные части пакетов в node_modules и подключает их в Podfile и Gradle, без ручной правки нативки.",
               "Metro is the bundler: it resolves imports, transpiles TS/JSX via Babel and produces one JS bundle (served by the dev server in Debug, embedded in the app in Release). Hermes is RN's JS engine: in Release it compiles the bundle to bytecode at build time, so startup is faster and memory is lower. Autolinking means the CLI finds native parts of packages in node_modules and wires them into the Podfile and Gradle without manual native edits."
             ),
+          ],
+        },
+        {
+          id: "rn-native-anatomy",
+          title: t("Анатомия проекта: ios/ и android/", "Project anatomy: ios/ and android/"),
+          kind: "learn",
+          why: t(
+            "На senior-собеседовании спрашивают, где меняются bundle id, разрешения и версия и что делает Podfile. В bare-проекте это ваша зона ответственности, а не генератора.",
+            "Senior interviews ask where the bundle id, permissions and version are changed and what the Podfile does. In a bare project that's your responsibility, not a generator's."
+          ),
+          tasks: [
+            t(
+              "iOS: открыть `.xcworkspace` (не `.xcodeproj`), разобрать Podfile, Info.plist, AppDelegate, targets и Build Settings",
+              "iOS: open the `.xcworkspace` (not the `.xcodeproj`), go through the Podfile, Info.plist, AppDelegate, targets and Build Settings"
+            ),
+            t(
+              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt",
+              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt"
+            ),
+            t(
+              "Руками поменять display name и bundle id / applicationId на обеих платформах",
+              "Change the display name and bundle id / applicationId by hand on both platforms"
+            ),
+            t(
+              "Шпаргалка «какой файл за что отвечает» в docs/ репозитория",
+              "A “which file does what” cheat sheet in the repo's docs/"
+            ),
+          ],
+          done: t(
+            "Без гугла называешь, где на обеих платформах меняются имя, bundle id, версия и разрешения — и уже поменял их.",
+            "Without googling you can name where the name, bundle id, version and permissions live on both platforms — and you've already changed them."
+          ),
+          estimate: t("1 вечер", "1 evening"),
+          tools: ["Xcode", "Android Studio", "CocoaPods", "Gradle"],
+          links: [
+            {
+              label: "Apple: Information Property List",
+              url: "https://developer.apple.com/documentation/bundleresources/information-property-list",
+            },
+            { label: "Android: app manifest overview", url: "https://developer.android.com/guide/topics/manifest/manifest-intro" },
           ],
         },
         {
@@ -476,8 +516,56 @@ rules: {
             ),
           ],
         },
+        {
+          id: "rn-settings-theme-i18n",
+          title: t("Тёмная тема и i18n", "Dark theme and i18n"),
+          kind: "learn",
+          why: t(
+            "Тема и язык — настройки, которые читаются до первого кадра: если они приходят асинхронно, пользователь видит вспышку светлой темы или английский текст. Переводы дёшево заложить сразу и дорого добавлять потом.",
+            "Theme and language are settings read before the first frame: if they arrive asynchronously, the user sees a flash of the light theme or English text. Translations are cheap to build in early and expensive to add later."
+          ),
+          tasks: [
+            t(
+              "Тема: токены из UI kit (светлые/тёмные), `useColorScheme()` + выбор «система/светлая/тёмная» в настройках",
+              "Theme: tokens from the UI kit (light/dark), `useColorScheme()` + a “system/light/dark” choice in settings"
+            ),
+            t(
+              "Настройки в Zustand + MMKV — читаются синхронно, без вспышки при старте; цвет splash и StatusBar совпадают с темой",
+              "Settings in Zustand + MMKV — read synchronously, no flash at startup; the splash and StatusBar colors match the theme"
+            ),
+            t(
+              "i18next + react-i18next, язык устройства через react-native-localize, ключи переводов типизированы",
+              "i18next + react-i18next, device language via react-native-localize, typed translation keys"
+            ),
+            t(
+              "Цены и даты через `Intl.NumberFormat` / `Intl.DateTimeFormat`; плюралы «1 товар / 2 товара / 5 товаров»",
+              "Prices and dates via `Intl.NumberFormat` / `Intl.DateTimeFormat`; plurals “1 item / 2 items / 5 items” (Russian has 3 forms)"
+            ),
+          ],
+          done: t(
+            "Холодный старт в тёмной теме без белой вспышки, а смена языка устройства меняет язык, валюту и плюралы.",
+            "A cold start in dark mode without a white flash, and changing the device language changes the language, currency and plurals."
+          ),
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["i18next", "react-native-localize", "Zustand", "react-native-mmkv"],
+          links: [
+            { label: "React Native: useColorScheme", url: "https://reactnative.dev/docs/usecolorscheme" },
+            { label: "react-i18next", url: "https://react.i18next.com/" },
+            { label: "i18next: plurals", url: "https://www.i18next.com/translation-function/plurals" },
+            { label: "react-native-localize", url: "https://github.com/zoontek/react-native-localize" },
+          ],
+          questions: [
+            q(
+              "Почему при старте мигает светлая тема, хотя пользователь выбрал тёмную?",
+              "Why does the light theme flash at startup even though the user chose dark?",
+              "Настройка читается асинхронно (AsyncStorage), и первый кадр рендерится с дефолтом, а потом перекрашивается. Лечится синхронным чтением до первого рендера (MMKV), а splash держится, пока не готовы тема и сессия. Плюс нативный слой: цвет фона окна и splash должны совпадать с темой, иначе белая вспышка появится ещё до JS.",
+              "The setting is read asynchronously (AsyncStorage), so the first frame renders with the default and then repaints. The fix is a synchronous read before the first render (MMKV), with the splash held until theme and session are ready. Plus the native layer: the window background and splash colors must match the theme, otherwise a white flash appears even before JS."
+            ),
+          ],
+        },
       ],
     },
+    /* ---------------- 1. Конвейер качества ---------------- */
 
     /* ---------------- 1. Конвейер качества ---------------- */
     {
@@ -810,10 +898,324 @@ jobs:
         },
       ],
     },
-
-    /* ---------------- 2. Регистрация и вход ---------------- */
+    /* ---------------- 2. Первая сборка у тестеров ---------------- */
     {
-      id: "rn-s2-auth",
+      id: "rn-s2-delivery",
+      title: t("Первая сборка у тестеров", "First build in testers’ hands"),
+      emoji: "🚚",
+      goal: t(
+        "Пустой каркас уже живёт как продукт: dev / staging / prod с разными bundle id, подписанные сборки по тегу уезжают в TestFlight и Play internal, краши видны в Sentry. Дальше каждая фича сразу доезжает до телефона друга.",
+        "The empty skeleton already lives like a product: dev / staging / prod with separate bundle ids, signed builds go to TestFlight and Play internal on a tag, crashes show up in Sentry. From here every feature reaches your friend’s phone right away."
+      ),
+      steps: [
+        {
+          id: "rn-release-variants",
+          title: t("Варианты сборки: dev / staging / prod", "Build variants: dev / staging / prod"),
+          kind: "learn",
+          why: t(
+            "Отдельные bundle id ставят dev, staging и prod на один телефон рядом. В bare-проекте это нативная настройка: productFlavors на Android и configurations + schemes на iOS.",
+            "Separate bundle ids let dev, staging and prod sit side by side on one phone. In a bare project it's native configuration: productFlavors on Android and configurations + schemes on iOS."
+          ),
+          tasks: [
+            t(
+              "Android: `productFlavors` dev/staging/prod с `applicationIdSuffix` и `envConfigFiles` для react-native-config",
+              "Android: `productFlavors` dev/staging/prod with `applicationIdSuffix` and `envConfigFiles` for react-native-config"
+            ),
+            t(
+              "iOS: конфигурации для staging, схема на окружение, свой `PRODUCT_BUNDLE_IDENTIFIER` и имя",
+              "iOS: configurations for staging, a scheme per environment, its own `PRODUCT_BUNDLE_IDENTIFIER` and name"
+            ),
+            t(
+              "Podfile: сопоставить новые конфигурации (`'Release-Staging' => :release`); выбор `.env` в pre-action схемы",
+              "Podfile: map the new configurations (`'Release-Staging' => :release`); pick the `.env` in the scheme's pre-action"
+            ),
+            t(
+              "Разные иконки или бейдж для dev/staging; заложить место под свой Firebase-конфиг на вариант (понадобится на этапе уведомлений)",
+              "Different icons or a badge for dev/staging; leave room for a separate Firebase config per variant (needed in the notifications stage)"
+            ),
+          ],
+          done: t(
+            "На одном телефоне стоят три магазина, и каждый ходит в своё API и свой Firebase.",
+            "One phone has three shops installed, and each talks to its own API and Firebase."
+          ),
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["Gradle", "Xcode", "react-native-config"],
+          code: `// android/app/build.gradle
+android {
+  flavorDimensions "env"
+  productFlavors {
+    dev { dimension "env"; applicationIdSuffix ".dev" }
+    staging { dimension "env"; applicationIdSuffix ".staging" }
+    prod { dimension "env" }
+  }
+}
+project.ext.envConfigFiles = [
+  devdebug: ".env.development", stagingrelease: ".env.staging", prodrelease: ".env.production",
+]`,
+          links: [
+            { label: "Android: build variants", url: "https://developer.android.com/build/build-variants" },
+            { label: "react-native-config", url: "https://github.com/lugg/react-native-config" },
+          ],
+        },
+        {
+          id: "rn-release-signing",
+          title: t("Подпись: keystore + Play App Signing, fastlane match", "Signing: keystore + Play App Signing, fastlane match"),
+          kind: "learn",
+          why: t(
+            "Без облака подпись — ваша ответственность: потерянный ключ блокирует релизы. Play App Signing страхует Android-ключ, а match хранит iOS-сертификаты и профили в одном зашифрованном месте для обоих и CI.",
+            "Without a cloud service signing is your responsibility: a lost key blocks releases. Play App Signing protects the Android key, and match keeps iOS certificates and profiles in one encrypted place for both of you and CI."
+          ),
+          tasks: [
+            t(
+              "Upload keystore (`keytool`), `signingConfigs` в build.gradle с паролями из gradle.properties/env, не из git",
+              "An upload keystore (`keytool`), `signingConfigs` in build.gradle with passwords from gradle.properties/env, not git"
+            ),
+            t(
+              "Play App Signing: Google хранит ключ подписи, у вас — только upload key, который можно сбросить",
+              "Play App Signing: Google keeps the app signing key, you keep only the upload key, which can be reset"
+            ),
+            t(
+              "fastlane match с приватным хранилищем: `match development` и `match appstore`; в CI — `readonly: true`",
+              "fastlane match with private storage: `match development` and `match appstore`; `readonly: true` in CI"
+            ),
+            t(
+              "README: где лежат ключи и что делать, если ключ утёк или потерян",
+              "README: where the keys live and what to do if a key leaks or is lost"
+            ),
+          ],
+          done: t(
+            "Друг собирает подписанный Release обеих платформ на своём ноутбуке, не получая файлы в мессенджере.",
+            "Your friend builds a signed Release for both platforms on their own laptop without getting files over a messenger."
+          ),
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["keytool", "fastlane match", "Play Console", "App Store Connect"],
+          links: [
+            { label: "React Native: publishing to Google Play", url: "https://reactnative.dev/docs/signed-apk-android" },
+            { label: "Android: sign your app", url: "https://developer.android.com/studio/publish/app-signing" },
+            { label: "fastlane match", url: "https://docs.fastlane.tools/actions/match/" },
+          ],
+          questions: [
+            q(
+              "Чем upload key отличается от app signing key в Play App Signing?",
+              "How does the upload key differ from the app signing key in Play App Signing?",
+              "App signing key подписывает то, что ставится пользователям, и хранится у Google — потерять его вы не можете. Upload key подписывает загружаемый вами AAB, чтобы Google убедился, что это вы; если он утёк или потерян, его можно сбросить через поддержку. До Play App Signing потеря ключа означала невозможность обновить приложение вообще. Для App Links в `assetlinks.json` нужен SHA-256 именно app signing key из Play Console.",
+              "The app signing key signs what gets installed on users' devices and is kept by Google — you can't lose it. The upload key signs the AAB you upload so Google knows it's you; if it leaks or is lost, it can be reset via support. Before Play App Signing, losing the key meant you could never update the app again. For App Links, `assetlinks.json` needs the SHA-256 of the app signing key from Play Console."
+            ),
+          ],
+        },
+        {
+          id: "rn-release-fastlane",
+          title: t("Fastlane + GitHub Actions (Codemagic — запасной вариант)", "Fastlane + GitHub Actions (Codemagic as a fallback)"),
+          kind: "learn",
+          why: t(
+            "Bare-приложению нужен слой «собрать, подписать, загрузить» и macOS для iOS. Fastlane превращает клики в Xcode и Play Console в код, и одна lane работает и на ноутбуке, и в CI.",
+            "A bare app needs a “build, sign, upload” layer and macOS for iOS. Fastlane turns clicks in Xcode and Play Console into code, and the same lane runs on a laptop and in CI."
+          ),
+          tasks: [
+            t(
+              "ADR: GitHub Actions + Fastlane vs Codemagic vs Bitrise — цена macOS-минут, подпись, кэш, vendor lock-in; Fastlane-lanes переносимы",
+              "ADR: GitHub Actions + Fastlane vs Codemagic vs Bitrise — macOS minute cost, signing, caching, vendor lock-in; Fastlane lanes are portable"
+            ),
+            t(
+              "fastlane в Gemfile мобилки, `bundle exec fastlane init` в apps/mobile",
+              "fastlane in the mobile Gemfile, `bundle exec fastlane init` in apps/mobile"
+            ),
+            t(
+              "Lane `android beta`: `gradle(task: \"bundle\")` → AAB → `upload_to_play_store(track: \"internal\")`",
+              "`android beta` lane: `gradle(task: \"bundle\")` → AAB → `upload_to_play_store(track: \"internal\")`"
+            ),
+            t(
+              "Lane `ios beta`: `match` → `build_app` → `upload_to_testflight`",
+              "`ios beta` lane: `match` → `build_app` → `upload_to_testflight`"
+            ),
+            t(
+              "App Store Connect API key и сервисный аккаунт Google Play — в GitHub Secrets; сначала локально, потом из workflow_dispatch",
+              "An App Store Connect API key and a Google Play service account in GitHub Secrets; first locally, then from workflow_dispatch"
+            ),
+          ],
+          done: t(
+            "`bundle exec fastlane ios beta` и `android beta` загружают сборки в TestFlight и Play internal и локально, и из CI.",
+            "`bundle exec fastlane ios beta` and `android beta` upload builds to TestFlight and Play internal both locally and from CI."
+          ),
+          estimate: t("2–3 вечера", "2–3 evenings"),
+          tools: ["Fastlane", "GitHub Actions", "Codemagic"],
+          code: `platform :android do
+  lane :beta do
+    gradle(task: "bundle", build_type: "Release", project_dir: "android")
+    upload_to_play_store(track: "internal")
+  end
+end
+platform :ios do
+  lane :beta do
+    build_app(workspace: "ios/Shop.xcworkspace", scheme: "Shop")
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+end`,
+          links: [
+            { label: "fastlane: React Native", url: "https://docs.fastlane.tools/getting-started/cross-platform/react-native/" },
+            { label: "fastlane: App Store Connect API", url: "https://docs.fastlane.tools/app-store-connect-api/" },
+            { label: "Codemagic docs", url: "https://docs.codemagic.io/" },
+          ],
+          questions: [
+            q(
+              "Опиши свой CI/CD для мобильного приложения.",
+              "Describe your CI/CD for a mobile app.",
+              "На PR: lint, typecheck, unit и компонентные тесты, нативные сборки обеих платформ с кэшем, E2E на ключевых сценариях. На тег: Fastlane собирает и подписывает (match, Play App Signing), поднимает build number, загружает в TestFlight и Play internal, грузит source maps и dSYM в Sentry. Продвижение в прод — осознанно, с поэтапной раскаткой и наблюдением за метриками. Секреты — только в CI, сборка воспроизводима на ноутбуке той же lane.",
+              "On PR: lint, typecheck, unit and component tests, native builds for both platforms with caching, E2E on key flows. On a tag: Fastlane builds and signs (match, Play App Signing), bumps the build number, uploads to TestFlight and Play internal, uploads source maps and dSYMs to Sentry. Promotion to production is deliberate, with a phased rollout and metric monitoring. Secrets live only in CI, and the build is reproducible on a laptop with the same lane."
+            ),
+          ],
+        },
+        {
+          id: "rn-release-versioning",
+          title: t("Версии и внутренняя раздача по тегу", "Versioning and internal distribution on a tag"),
+          kind: "learn",
+          why: t(
+            "Стор отклоняет сборку с уже использованным build number, а ручной bump забывается. Маркетинговая версия меняется осознанно, build number — автоматически в CI.",
+            "The store rejects a build with an already-used build number, and manual bumps get forgotten. The marketing version changes deliberately, the build number automatically in CI."
+          ),
+          tasks: [
+            t(
+              "Разобрать пары: versionName / versionCode (Android) и CFBundleShortVersionString / CFBundleVersion (iOS)",
+              "Understand the pairs: versionName / versionCode (Android) and CFBundleShortVersionString / CFBundleVersion (iOS)"
+            ),
+            t(
+              "iOS: `increment_build_number` = последний номер в TestFlight + 1; Android: versionCode из `-PversionCode=…`",
+              "iOS: `increment_build_number` = latest TestFlight number + 1; Android: versionCode from `-PversionCode=…`"
+            ),
+            t(
+              "Маркетинговая версия из тега `v*`, changelog из Conventional Commits",
+              "The marketing version from the `v*` tag, the changelog from Conventional Commits"
+            ),
+            t(
+              "Workflow на тег: обе lanes → TestFlight (internal testers) и Play internal, ссылки в summary",
+              "A workflow on the tag: both lanes → TestFlight (internal testers) and Play internal, links in the summary"
+            ),
+          ],
+          done: t(
+            "Пуш тега `v0.1.0` без участия человека приводит к сборкам в TestFlight и Play internal, а друг ставит их по ссылке.",
+            "Pushing a `v0.1.0` tag produces builds in TestFlight and Play internal with no human involved, and your friend installs them via a link."
+          ),
+          estimate: t("1–2 вечера", "1–2 evenings"),
+          tools: ["Fastlane", "Gradle", "TestFlight", "Play Console"],
+          code: `# fastlane/Fastfile (фрагмент)
+lane :bump_ios do
+  increment_build_number(
+    build_number: latest_testflight_build_number + 1,
+    xcodeproj: "ios/Shop.xcodeproj"
+  )
+end
+
+// android/app/build.gradle
+versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
+          links: [
+            { label: "fastlane: increment_build_number", url: "https://docs.fastlane.tools/actions/increment_build_number/" },
+            { label: "Android: version your app", url: "https://developer.android.com/studio/publish/versioning" },
+            { label: "TestFlight", url: "https://developer.apple.com/testflight/" },
+            { label: "Play: testing tracks", url: "https://support.google.com/googleplay/android-developer/answer/9845334" },
+          ],
+          questions: [
+            q(
+              "Чем versionCode / CFBundleVersion отличается от versionName / CFBundleShortVersionString?",
+              "How does versionCode / CFBundleVersion differ from versionName / CFBundleShortVersionString?",
+              "versionName / CFBundleShortVersionString — маркетинговая версия «2.14.0», которую видит пользователь. versionCode (целое, только растёт) и CFBundleVersion — номер сборки, по которому стор различает загрузки и определяет «новее»: повторно использовать его нельзя. Поэтому build number поднимает CI автоматически, а маркетинговую версию — человек по тегу.",
+              "versionName / CFBundleShortVersionString is the marketing version “2.14.0” the user sees. versionCode (an integer that only grows) and CFBundleVersion are the build number the store uses to tell uploads apart and decide “newer”: it can't be reused. So CI bumps the build number automatically, while a human sets the marketing version via the tag."
+            ),
+          ],
+        },
+        {
+          id: "rn-delivery-app-identity",
+          title: t("Иконка и splash: сборка выглядит как продукт", "Icon and splash: the build looks like a product"),
+          kind: "learn",
+          why: t(
+            "Тестовую сборку с дефолтной иконкой не отличить от десятка других, а белая вспышка на старте сразу заметна. Иконку и splash делают один раз в начале — до первой раздачи тестерам.",
+            "A test build with the default icon is lost among a dozen others, and a white flash at startup is noticed at once. The icon and splash are done once, at the start — before the first build goes to testers."
+          ),
+          tasks: [
+            t(
+              "Иконки: AppIcon в Assets.xcassets, adaptive icon (foreground + background) в mipmap-*",
+              "Icons: AppIcon in Assets.xcassets, an adaptive icon (foreground + background) in mipmap-*"
+            ),
+            t(
+              "Splash через react-native-bootsplash: тот же фон, что у первого экрана; скрывать, когда первый экран готов (после этапа входа — после восстановления сессии), а не по таймеру",
+              "Splash via react-native-bootsplash: the same background as the first screen; hide it when the first screen is ready (after the login stage — after session restore), not on a timer"
+            ),
+            t(
+              "Проверить холодный старт на обеих платформах: иконка → splash → первый экран без белой вспышки",
+              "Check a cold start on both platforms: icon → splash → first screen with no white flash"
+            ),
+          ],
+          done: t(
+            "У приложения своя иконка и splash на обоих телефонах, старт без белой вспышки.",
+            "The app has its own icon and splash on both phones, and starts with no white flash."
+          ),
+          estimate: t("1 вечер", "1 evening"),
+          tools: ["react-native-bootsplash", "Xcode", "Android Studio"],
+          links: [
+            { label: "react-native-bootsplash", url: "https://github.com/zoontek/react-native-bootsplash" },
+            { label: "Apple HIG: App icons", url: "https://developer.apple.com/design/human-interface-guidelines/app-icons" },
+            { label: "Android: adaptive icons", url: "https://developer.android.com/develop/ui/views/launch/icon_design_adaptive" },
+          ],
+          questions: [
+            q(
+              "Почему splash нельзя прятать по таймеру?",
+              "Why shouldn't you hide the splash on a timer?",
+              "Таймер либо держит пользователя дольше нужного, либо прячет splash раньше, чем готов первый экран, — и видна пустота или вспышка. Splash прячут по событию: прочитаны тема и сессия, отрисован первый экран. Заодно это честная точка для замера времени старта.",
+              "A timer either keeps the user waiting longer than needed or hides the splash before the first screen is ready — and you see emptiness or a flash. Hide it on an event: theme and session are read, the first screen is drawn. It is also an honest point to measure startup time."
+            ),
+          ],
+        },
+        {
+          id: "rn-obs-sentry",
+          title: t("Sentry: source maps, dSYM, breadcrumbs", "Sentry: source maps, dSYM, breadcrumbs"),
+          kind: "learn",
+          why: t(
+            "Без source maps стектрейс Release — это `index.android.bundle:1:48213`, а без dSYM нативный краш iOS не читается. В bare-проекте загрузка встраивается в build phase Xcode и в Gradle.",
+            "Without source maps a Release stack trace is `index.android.bundle:1:48213`, and without dSYMs a native iOS crash is unreadable. In a bare project uploads are wired into the Xcode build phase and Gradle."
+          ),
+          tasks: [
+            t(
+              "`npx @sentry/wizard@latest -i reactNative` и разобрать, что он поменял в Xcode build phases и build.gradle",
+              "Run `npx @sentry/wizard@latest -i reactNative` and go through what it changed in Xcode build phases and build.gradle"
+            ),
+            t(
+              "`SENTRY_AUTH_TOKEN` — только в GitHub Secrets / локальном env; release и dist = версия и build number; environment = dev/staging/prod",
+              "`SENTRY_AUTH_TOKEN` only in GitHub Secrets / local env; release and dist = version and build number; environment = dev/staging/prod"
+            ),
+            t(
+              "Breadcrumbs навигации и сети, `setUser({ id })` без email; теги: экран, вариант сборки",
+              "Navigation and network breadcrumbs, `setUser({ id })` without email; tags: screen, build variant"
+            ),
+            t(
+              "Проверить JS-ошибку и нативный краш (`Sentry.nativeCrash()`) в Release на обеих платформах; mapping-файл R8 тоже загружается",
+              "Check a JS error and a native crash (`Sentry.nativeCrash()`) in Release on both platforms; the R8 mapping file is uploaded too"
+            ),
+          ],
+          done: t(
+            "JS-ошибка и нативный краш из Release-сборки показывают в Sentry исходный файл, строку и путь пользователя до краша.",
+            "A JS error and a native crash from a Release build show the original file, line and the user's path to the crash in Sentry."
+          ),
+          estimate: t("1–2 вечера", "1–2 evenings"),
+          tools: ["Sentry"],
+          links: [
+            { label: "Sentry: React Native", url: "https://docs.sentry.io/platforms/react-native/" },
+            { label: "Sentry: React Native source maps", url: "https://docs.sentry.io/platforms/react-native/sourcemaps/" },
+          ],
+          questions: [
+            q(
+              "Краш в проде не воспроизводится локально. Как ищешь причину?",
+              "A production crash doesn't reproduce locally. How do you find the cause?",
+              "Начинаю с данных: символизированный стектрейс в Sentry (source maps, dSYM, R8 mapping), breadcrumbs — что пользователь делал до краша, и распределение по версии, ОС, устройству, варианту сборки. Часто причина в Release-специфике (R8 вырезал класс, нет Metro, другие тайминги) или конкретном устройстве/OEM. Воспроизвожу на Release-сборке с теми же условиями, а если не выходит — добавляю логи/breadcrumbs и выпускаю за флагом.",
+              "I start from data: a symbolicated stack trace in Sentry (source maps, dSYM, R8 mapping), breadcrumbs — what the user did before the crash, and the breakdown by version, OS, device and build variant. Often the cause is Release-specific (R8 stripped a class, no Metro, different timing) or a specific device/OEM. I reproduce on a Release build with the same conditions, and if that fails I add logs/breadcrumbs and ship behind a flag."
+            ),
+          ],
+        },
+      ],
+    },
+    /* ---------------- 3. Регистрация и вход ---------------- */
+
+    /* ---------------- 3. Регистрация и вход ---------------- */
+    {
+      id: "rn-s3-auth",
       title: t("Регистрация и вход", "Sign-up and login"),
       emoji: "🔐",
       goal: t(
@@ -1226,10 +1628,11 @@ export function getFreshAccessToken(): Promise<string> {
         },
       ],
     },
+    /* ---------------- 4. Каталог товаров ---------------- */
 
-    /* ---------------- 3. Каталог товаров ---------------- */
+    /* ---------------- 4. Каталог товаров ---------------- */
     {
-      id: "rn-s3-catalog",
+      id: "rn-s4-catalog",
       title: t("Каталог товаров", "Product catalog"),
       emoji: "🛍️",
       goal: t(
@@ -1529,10 +1932,11 @@ const getItemLayout = (_: unknown, index: number) => ({
         },
       ],
     },
+    /* ---------------- 5. Карточка товара ---------------- */
 
-    /* ---------------- 4. Карточка товара ---------------- */
+    /* ---------------- 5. Карточка товара ---------------- */
     {
-      id: "rn-s4-product",
+      id: "rn-s5-product",
       title: t("Карточка товара", "Product page"),
       emoji: "📦",
       goal: t(
@@ -1623,6 +2027,10 @@ const getItemLayout = (_: unknown, index: number) => ({
             t(
               "«Поделиться» на карточке через `Share` API; проверка командами `simctl openurl` и `adb am start`",
               "“Share” on the product page via the `Share` API; test with `simctl openurl` and `adb am start`"
+            ),
+            t(
+              "Бэкенд (vibe): staging-API отдаёт `/.well-known/apple-app-site-association` и `/.well-known/assetlinks.json` (SHA-256 — из Play Console → App signing); на этапе Web их заберёт веб-домен",
+              "Backend (vibe): the staging API serves `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` (SHA-256 from Play Console → App signing); in the Web stage the web domain takes them over"
             ),
           ],
           done: t(
@@ -1718,10 +2126,11 @@ const onAdd = () => {
         },
       ],
     },
+    /* ---------------- 6. Поиск и фильтры ---------------- */
 
-    /* ---------------- 5. Поиск и фильтры ---------------- */
+    /* ---------------- 6. Поиск и фильтры ---------------- */
     {
-      id: "rn-s5-search",
+      id: "rn-s6-search",
       title: t("Поиск и фильтры", "Search and filters"),
       emoji: "🔎",
       goal: t(
@@ -1852,10 +2261,11 @@ const onAdd = () => {
         },
       ],
     },
+    /* ---------------- 7. Корзина и оформление ---------------- */
 
-    /* ---------------- 6. Корзина и оформление ---------------- */
+    /* ---------------- 7. Корзина и оформление ---------------- */
     {
-      id: "rn-s6-cart",
+      id: "rn-s7-cart",
       title: t("Корзина и оформление", "Cart and checkout"),
       emoji: "🛒",
       goal: t(
@@ -2102,15 +2512,16 @@ new QueryClient({
         },
       ],
     },
+    /* ---------------- 8. Профиль ---------------- */
 
-    /* ---------------- 7. Профиль и настройки ---------------- */
+    /* ---------------- 8. Профиль ---------------- */
     {
-      id: "rn-s7-profile",
-      title: t("Профиль и настройки", "Profile and settings"),
+      id: "rn-s8-profile",
+      title: t("Профиль", "Profile"),
       emoji: "👤",
       goal: t(
-        "Профиль с аватаром и историей заказов, тёмная тема без вспышки при старте, два языка и магазин, которым можно пользоваться с VoiceOver и TalkBack.",
-        "A profile with an avatar and order history, a dark theme without a flash at startup, two languages and a shop usable with VoiceOver and TalkBack."
+        "Профиль с аватаром, историей заказов и удалением аккаунта, а весь магазин проходит аудит доступности с VoiceOver и TalkBack.",
+        "A profile with an avatar, order history and account deletion, and the whole shop passes an accessibility audit with VoiceOver and TalkBack."
       ),
       steps: [
         {
@@ -2166,53 +2577,6 @@ new QueryClient({
               "How do you upload an avatar: multipart through your API or a presigned URL?",
               "Multipart через API прост, но тяжёлые файлы идут через ваш сервер — память, таймауты, трафик. Presigned URL: сервер проверяет права и выдаёт короткоживущую ссылку, клиент грузит файл прямо в хранилище (S3-совместимое), а потом сообщает API ключ файла. Перед загрузкой фото сжимают и уменьшают на клиенте — 12-мегапиксельный оригинал для аватара не нужен.",
               "Multipart through the API is simple, but heavy files pass through your server — memory, timeouts, traffic. Presigned URL: the server checks permissions and issues a short-lived URL, the client uploads straight to storage (S3-compatible), then tells the API the file key. Before upload the photo is compressed and resized on the client — a 12-megapixel original isn't needed for an avatar."
-            ),
-          ],
-        },
-        {
-          id: "rn-settings-theme-i18n",
-          title: t("Тёмная тема и i18n", "Dark theme and i18n"),
-          kind: "learn",
-          why: t(
-            "Тема и язык — настройки, которые читаются до первого кадра: если они приходят асинхронно, пользователь видит вспышку светлой темы или английский текст. Переводы дёшево заложить сразу и дорого добавлять потом.",
-            "Theme and language are settings read before the first frame: if they arrive asynchronously, the user sees a flash of the light theme or English text. Translations are cheap to build in early and expensive to add later."
-          ),
-          tasks: [
-            t(
-              "Тема: токены из UI kit (светлые/тёмные), `useColorScheme()` + выбор «система/светлая/тёмная» в настройках",
-              "Theme: tokens from the UI kit (light/dark), `useColorScheme()` + a “system/light/dark” choice in settings"
-            ),
-            t(
-              "Настройки в Zustand + MMKV — читаются синхронно, без вспышки при старте; цвет splash и StatusBar совпадают с темой",
-              "Settings in Zustand + MMKV — read synchronously, no flash at startup; the splash and StatusBar colors match the theme"
-            ),
-            t(
-              "i18next + react-i18next, язык устройства через react-native-localize, ключи переводов типизированы",
-              "i18next + react-i18next, device language via react-native-localize, typed translation keys"
-            ),
-            t(
-              "Цены и даты через `Intl.NumberFormat` / `Intl.DateTimeFormat`; плюралы «1 товар / 2 товара / 5 товаров»",
-              "Prices and dates via `Intl.NumberFormat` / `Intl.DateTimeFormat`; plurals “1 item / 2 items / 5 items” (Russian has 3 forms)"
-            ),
-          ],
-          done: t(
-            "Холодный старт в тёмной теме без белой вспышки, а смена языка устройства меняет язык, валюту и плюралы.",
-            "A cold start in dark mode without a white flash, and changing the device language changes the language, currency and plurals."
-          ),
-          estimate: t("2 вечера", "2 evenings"),
-          tools: ["i18next", "react-native-localize", "Zustand", "react-native-mmkv"],
-          links: [
-            { label: "React Native: useColorScheme", url: "https://reactnative.dev/docs/usecolorscheme" },
-            { label: "react-i18next", url: "https://react.i18next.com/" },
-            { label: "i18next: plurals", url: "https://www.i18next.com/translation-function/plurals" },
-            { label: "react-native-localize", url: "https://github.com/zoontek/react-native-localize" },
-          ],
-          questions: [
-            q(
-              "Почему при старте мигает светлая тема, хотя пользователь выбрал тёмную?",
-              "Why does the light theme flash at startup even though the user chose dark?",
-              "Настройка читается асинхронно (AsyncStorage), и первый кадр рендерится с дефолтом, а потом перекрашивается. Лечится синхронным чтением до первого рендера (MMKV), а splash держится, пока не готовы тема и сессия. Плюс нативный слой: цвет фона окна и splash должны совпадать с темой, иначе белая вспышка появится ещё до JS.",
-              "The setting is read asynchronously (AsyncStorage), so the first frame renders with the default and then repaints. The fix is a synchronous read before the first render (MMKV), with the splash held until theme and session are ready. Plus the native layer: the window background and splash colors must match the theme, otherwise a white flash appears even before JS."
             ),
           ],
         },
@@ -2273,10 +2637,169 @@ new QueryClient({
         },
       ],
     },
+    /* ---------------- 9. Уведомления и ссылки ---------------- */
 
-    /* ---------------- 8. Чат поддержки ---------------- */
+    /* ---------------- 9. Уведомления и ссылки ---------------- */
     {
-      id: "rn-s8-chat",
+      id: "rn-s9-notifications",
+      title: t("Уведомления и ссылки", "Notifications and links"),
+      emoji: "🔔",
+      goal: t(
+        "Покупатель получает пуш при смене статуса заказа и ответе поддержки — в foreground, background и при убитом приложении, а тап открывает нужный экран.",
+        "The shopper gets a push when an order's status changes or support replies — in foreground, background and when killed — and a tap opens the right screen."
+      ),
+      steps: [
+        {
+          id: "rn-push-setup",
+          title: t("Пуши: Firebase Messaging, APNs, разрешение", "Push: Firebase Messaging, APNs, permission"),
+          kind: "learn",
+          why: t(
+            "В bare-проекте пуши — это нативная настройка: APNs-ключ, capabilities, конфиги Firebase на каждый флейвор, разрешение на Android 13+.",
+            "In a bare project push is native setup: an APNs key, capabilities, Firebase configs per flavor, the Android 13+ permission."
+          ),
+          tasks: [
+            t(
+              "Firebase-проекты для dev/staging/prod; `GoogleService-Info.plist` и `google-services.json` на каждый вариант сборки",
+              "Firebase projects for dev/staging/prod; `GoogleService-Info.plist` and `google-services.json` for each build variant"
+            ),
+            t(
+              "iOS: APNs Auth Key (.p8) в Firebase, capabilities Push Notifications и Background Modes (remote notifications)",
+              "iOS: the APNs Auth Key (.p8) in Firebase, the Push Notifications and Background Modes (remote notifications) capabilities"
+            ),
+            t(
+              "`@react-native-firebase/app` + `messaging`: запрос разрешения после первого заказа (включая `POST_NOTIFICATIONS` на Android 13+)",
+              "`@react-native-firebase/app` + `messaging`: ask for permission after the first order (including `POST_NOTIFICATIONS` on Android 13+)"
+            ),
+            t(
+              "Токен устройства → `POST /devices` (vibe); `onTokenRefresh` обновляет его; logout удаляет",
+              "Device token → `POST /devices` (vibe); `onTokenRefresh` updates it; logout deletes it"
+            ),
+          ],
+          done: t(
+            "Тестовый пуш из консоли Firebase приходит на реальные iPhone и Android, а токен устройства лежит на бэкенде.",
+            "A test push from the Firebase console reaches real iPhone and Android devices, and the device token is stored on the backend."
+          ),
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["Firebase Cloud Messaging", "APNs"],
+          links: [
+            { label: "RNFirebase: Cloud Messaging", url: "https://rnfirebase.io/messaging/usage" },
+            { label: "Android: notification permission", url: "https://developer.android.com/develop/ui/views/notifications/notification-permission" },
+            { label: "FCM: architecture overview", url: "https://firebase.google.com/docs/cloud-messaging/fcm-architecture" },
+          ],
+          questions: [
+            q(
+              "Как устроены push-уведомления: путь от бэкенда до телефона?",
+              "How do push notifications work: the path from the backend to the phone?",
+              "Приложение регистрируется в APNs (iOS) и получает device token, Firebase SDK превращает его в FCM-токен; на Android токен выдаёт FCM напрямую. Приложение отправляет FCM-токен своему бэкенду, привязывая к пользователю и устройству. Бэкенд шлёт сообщение через FCM HTTP v1 API (Firebase Admin SDK), FCM доставляет на Android сам, а на iOS — через APNs. Токены меняются и протухают: `onTokenRefresh` и чистка невалидных токенов по ответу FCM обязательны.",
+              "The app registers with APNs (iOS) and gets a device token, which the Firebase SDK maps to an FCM token; on Android FCM issues the token directly. The app sends the FCM token to its backend, tied to the user and device. The backend sends via the FCM HTTP v1 API (Firebase Admin SDK); FCM delivers on Android itself and via APNs on iOS. Tokens rotate and expire: `onTokenRefresh` and cleaning up invalid tokens based on FCM responses are mandatory."
+            ),
+          ],
+        },
+        {
+          id: "rn-push-handling",
+          title: t("Пуш о статусе заказа: foreground, background, killed", "Order status push: foreground, background, killed"),
+          kind: "learn",
+          why: t(
+            "Пуш, который не открывает нужный заказ или не показывается, пока приложение открыто, — частый баг. Три состояния приложения обрабатываются тремя разными API.",
+            "A push that doesn't open the right order or isn't shown while the app is open is a common bug. The three app states are handled by three different APIs."
+          ),
+          tasks: [
+            t(
+              "Бэкенд (vibe): смена статуса заказа и ответ поддержки → пуш через Firebase Admin SDK с `data: { orderId }`; удаление невалидных токенов",
+              "Backend (vibe): an order status change or support reply → a push via the Firebase Admin SDK with `data: { orderId }`; delete invalid tokens"
+            ),
+            t(
+              "Foreground: `onMessage` + Notifee `displayNotification` с Android-каналом «Заказы»",
+              "Foreground: `onMessage` + Notifee `displayNotification` with an “Orders” Android channel"
+            ),
+            t(
+              "Тап из background: `onNotificationOpenedApp`; из killed: `getInitialNotification` → навигация после готовности навигатора",
+              "Tap from background: `onNotificationOpenedApp`; from killed: `getInitialNotification` → navigate once the navigator is ready"
+            ),
+            t(
+              "`setBackgroundMessageHandler` регистрировать в `index.js` до `AppRegistry`; инвалидировать кэш заказа при пуше",
+              "Register `setBackgroundMessageHandler` in `index.js` before `AppRegistry`; invalidate the order cache on push"
+            ),
+          ],
+          done: t(
+            "Пуш о статусе заказа приходит во всех трёх состояниях на обеих платформах, и тап всегда открывает этот заказ.",
+            "The order status push arrives in all three states on both platforms, and a tap always opens that order."
+          ),
+          estimate: t("2–3 вечера", "2–3 evenings"),
+          tools: ["Firebase Cloud Messaging", "Notifee"],
+          links: [
+            { label: "RNFirebase: Cloud Messaging", url: "https://rnfirebase.io/messaging/usage" },
+            { label: "Notifee", url: "https://notifee.app/" },
+          ],
+          questions: [
+            q(
+              "Как обрабатываются пуши в foreground, background и при убитом приложении?",
+              "How are pushes handled in foreground, background and when the app is killed?",
+              "Foreground: система уведомление не показывает — приходит `onMessage`, и показываем сами (Notifee) или in-app баннером. Background/killed: notification-сообщение показывает система; тап — `onNotificationOpenedApp` (из фона) или `getInitialNotification` (холодный старт), и навигировать можно только после готовности навигатора. Data-only сообщения в фоне идут в `setBackgroundMessageHandler`, но iOS доставляет их негарантированно. Ловушка — забыть холодный старт: тап открывает главный экран вместо заказа.",
+              "Foreground: the system doesn't show the notification — `onMessage` fires, and we display it ourselves (Notifee) or as an in-app banner. Background/killed: a notification message is shown by the system; a tap fires `onNotificationOpenedApp` (from background) or `getInitialNotification` (cold start), and you can navigate only once the navigator is ready. Data-only messages in the background go to `setBackgroundMessageHandler`, but iOS doesn't guarantee their delivery. The trap is forgetting the cold start: the tap opens home instead of the order."
+            ),
+            q(
+              "Что можно делать в фоне на iOS и Android?",
+              "What can you do in the background on iOS and Android?",
+              "JS в фоне не живёт постоянно: ОС усыпляет и убивает приложение. Периодические задачи — BGTaskScheduler на iOS (ОС сама решает когда и даёт секунды) и WorkManager на Android; долгие загрузки — нативными фоновыми сессиями или foreground service на Android. Тихий пуш — только подсказка синхронизироваться, без гарантии. Всё критичное (оплата, отправка заказа) делаем, пока приложение активно, или на сервере.",
+              "JS doesn't run continuously in the background: the OS suspends and kills the app. Periodic work — BGTaskScheduler on iOS (the OS decides when and gives seconds) and WorkManager on Android; long transfers — native background sessions or a foreground service on Android. A silent push is only a hint to sync, with no guarantee. Anything critical (payment, placing an order) happens while the app is active or on the server."
+            ),
+          ],
+        },
+        {
+          id: "rn-password-reset-link",
+          title: t("Сброс пароля по ссылке в приложение", "Password reset via a link into the app"),
+          kind: "learn",
+          why: t(
+            "Сброс пароля — частая дыра: перебор email, вечные токены, сессии без отзыва. Ссылка из письма открывает экран сброса прямо в приложении через уже настроенные Universal/App Links.",
+            "Password reset is a common hole: email enumeration, never-expiring tokens, sessions not revoked. The email link opens the reset screen right in the app via the Universal/App Links already set up."
+          ),
+          tasks: [
+            t(
+              "Бэкенд (vibe): одноразовый токен сброса, хранится хэшем, живёт 15–30 минут; письмо через почтовый сервис",
+              "Backend (vibe): a one-time reset token stored as a hash, valid for 15–30 minutes; email via a mail provider"
+            ),
+            t(
+              "Одинаковый ответ, есть такой email или нет — защита от перебора пользователей",
+              "The same response whether or not the email exists — protection from user enumeration"
+            ),
+            t(
+              "Маршрут `reset?token=…` в `linking`; токен не логировать и не класть в аналитику",
+              "A `reset?token=…` route in `linking`; never log the token or send it to analytics"
+            ),
+            t(
+              "После смены пароля отозвать все сессии пользователя",
+              "Revoke all of the user's sessions after the password change"
+            ),
+          ],
+          done: t(
+            "Ссылка из письма открывает экран сброса в приложении, повторно не работает, а старые сессии разлогинены.",
+            "The email link opens the reset screen in the app, doesn't work a second time, and old sessions are logged out."
+          ),
+          estimate: t("1–2 вечера", "1–2 evenings"),
+          tools: ["NestJS", "React Navigation"],
+          links: [
+            {
+              label: "OWASP: Forgot Password Cheat Sheet",
+              url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+            },
+          ],
+          questions: [
+            q(
+              "Какие ошибки чаще всего допускают в сбросе пароля?",
+              "What are the most common mistakes in password reset?",
+              "Разные ответы для существующего и несуществующего email (перебор пользователей), токены без срока жизни или многоразовые, хранение токена в базе открытым текстом, токен в логах и аналитике, отсутствие отзыва сессий после смены пароля и отсутствие лимитов на запросы сброса. В мобилке добавляется перехват ссылки через custom scheme — поэтому только Universal/App Links.",
+              "Different responses for existing and non-existing emails (user enumeration), tokens without expiry or reusable ones, storing the token in plain text in the database, the token in logs and analytics, no session revocation after the change and no rate limit on reset requests. On mobile add link hijacking via a custom scheme — hence Universal/App Links only."
+            ),
+          ],
+        },
+      ],
+    },
+    /* ---------------- 10. Чат поддержки ---------------- */
+
+    /* ---------------- 10. Чат поддержки ---------------- */
+    {
+      id: "rn-s10-chat",
       title: t("Чат поддержки", "Support chat"),
       emoji: "💬",
       goal: t(
@@ -2400,8 +2923,8 @@ new QueryClient({
               "Statuses `sending → sent → read`, `failed` with a “retry” button"
             ),
             t(
-              "Пуш на новое сообщение поддержки, когда пользователь не в сети сокета (связать с этапом уведомлений)",
-              "A push for a new support message when the user isn't on the socket (ties in with the notifications stage)"
+              "Пуш на новое сообщение поддержки, когда пользователь не в сети сокета (пуши настроены на этапе уведомлений)",
+              "A push for a new support message when the user isn't on the socket (push was set up in the notifications stage)"
             ),
           ],
           done: t(
@@ -2428,10 +2951,11 @@ new QueryClient({
         },
       ],
     },
+    /* ---------------- 11. AI-помощник по товарам ---------------- */
 
-    /* ---------------- 9. AI-помощник по товарам ---------------- */
+    /* ---------------- 11. AI-помощник по товарам ---------------- */
     {
-      id: "rn-s9-ai",
+      id: "rn-s11-ai",
       title: t("AI-помощник по товарам", "AI product assistant"),
       emoji: "🤖",
       goal: t(
@@ -2593,214 +3117,18 @@ useEffect(() => {
         },
       ],
     },
+    /* ---------------- 12. Свой нативный модуль ---------------- */
 
-    /* ---------------- 10. Уведомления и ссылки ---------------- */
+    /* ---------------- 12. Свой нативный модуль ---------------- */
     {
-      id: "rn-s10-notifications",
-      title: t("Уведомления и ссылки", "Notifications and links"),
-      emoji: "🔔",
-      goal: t(
-        "Покупатель получает пуш при смене статуса заказа и ответе поддержки — в foreground, background и при убитом приложении, а тап открывает нужный экран.",
-        "The shopper gets a push when an order's status changes or support replies — in foreground, background and when killed — and a tap opens the right screen."
-      ),
-      steps: [
-        {
-          id: "rn-push-setup",
-          title: t("Пуши: Firebase Messaging, APNs, разрешение", "Push: Firebase Messaging, APNs, permission"),
-          kind: "learn",
-          why: t(
-            "В bare-проекте пуши — это нативная настройка: APNs-ключ, capabilities, конфиги Firebase на каждый флейвор, разрешение на Android 13+.",
-            "In a bare project push is native setup: an APNs key, capabilities, Firebase configs per flavor, the Android 13+ permission."
-          ),
-          tasks: [
-            t(
-              "Firebase-проекты для dev/staging/prod; `GoogleService-Info.plist` и `google-services.json` на каждый вариант сборки",
-              "Firebase projects for dev/staging/prod; `GoogleService-Info.plist` and `google-services.json` for each build variant"
-            ),
-            t(
-              "iOS: APNs Auth Key (.p8) в Firebase, capabilities Push Notifications и Background Modes (remote notifications)",
-              "iOS: the APNs Auth Key (.p8) in Firebase, the Push Notifications and Background Modes (remote notifications) capabilities"
-            ),
-            t(
-              "`@react-native-firebase/app` + `messaging`: запрос разрешения после первого заказа (включая `POST_NOTIFICATIONS` на Android 13+)",
-              "`@react-native-firebase/app` + `messaging`: ask for permission after the first order (including `POST_NOTIFICATIONS` on Android 13+)"
-            ),
-            t(
-              "Токен устройства → `POST /devices` (vibe); `onTokenRefresh` обновляет его; logout удаляет",
-              "Device token → `POST /devices` (vibe); `onTokenRefresh` updates it; logout deletes it"
-            ),
-          ],
-          done: t(
-            "Тестовый пуш из консоли Firebase приходит на реальные iPhone и Android, а токен устройства лежит на бэкенде.",
-            "A test push from the Firebase console reaches real iPhone and Android devices, and the device token is stored on the backend."
-          ),
-          estimate: t("2 вечера", "2 evenings"),
-          tools: ["Firebase Cloud Messaging", "APNs"],
-          links: [
-            { label: "RNFirebase: Cloud Messaging", url: "https://rnfirebase.io/messaging/usage" },
-            { label: "Android: notification permission", url: "https://developer.android.com/develop/ui/views/notifications/notification-permission" },
-            { label: "FCM: architecture overview", url: "https://firebase.google.com/docs/cloud-messaging/fcm-architecture" },
-          ],
-          questions: [
-            q(
-              "Как устроены push-уведомления: путь от бэкенда до телефона?",
-              "How do push notifications work: the path from the backend to the phone?",
-              "Приложение регистрируется в APNs (iOS) и получает device token, Firebase SDK превращает его в FCM-токен; на Android токен выдаёт FCM напрямую. Приложение отправляет FCM-токен своему бэкенду, привязывая к пользователю и устройству. Бэкенд шлёт сообщение через FCM HTTP v1 API (Firebase Admin SDK), FCM доставляет на Android сам, а на iOS — через APNs. Токены меняются и протухают: `onTokenRefresh` и чистка невалидных токенов по ответу FCM обязательны.",
-              "The app registers with APNs (iOS) and gets a device token, which the Firebase SDK maps to an FCM token; on Android FCM issues the token directly. The app sends the FCM token to its backend, tied to the user and device. The backend sends via the FCM HTTP v1 API (Firebase Admin SDK); FCM delivers on Android itself and via APNs on iOS. Tokens rotate and expire: `onTokenRefresh` and cleaning up invalid tokens based on FCM responses are mandatory."
-            ),
-          ],
-        },
-        {
-          id: "rn-push-handling",
-          title: t("Пуш о статусе заказа: foreground, background, killed", "Order status push: foreground, background, killed"),
-          kind: "learn",
-          why: t(
-            "Пуш, который не открывает нужный заказ или не показывается, пока приложение открыто, — частый баг. Три состояния приложения обрабатываются тремя разными API.",
-            "A push that doesn't open the right order or isn't shown while the app is open is a common bug. The three app states are handled by three different APIs."
-          ),
-          tasks: [
-            t(
-              "Бэкенд (vibe): смена статуса заказа и ответ поддержки → пуш через Firebase Admin SDK с `data: { orderId }`; удаление невалидных токенов",
-              "Backend (vibe): an order status change or support reply → a push via the Firebase Admin SDK with `data: { orderId }`; delete invalid tokens"
-            ),
-            t(
-              "Foreground: `onMessage` + Notifee `displayNotification` с Android-каналом «Заказы»",
-              "Foreground: `onMessage` + Notifee `displayNotification` with an “Orders” Android channel"
-            ),
-            t(
-              "Тап из background: `onNotificationOpenedApp`; из killed: `getInitialNotification` → навигация после готовности навигатора",
-              "Tap from background: `onNotificationOpenedApp`; from killed: `getInitialNotification` → navigate once the navigator is ready"
-            ),
-            t(
-              "`setBackgroundMessageHandler` регистрировать в `index.js` до `AppRegistry`; инвалидировать кэш заказа при пуше",
-              "Register `setBackgroundMessageHandler` in `index.js` before `AppRegistry`; invalidate the order cache on push"
-            ),
-          ],
-          done: t(
-            "Пуш о статусе заказа приходит во всех трёх состояниях на обеих платформах, и тап всегда открывает этот заказ.",
-            "The order status push arrives in all three states on both platforms, and a tap always opens that order."
-          ),
-          estimate: t("2–3 вечера", "2–3 evenings"),
-          tools: ["Firebase Cloud Messaging", "Notifee"],
-          links: [
-            { label: "RNFirebase: Cloud Messaging", url: "https://rnfirebase.io/messaging/usage" },
-            { label: "Notifee", url: "https://notifee.app/" },
-          ],
-          questions: [
-            q(
-              "Как обрабатываются пуши в foreground, background и при убитом приложении?",
-              "How are pushes handled in foreground, background and when the app is killed?",
-              "Foreground: система уведомление не показывает — приходит `onMessage`, и показываем сами (Notifee) или in-app баннером. Background/killed: notification-сообщение показывает система; тап — `onNotificationOpenedApp` (из фона) или `getInitialNotification` (холодный старт), и навигировать можно только после готовности навигатора. Data-only сообщения в фоне идут в `setBackgroundMessageHandler`, но iOS доставляет их негарантированно. Ловушка — забыть холодный старт: тап открывает главный экран вместо заказа.",
-              "Foreground: the system doesn't show the notification — `onMessage` fires, and we display it ourselves (Notifee) or as an in-app banner. Background/killed: a notification message is shown by the system; a tap fires `onNotificationOpenedApp` (from background) or `getInitialNotification` (cold start), and you can navigate only once the navigator is ready. Data-only messages in the background go to `setBackgroundMessageHandler`, but iOS doesn't guarantee their delivery. The trap is forgetting the cold start: the tap opens home instead of the order."
-            ),
-            q(
-              "Что можно делать в фоне на iOS и Android?",
-              "What can you do in the background on iOS and Android?",
-              "JS в фоне не живёт постоянно: ОС усыпляет и убивает приложение. Периодические задачи — BGTaskScheduler на iOS (ОС сама решает когда и даёт секунды) и WorkManager на Android; долгие загрузки — нативными фоновыми сессиями или foreground service на Android. Тихий пуш — только подсказка синхронизироваться, без гарантии. Всё критичное (оплата, отправка заказа) делаем, пока приложение активно, или на сервере.",
-              "JS doesn't run continuously in the background: the OS suspends and kills the app. Periodic work — BGTaskScheduler on iOS (the OS decides when and gives seconds) and WorkManager on Android; long transfers — native background sessions or a foreground service on Android. A silent push is only a hint to sync, with no guarantee. Anything critical (payment, placing an order) happens while the app is active or on the server."
-            ),
-          ],
-        },
-        {
-          id: "rn-password-reset-link",
-          title: t("Сброс пароля по ссылке в приложение", "Password reset via a link into the app"),
-          kind: "learn",
-          why: t(
-            "Сброс пароля — частая дыра: перебор email, вечные токены, сессии без отзыва. Ссылка из письма открывает экран сброса прямо в приложении через уже настроенные Universal/App Links.",
-            "Password reset is a common hole: email enumeration, never-expiring tokens, sessions not revoked. The email link opens the reset screen right in the app via the Universal/App Links already set up."
-          ),
-          tasks: [
-            t(
-              "Бэкенд (vibe): одноразовый токен сброса, хранится хэшем, живёт 15–30 минут; письмо через почтовый сервис",
-              "Backend (vibe): a one-time reset token stored as a hash, valid for 15–30 minutes; email via a mail provider"
-            ),
-            t(
-              "Одинаковый ответ, есть такой email или нет — защита от перебора пользователей",
-              "The same response whether or not the email exists — protection from user enumeration"
-            ),
-            t(
-              "Маршрут `reset?token=…` в `linking`; токен не логировать и не класть в аналитику",
-              "A `reset?token=…` route in `linking`; never log the token or send it to analytics"
-            ),
-            t(
-              "После смены пароля отозвать все сессии пользователя",
-              "Revoke all of the user's sessions after the password change"
-            ),
-          ],
-          done: t(
-            "Ссылка из письма открывает экран сброса в приложении, повторно не работает, а старые сессии разлогинены.",
-            "The email link opens the reset screen in the app, doesn't work a second time, and old sessions are logged out."
-          ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["NestJS", "React Navigation"],
-          links: [
-            {
-              label: "OWASP: Forgot Password Cheat Sheet",
-              url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
-            },
-          ],
-          questions: [
-            q(
-              "Какие ошибки чаще всего допускают в сбросе пароля?",
-              "What are the most common mistakes in password reset?",
-              "Разные ответы для существующего и несуществующего email (перебор пользователей), токены без срока жизни или многоразовые, хранение токена в базе открытым текстом, токен в логах и аналитике, отсутствие отзыва сессий после смены пароля и отсутствие лимитов на запросы сброса. В мобилке добавляется перехват ссылки через custom scheme — поэтому только Universal/App Links.",
-              "Different responses for existing and non-existing emails (user enumeration), tokens without expiry or reusable ones, storing the token in plain text in the database, the token in logs and analytics, no session revocation after the change and no rate limit on reset requests. On mobile add link hijacking via a custom scheme — hence Universal/App Links only."
-            ),
-          ],
-        },
-      ],
-    },
-
-    /* ---------------- 11. Свой нативный модуль ---------------- */
-    {
-      id: "rn-s11-native",
+      id: "rn-s12-native",
       title: t("Свой нативный модуль", "Your own native module"),
       emoji: "⚙️",
       goal: t(
-        "Уверенно читать и менять ios/ и android/, написать свой Turbo Module для тактильного отклика «в корзину» и обновить RN по Upgrade Helper.",
-        "Confidently read and change ios/ and android/, write your own Turbo Module for “add to cart” haptic feedback and upgrade RN with the Upgrade Helper."
+        "Написать свой Turbo Module для тактильного отклика «в корзину» и обновить RN по Upgrade Helper.",
+        "Write your own Turbo Module for “add to cart” haptic feedback and upgrade RN with the Upgrade Helper."
       ),
       steps: [
-        {
-          id: "rn-native-anatomy",
-          title: t("Анатомия проекта: ios/ и android/", "Project anatomy: ios/ and android/"),
-          kind: "learn",
-          why: t(
-            "На senior-собеседовании спрашивают, где меняются bundle id, разрешения и версия и что делает Podfile. В bare-проекте это ваша зона ответственности, а не генератора.",
-            "Senior interviews ask where the bundle id, permissions and version are changed and what the Podfile does. In a bare project that's your responsibility, not a generator's."
-          ),
-          tasks: [
-            t(
-              "iOS: открыть `.xcworkspace` (не `.xcodeproj`), разобрать Podfile, Info.plist, AppDelegate, targets и Build Settings",
-              "iOS: open the `.xcworkspace` (not the `.xcodeproj`), go through the Podfile, Info.plist, AppDelegate, targets and Build Settings"
-            ),
-            t(
-              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt",
-              "Android: settings.gradle, app/build.gradle (applicationId, versionCode), AndroidManifest.xml, MainApplication.kt"
-            ),
-            t(
-              "Руками поменять display name и bundle id / applicationId на обеих платформах",
-              "Change the display name and bundle id / applicationId by hand on both platforms"
-            ),
-            t(
-              "Шпаргалка «какой файл за что отвечает» в docs/ репозитория",
-              "A “which file does what” cheat sheet in the repo's docs/"
-            ),
-          ],
-          done: t(
-            "Без гугла называешь, где на обеих платформах меняются имя, bundle id, версия и разрешения — и уже поменял их.",
-            "Without googling you can name where the name, bundle id, version and permissions live on both platforms — and you've already changed them."
-          ),
-          estimate: t("1 вечер", "1 evening"),
-          tools: ["Xcode", "Android Studio", "CocoaPods", "Gradle"],
-          links: [
-            {
-              label: "Apple: Information Property List",
-              url: "https://developer.apple.com/documentation/bundleresources/information-property-list",
-            },
-            { label: "Android: app manifest overview", url: "https://developer.android.com/guide/topics/manifest/manifest-intro" },
-          ],
-        },
         {
           id: "rn-native-turbo-module",
           title: t("Turbo Module NativeHaptics: Codegen + Kotlin + Objective-C++", "Turbo Module NativeHaptics: Codegen + Kotlin + Objective-C++"),
@@ -2926,15 +3254,16 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
         },
       ],
     },
+    /* ---------------- 13. Производительность и наблюдаемость ---------------- */
 
-    /* ---------------- 12. Производительность и наблюдаемость ---------------- */
+    /* ---------------- 13. Производительность и наблюдаемость ---------------- */
     {
-      id: "rn-s12-perf",
+      id: "rn-s13-perf",
       title: t("Производительность и наблюдаемость", "Performance and observability"),
       emoji: "📈",
       goal: t(
-        "Холодный старт и память магазина замерены и улучшены цифрами, краши JS и нативки видны с читаемыми стектрейсами, а здоровье релиза — на дашборде с алертами.",
-        "The shop's cold start and memory are measured and improved with numbers, JS and native crashes are visible with readable stack traces, and release health is on a dashboard with alerts."
+        "Холодный старт и память магазина замерены и улучшены цифрами, а здоровье релиза — на дашборде с алертами, аналитикой и флагами.",
+        "The shop's cold start and memory are measured and improved with numbers, and release health is on a dashboard with alerts, analytics and flags."
       ),
       steps: [
         {
@@ -3007,51 +3336,6 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
           ],
         },
         {
-          id: "rn-obs-sentry",
-          title: t("Sentry: source maps, dSYM, breadcrumbs", "Sentry: source maps, dSYM, breadcrumbs"),
-          kind: "learn",
-          why: t(
-            "Без source maps стектрейс Release — это `index.android.bundle:1:48213`, а без dSYM нативный краш iOS не читается. В bare-проекте загрузка встраивается в build phase Xcode и в Gradle.",
-            "Without source maps a Release stack trace is `index.android.bundle:1:48213`, and without dSYMs a native iOS crash is unreadable. In a bare project uploads are wired into the Xcode build phase and Gradle."
-          ),
-          tasks: [
-            t(
-              "`npx @sentry/wizard@latest -i reactNative` и разобрать, что он поменял в Xcode build phases и build.gradle",
-              "Run `npx @sentry/wizard@latest -i reactNative` and go through what it changed in Xcode build phases and build.gradle"
-            ),
-            t(
-              "`SENTRY_AUTH_TOKEN` — только в GitHub Secrets / локальном env; release и dist = версия и build number; environment = dev/staging/prod",
-              "`SENTRY_AUTH_TOKEN` only in GitHub Secrets / local env; release and dist = version and build number; environment = dev/staging/prod"
-            ),
-            t(
-              "Breadcrumbs навигации и сети, `setUser({ id })` без email; теги: экран, вариант сборки",
-              "Navigation and network breadcrumbs, `setUser({ id })` without email; tags: screen, build variant"
-            ),
-            t(
-              "Проверить JS-ошибку и нативный краш (`Sentry.nativeCrash()`) в Release на обеих платформах; mapping-файл R8 тоже загружается",
-              "Check a JS error and a native crash (`Sentry.nativeCrash()`) in Release on both platforms; the R8 mapping file is uploaded too"
-            ),
-          ],
-          done: t(
-            "JS-ошибка и нативный краш из Release-сборки показывают в Sentry исходный файл, строку и путь пользователя до краша.",
-            "A JS error and a native crash from a Release build show the original file, line and the user's path to the crash in Sentry."
-          ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["Sentry"],
-          links: [
-            { label: "Sentry: React Native", url: "https://docs.sentry.io/platforms/react-native/" },
-            { label: "Sentry: React Native source maps", url: "https://docs.sentry.io/platforms/react-native/sourcemaps/" },
-          ],
-          questions: [
-            q(
-              "Краш в проде не воспроизводится локально. Как ищешь причину?",
-              "A production crash doesn't reproduce locally. How do you find the cause?",
-              "Начинаю с данных: символизированный стектрейс в Sentry (source maps, dSYM, R8 mapping), breadcrumbs — что пользователь делал до краша, и распределение по версии, ОС, устройству, варианту сборки. Часто причина в Release-специфике (R8 вырезал класс, нет Metro, другие тайминги) или конкретном устройстве/OEM. Воспроизвожу на Release-сборке с теми же условиями, а если не выходит — добавляю логи/breadcrumbs и выпускаю за флагом.",
-              "I start from data: a symbolicated stack trace in Sentry (source maps, dSYM, R8 mapping), breadcrumbs — what the user did before the crash, and the breakdown by version, OS, device and build variant. Often the cause is Release-specific (R8 stripped a class, no Metro, different timing) or a specific device/OEM. I reproduce on a Release build with the same conditions, and if that fails I add logs/breadcrumbs and ship behind a flag."
-            ),
-          ],
-        },
-        {
           id: "rn-obs-release-health",
           title: t("Здоровье релиза: метрики, алерты, аналитика, флаги", "Release health: metrics, alerts, analytics, flags"),
           kind: "learn",
@@ -3100,174 +3384,18 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
         },
       ],
     },
+    /* ---------------- 14. Запуск в сторы ---------------- */
 
-    /* ---------------- 13. Сборки и релиз ---------------- */
+    /* ---------------- 14. Запуск в сторы ---------------- */
     {
-      id: "rn-s13-release",
-      title: t("Сборки и релиз", "Builds and release"),
+      id: "rn-s14-launch",
+      title: t("Запуск в сторы", "Store launch"),
       emoji: "🏁",
       goal: t(
-        "Релиз — это тег в git: CI собирает подписанные сборки, гоняет E2E покупки, выкладывает в TestFlight и Play, а раскатка идёт поэтапно с планом отката.",
-        "A release is a git tag: CI builds signed binaries, runs the purchase E2E, uploads to TestFlight and Play, and the rollout is phased with a rollback plan."
+        "Магазин готов к публичному релизу: E2E покупки в CI, hardening, решение по OTA, карточка в сторах, ревью и поэтапная раскатка с планом отката.",
+        "The shop is ready for a public release: purchase E2E in CI, hardening, an OTA decision, store listings, review and a phased rollout with a rollback plan."
       ),
       steps: [
-        {
-          id: "rn-release-fastlane",
-          title: t("Fastlane + GitHub Actions (Codemagic — запасной вариант)", "Fastlane + GitHub Actions (Codemagic as a fallback)"),
-          kind: "learn",
-          why: t(
-            "Bare-приложению нужен слой «собрать, подписать, загрузить» и macOS для iOS. Fastlane превращает клики в Xcode и Play Console в код, и одна lane работает и на ноутбуке, и в CI.",
-            "A bare app needs a “build, sign, upload” layer and macOS for iOS. Fastlane turns clicks in Xcode and Play Console into code, and the same lane runs on a laptop and in CI."
-          ),
-          tasks: [
-            t(
-              "ADR: GitHub Actions + Fastlane vs Codemagic vs Bitrise — цена macOS-минут, подпись, кэш, vendor lock-in; Fastlane-lanes переносимы",
-              "ADR: GitHub Actions + Fastlane vs Codemagic vs Bitrise — macOS minute cost, signing, caching, vendor lock-in; Fastlane lanes are portable"
-            ),
-            t(
-              "fastlane в Gemfile мобилки, `bundle exec fastlane init` в apps/mobile",
-              "fastlane in the mobile Gemfile, `bundle exec fastlane init` in apps/mobile"
-            ),
-            t(
-              "Lane `android beta`: `gradle(task: \"bundle\")` → AAB → `upload_to_play_store(track: \"internal\")`",
-              "`android beta` lane: `gradle(task: \"bundle\")` → AAB → `upload_to_play_store(track: \"internal\")`"
-            ),
-            t(
-              "Lane `ios beta`: `match` → `build_app` → `upload_to_testflight`",
-              "`ios beta` lane: `match` → `build_app` → `upload_to_testflight`"
-            ),
-            t(
-              "App Store Connect API key и сервисный аккаунт Google Play — в GitHub Secrets; сначала локально, потом из workflow_dispatch",
-              "An App Store Connect API key and a Google Play service account in GitHub Secrets; first locally, then from workflow_dispatch"
-            ),
-          ],
-          done: t(
-            "`bundle exec fastlane ios beta` и `android beta` загружают сборки в TestFlight и Play internal и локально, и из CI.",
-            "`bundle exec fastlane ios beta` and `android beta` upload builds to TestFlight and Play internal both locally and from CI."
-          ),
-          estimate: t("2–3 вечера", "2–3 evenings"),
-          tools: ["Fastlane", "GitHub Actions", "Codemagic"],
-          code: `platform :android do
-  lane :beta do
-    gradle(task: "bundle", build_type: "Release", project_dir: "android")
-    upload_to_play_store(track: "internal")
-  end
-end
-platform :ios do
-  lane :beta do
-    build_app(workspace: "ios/Shop.xcworkspace", scheme: "Shop")
-    upload_to_testflight(skip_waiting_for_build_processing: true)
-  end
-end`,
-          links: [
-            { label: "fastlane: React Native", url: "https://docs.fastlane.tools/getting-started/cross-platform/react-native/" },
-            { label: "fastlane: App Store Connect API", url: "https://docs.fastlane.tools/app-store-connect-api/" },
-            { label: "Codemagic docs", url: "https://docs.codemagic.io/" },
-          ],
-          questions: [
-            q(
-              "Опиши свой CI/CD для мобильного приложения.",
-              "Describe your CI/CD for a mobile app.",
-              "На PR: lint, typecheck, unit и компонентные тесты, нативные сборки обеих платформ с кэшем, E2E на ключевых сценариях. На тег: Fastlane собирает и подписывает (match, Play App Signing), поднимает build number, загружает в TestFlight и Play internal, грузит source maps и dSYM в Sentry. Продвижение в прод — осознанно, с поэтапной раскаткой и наблюдением за метриками. Секреты — только в CI, сборка воспроизводима на ноутбуке той же lane.",
-              "On PR: lint, typecheck, unit and component tests, native builds for both platforms with caching, E2E on key flows. On a tag: Fastlane builds and signs (match, Play App Signing), bumps the build number, uploads to TestFlight and Play internal, uploads source maps and dSYMs to Sentry. Promotion to production is deliberate, with a phased rollout and metric monitoring. Secrets live only in CI, and the build is reproducible on a laptop with the same lane."
-            ),
-          ],
-        },
-        {
-          id: "rn-release-signing",
-          title: t("Подпись: keystore + Play App Signing, fastlane match", "Signing: keystore + Play App Signing, fastlane match"),
-          kind: "learn",
-          why: t(
-            "Без облака подпись — ваша ответственность: потерянный ключ блокирует релизы. Play App Signing страхует Android-ключ, а match хранит iOS-сертификаты и профили в одном зашифрованном месте для обоих и CI.",
-            "Without a cloud service signing is your responsibility: a lost key blocks releases. Play App Signing protects the Android key, and match keeps iOS certificates and profiles in one encrypted place for both of you and CI."
-          ),
-          tasks: [
-            t(
-              "Upload keystore (`keytool`), `signingConfigs` в build.gradle с паролями из gradle.properties/env, не из git",
-              "An upload keystore (`keytool`), `signingConfigs` in build.gradle with passwords from gradle.properties/env, not git"
-            ),
-            t(
-              "Play App Signing: Google хранит ключ подписи, у вас — только upload key, который можно сбросить",
-              "Play App Signing: Google keeps the app signing key, you keep only the upload key, which can be reset"
-            ),
-            t(
-              "fastlane match с приватным хранилищем: `match development` и `match appstore`; в CI — `readonly: true`",
-              "fastlane match with private storage: `match development` and `match appstore`; `readonly: true` in CI"
-            ),
-            t(
-              "README: где лежат ключи и что делать, если ключ утёк или потерян",
-              "README: where the keys live and what to do if a key leaks or is lost"
-            ),
-          ],
-          done: t(
-            "Друг собирает подписанный Release обеих платформ на своём ноутбуке, не получая файлы в мессенджере.",
-            "Your friend builds a signed Release for both platforms on their own laptop without getting files over a messenger."
-          ),
-          estimate: t("2 вечера", "2 evenings"),
-          tools: ["keytool", "fastlane match", "Play Console", "App Store Connect"],
-          links: [
-            { label: "React Native: publishing to Google Play", url: "https://reactnative.dev/docs/signed-apk-android" },
-            { label: "Android: sign your app", url: "https://developer.android.com/studio/publish/app-signing" },
-            { label: "fastlane match", url: "https://docs.fastlane.tools/actions/match/" },
-          ],
-          questions: [
-            q(
-              "Чем upload key отличается от app signing key в Play App Signing?",
-              "How does the upload key differ from the app signing key in Play App Signing?",
-              "App signing key подписывает то, что ставится пользователям, и хранится у Google — потерять его вы не можете. Upload key подписывает загружаемый вами AAB, чтобы Google убедился, что это вы; если он утёк или потерян, его можно сбросить через поддержку. До Play App Signing потеря ключа означала невозможность обновить приложение вообще. Для App Links в `assetlinks.json` нужен SHA-256 именно app signing key из Play Console.",
-              "The app signing key signs what gets installed on users' devices and is kept by Google — you can't lose it. The upload key signs the AAB you upload so Google knows it's you; if it leaks or is lost, it can be reset via support. Before Play App Signing, losing the key meant you could never update the app again. For App Links, `assetlinks.json` needs the SHA-256 of the app signing key from Play Console."
-            ),
-          ],
-        },
-        {
-          id: "rn-release-variants",
-          title: t("Варианты сборки: dev / staging / prod", "Build variants: dev / staging / prod"),
-          kind: "learn",
-          why: t(
-            "Отдельные bundle id ставят dev, staging и prod на один телефон рядом. В bare-проекте это нативная настройка: productFlavors на Android и configurations + schemes на iOS.",
-            "Separate bundle ids let dev, staging and prod sit side by side on one phone. In a bare project it's native configuration: productFlavors on Android and configurations + schemes on iOS."
-          ),
-          tasks: [
-            t(
-              "Android: `productFlavors` dev/staging/prod с `applicationIdSuffix` и `envConfigFiles` для react-native-config",
-              "Android: `productFlavors` dev/staging/prod with `applicationIdSuffix` and `envConfigFiles` for react-native-config"
-            ),
-            t(
-              "iOS: конфигурации для staging, схема на окружение, свой `PRODUCT_BUNDLE_IDENTIFIER` и имя",
-              "iOS: configurations for staging, a scheme per environment, its own `PRODUCT_BUNDLE_IDENTIFIER` and name"
-            ),
-            t(
-              "Podfile: сопоставить новые конфигурации (`'Release-Staging' => :release`); выбор `.env` в pre-action схемы",
-              "Podfile: map the new configurations (`'Release-Staging' => :release`); pick the `.env` in the scheme's pre-action"
-            ),
-            t(
-              "Разные иконки или бейдж для dev/staging; свой Firebase-конфиг на вариант",
-              "Different icons or a badge for dev/staging; a separate Firebase config per variant"
-            ),
-          ],
-          done: t(
-            "На одном телефоне стоят три магазина, и каждый ходит в своё API и свой Firebase.",
-            "One phone has three shops installed, and each talks to its own API and Firebase."
-          ),
-          estimate: t("2 вечера", "2 evenings"),
-          tools: ["Gradle", "Xcode", "react-native-config"],
-          code: `// android/app/build.gradle
-android {
-  flavorDimensions "env"
-  productFlavors {
-    dev { dimension "env"; applicationIdSuffix ".dev" }
-    staging { dimension "env"; applicationIdSuffix ".staging" }
-    prod { dimension "env" }
-  }
-}
-project.ext.envConfigFiles = [
-  devdebug: ".env.development", stagingrelease: ".env.staging", prodrelease: ".env.production",
-]`,
-          links: [
-            { label: "Android: build variants", url: "https://developer.android.com/build/build-variants" },
-            { label: "react-native-config", url: "https://github.com/lugg/react-native-config" },
-          ],
-        },
         {
           id: "rn-release-e2e-ci",
           title: t("Maestro E2E главных сценариев в CI", "Maestro E2E of the main flows in CI"),
@@ -3383,63 +3511,6 @@ project.ext.envConfigFiles = [
           ],
         },
         {
-          id: "rn-release-versioning",
-          title: t("Версии и внутренняя раздача по тегу", "Versioning and internal distribution on a tag"),
-          kind: "learn",
-          why: t(
-            "Стор отклоняет сборку с уже использованным build number, а ручной bump забывается. Маркетинговая версия меняется осознанно, build number — автоматически в CI.",
-            "The store rejects a build with an already-used build number, and manual bumps get forgotten. The marketing version changes deliberately, the build number automatically in CI."
-          ),
-          tasks: [
-            t(
-              "Разобрать пары: versionName / versionCode (Android) и CFBundleShortVersionString / CFBundleVersion (iOS)",
-              "Understand the pairs: versionName / versionCode (Android) and CFBundleShortVersionString / CFBundleVersion (iOS)"
-            ),
-            t(
-              "iOS: `increment_build_number` = последний номер в TestFlight + 1; Android: versionCode из `-PversionCode=…`",
-              "iOS: `increment_build_number` = latest TestFlight number + 1; Android: versionCode from `-PversionCode=…`"
-            ),
-            t(
-              "Маркетинговая версия из тега `v*`, changelog из Conventional Commits",
-              "The marketing version from the `v*` tag, the changelog from Conventional Commits"
-            ),
-            t(
-              "Workflow на тег: обе lanes → TestFlight (internal testers) и Play internal, ссылки в summary",
-              "A workflow on the tag: both lanes → TestFlight (internal testers) and Play internal, links in the summary"
-            ),
-          ],
-          done: t(
-            "Пуш тега `v0.1.0` без участия человека приводит к сборкам в TestFlight и Play internal, а друг ставит их по ссылке.",
-            "Pushing a `v0.1.0` tag produces builds in TestFlight and Play internal with no human involved, and your friend installs them via a link."
-          ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["Fastlane", "Gradle", "TestFlight", "Play Console"],
-          code: `# fastlane/Fastfile (фрагмент)
-lane :bump_ios do
-  increment_build_number(
-    build_number: latest_testflight_build_number + 1,
-    xcodeproj: "ios/Shop.xcodeproj"
-  )
-end
-
-// android/app/build.gradle
-versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
-          links: [
-            { label: "fastlane: increment_build_number", url: "https://docs.fastlane.tools/actions/increment_build_number/" },
-            { label: "Android: version your app", url: "https://developer.android.com/studio/publish/versioning" },
-            { label: "TestFlight", url: "https://developer.apple.com/testflight/" },
-            { label: "Play: testing tracks", url: "https://support.google.com/googleplay/android-developer/answer/9845334" },
-          ],
-          questions: [
-            q(
-              "Чем versionCode / CFBundleVersion отличается от versionName / CFBundleShortVersionString?",
-              "How does versionCode / CFBundleVersion differ from versionName / CFBundleShortVersionString?",
-              "versionName / CFBundleShortVersionString — маркетинговая версия «2.14.0», которую видит пользователь. versionCode (целое, только растёт) и CFBundleVersion — номер сборки, по которому стор различает загрузки и определяет «новее»: повторно использовать его нельзя. Поэтому build number поднимает CI автоматически, а маркетинговую версию — человек по тегу.",
-              "versionName / CFBundleShortVersionString is the marketing version “2.14.0” the user sees. versionCode (an integer that only grows) and CFBundleVersion are the build number the store uses to tell uploads apart and decide “newer”: it can't be reused. So CI bumps the build number automatically, while a human sets the marketing version via the tag."
-            ),
-          ],
-        },
-        {
           id: "rn-release-ota-adr",
           title: t("ADR: OTA-обновления и force update", "ADR: OTA updates and force update"),
           kind: "learn",
@@ -3496,17 +3567,13 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
         },
         {
           id: "rn-release-store-listing",
-          title: t("Иконки, splash, карточка в сторе и ревью", "Icons, splash, store listing and review"),
+          title: t("Карточка в сторе и ревью", "Store listing and review"),
           kind: "learn",
           why: t(
-            "Первый релиз чаще всего отклоняют не из-за кода, а из-за приватности, тестового аккаунта для ревьюера или удаления аккаунта. Иконки и splash без генераторов — ассеты и нативная настройка руками.",
-            "First releases are most often rejected not for code but for privacy, a missing reviewer account or account deletion. Without generators, icons and splash are assets and native setup by hand."
+            "Первый релиз чаще всего отклоняют не из-за кода, а из-за приватности, тестового аккаунта для ревьюера или удаления аккаунта.",
+            "First releases are most often rejected not for code but for privacy, a missing reviewer account or account deletion."
           ),
           tasks: [
-            t(
-              "Иконки: AppIcon в Assets.xcassets, adaptive icon в mipmap-*; splash через react-native-bootsplash, скрывать после восстановления сессии",
-              "Icons: AppIcon in Assets.xcassets, an adaptive icon in mipmap-*; splash via react-native-bootsplash, hidden after session restore"
-            ),
             t(
               "App Store Connect и Play Console: описание, скриншоты, категория, политика конфиденциальности; метаданные в `fastlane/metadata`",
               "App Store Connect and Play Console: description, screenshots, category, privacy policy; metadata in `fastlane/metadata`"
@@ -3647,10 +3714,11 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
         },
       ],
     },
+    /* ---------------- 15. Web (вайбкодим) ---------------- */
 
-    /* ---------------- 14. Web (vibe) ---------------- */
+    /* ---------------- 15. Web (вайбкодим) ---------------- */
     {
-      id: "rn-s14-web",
+      id: "rn-s15-web",
       title: t("Web (вайбкодим)", "Web (vibe-coded)"),
       emoji: "🌐",
       goal: t(
@@ -3676,8 +3744,8 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
               "Catalog and `/p/[id]` pages with SSR and meta tags — also the fallback for product links"
             ),
             t(
-              "Отдавать `/.well-known/apple-app-site-association` и `/.well-known/assetlinks.json`",
-              "Serve `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`"
+              "Перенести `/.well-known/apple-app-site-association` и `assetlinks.json` с API на веб-домен и переключить на него Associated Domains и intent-filter",
+              "Move `/.well-known/apple-app-site-association` and `assetlinks.json` from the API to the web domain and point Associated Domains and the intent-filter at it"
             ),
             t(
               "Вход на вебе: бэкенд (vibe) выдаёт refresh в httpOnly + Secure + SameSite cookie; страница сброса пароля",
