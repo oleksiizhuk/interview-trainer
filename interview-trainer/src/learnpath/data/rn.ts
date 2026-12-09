@@ -148,8 +148,8 @@ export const API_URL = Config.API_URL;`,
           ),
           tasks: [
             t(
-              "Поставить `@react-navigation/native`, native-stack, bottom-tabs, react-native-screens, safe-area-context; `pod install`",
-              "Install `@react-navigation/native`, native-stack, bottom-tabs, react-native-screens, safe-area-context; `pod install`"
+              "Поставить `@react-navigation/native`, native-stack, bottom-tabs, react-native-screens, react-native-safe-area-context и react-native-gesture-handler (`GestureHandlerRootView` в корне); `pod install`",
+              "Install `@react-navigation/native`, native-stack, bottom-tabs, react-native-screens, react-native-safe-area-context and react-native-gesture-handler (`GestureHandlerRootView` at the root); `pod install`"
             ),
             t(
               "Корневой стек: `Tabs` (Каталог, Корзина, Профиль) + экраны `Product`, `Checkout` поверх табов",
@@ -204,29 +204,29 @@ declare global {
           ),
           tasks: [
             t(
-              "Каркас `src/app` (провайдеры, навигация), `src/features/<feature>` (auth, catalog, product, cart…), `src/shared` (ui, api, lib)",
-              "Scaffold `src/app` (providers, navigation), `src/features/<feature>` (auth, catalog, product, cart…), `src/shared` (ui, api, lib)"
+              "Каркас `src/`: `features/<feature>/` (auth, catalog, product, cart…), `components/` (общий UI), `services/` (API, хранилища, crash reporting), `providers/` (контекст-провайдеры), `navigation/`, `hooks/`, `utils/`, `test-utils/`",
+              "Scaffold `src/`: `features/<feature>/` (auth, catalog, product, cart…), `components/` (shared UI), `services/` (API, storage, crash reporting), `providers/` (context providers), `navigation/`, `hooks/`, `utils/`, `test-utils/`"
             ),
             t(
-              "У каждой фичи `index.ts` — публичный API; внутренности (`model`, `ui`, `api`) снаружи не импортируются",
-              "Each feature has an `index.ts` — its public API; internals (`model`, `ui`, `api`) aren't imported from outside"
+              "Экран = папка `features/<feature>/<ScreenName>/`: `Screen.tsx` только рендерит, `useScreen.ts` держит поведение (данные, навигация, обработчики), рядом `components/` и `tests/`",
+              "A screen is a folder `features/<feature>/<ScreenName>/`: `Screen.tsx` only renders, `useScreen.ts` holds the behavior (data, navigation, handlers), with `components/` and `tests/` next to them"
+            ),
+            t(
+              "У каждой фичи `index.ts` — публичный API; её экраны, хуки и компоненты снаружи напрямую не импортируются",
+              "Each feature has an `index.ts` — its public API; its screens, hooks and components aren't imported directly from outside"
             ),
             t(
               "ESLint-правило границ (`no-restricted-imports` или eslint-plugin-boundaries): запрет глубоких импортов в чужую фичу",
               "An ESLint boundaries rule (`no-restricted-imports` or eslint-plugin-boundaries): no deep imports into another feature"
             ),
             t(
-              "Алиасы путей (`@features/*`, `@shared/*`) в tsconfig и babel/Metro",
-              "Path aliases (`@features/*`, `@shared/*`) in tsconfig and babel/Metro"
-            ),
-            t(
-              "docs/architecture.md: схема слоёв и правило «кто кого может импортировать»",
-              "docs/architecture.md: the layer diagram and the “who may import whom” rule"
+              "Алиасы путей (`@features/*`, `@services/*`, `@components`, `@test-utils`) в tsconfig, babel (module-resolver) и `moduleNameMapper` Jest; docs/architecture.md — правило «кто кого может импортировать»",
+              "Path aliases (`@features/*`, `@services/*`, `@components`, `@test-utils`) in tsconfig, babel (module-resolver) and Jest's `moduleNameMapper`; docs/architecture.md — the “who may import whom” rule"
             ),
           ],
           done: t(
-            "Импорт `@features/cart/model/store` из checkout краснит линт, а новая фича создаётся по шаблону за 5 минут.",
-            "Importing `@features/cart/model/store` from checkout fails lint, and a new feature is scaffolded from the template in 5 minutes."
+            "Импорт `@features/cart/CartScreen/useScreen` из checkout краснит линт, а новый экран создаётся копированием соседнего за 5 минут.",
+            "Importing `@features/cart/CartScreen/useScreen` from checkout fails lint, and a new screen is created by copying a neighbor in 5 minutes."
           ),
           estimate: t("1 вечер", "1 evening"),
           tools: ["ESLint", "TypeScript"],
@@ -244,8 +244,14 @@ rules: {
             q(
               "Как ты структурируешь большое RN-приложение?",
               "How do you structure a large RN app?",
-              "По фичам, а не по типам файлов: `features/cart` содержит свои экраны, хуки, стор и API, а `shared` — только то, что не знает о бизнесе (UI kit, API-клиент, утилиты). У фичи есть публичный API (`index.ts`), а границы закреплены правилом линтера — иначе через месяц всё импортирует всё. Структура по типам (`components/`, `screens/`, `hooks/`) удобна в маленьком проекте и разваливается на десятке фич.",
-              "By feature, not by file type: `features/cart` holds its own screens, hooks, store and API, while `shared` has only what knows nothing about the business (UI kit, API client, utilities). A feature has a public API (`index.ts`), and boundaries are enforced by a lint rule — otherwise in a month everything imports everything. A by-type structure (`components/`, `screens/`, `hooks/`) works in a small project and falls apart at a dozen features."
+              "По фичам, а не по типам файлов: `features/cart` содержит свои экраны, хуки, компоненты и стор, а общие слои отвечают каждый за своё: `components` — UI kit без бизнес-логики, `services` — API-клиент, хранилища, crash reporting, `providers` — контексты. У фичи есть публичный API (`index.ts`), а границы закреплены правилом линтера — иначе через месяц всё импортирует всё. Чистая структура по типам (`screens/`, `hooks/` на всё приложение) удобна в маленьком проекте и разваливается на десятке фич.",
+              "By feature, not by file type: `features/cart` holds its own screens, hooks, components and store, while the shared layers each own one thing: `components` — the UI kit with no business logic, `services` — the API client, storage, crash reporting, `providers` — contexts. A feature has a public API (`index.ts`), and boundaries are enforced by a lint rule — otherwise in a month everything imports everything. A pure by-type structure (app-wide `screens/`, `hooks/`) works in a small project and falls apart at a dozen features."
+            ),
+            q(
+              "Зачем делить экран на `Screen.tsx` (рендер) и `useScreen.ts` (поведение)?",
+              "Why split a screen into `Screen.tsx` (render) and `useScreen.ts` (behavior)?",
+              "Рендер читается как разметка, без десятка хуков и обработчиков сверху, а поведение тестируется отдельно через `renderHook`: запросы, навигация, ветки ошибок — без отрисовки UI. Экран же можно проверить с подменённым хуком во всех состояниях. Ревью проще: изменения логики и вёрстки не смешаны в одном файле. Trade-off — лишний файл на тривиальном экране, поэтому правило про структуру, а не догма: экран из трёх строк хука не требует.",
+              "The render reads like markup without a dozen hooks and handlers on top, while the behavior is tested on its own via `renderHook`: requests, navigation, error branches — without drawing UI. The screen itself can be checked with a stubbed hook in every state. Review gets easier: logic and layout changes aren't mixed in one file. The trade-off is an extra file on a trivial screen, so it's a structural rule, not dogma: a screen with no logic doesn't need the hook."
             ),
             q(
               "Checkout импортирует `@features/cart/model/cartStore` напрямую. Что не так и как закрепить границы?",
@@ -345,98 +351,135 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
         },
         {
           id: "rn-quality-gates",
-          title: t("TS strict, ESLint, Prettier, husky + lint-staged, commitlint", "TS strict, ESLint, Prettier, husky + lint-staged, commitlint"),
+          title: t("TS strict, ESLint + sonarjs, Prettier, git-хуки в .githooks, commitlint", "TS strict, ESLint + sonarjs, Prettier, git hooks in .githooks, commitlint"),
           kind: "learn",
           why: t(
-            "strict ловит null/undefined до рантайма, ESLint — баги и правила хуков, Prettier — формат. Pre-commit хук проверяет только изменённые файлы, поэтому быстрый, а сломанный код не доходит даже до PR.",
-            "strict catches null/undefined before runtime, ESLint catches bugs and hook rules, Prettier handles formatting. A pre-commit hook checks only staged files, so it's fast and broken code never reaches a PR."
+            "strict ловит null/undefined до рантайма, ESLint — баги, сложность и договорённости команды, Prettier — формат и порядок импортов. Хуки лежат в репо (`.githooks/`) и включаются сами при `pnpm install`: pre-commit быстрый, тяжёлые проверки — на pre-push.",
+            "strict catches null/undefined before runtime, ESLint catches bugs, complexity and team conventions, Prettier handles formatting and import order. The hooks live in the repo (`.githooks/`) and turn on by themselves on `pnpm install`: pre-commit is fast, heavy checks run on pre-push."
           ),
           tasks: [
             t(
-              "tsconfig мобилки наследует `@react-native/typescript-config` + packages/config; `strict` и `noUncheckedIndexedAccess`",
-              "The mobile tsconfig extends `@react-native/typescript-config` + packages/config; `strict` and `noUncheckedIndexedAccess`"
+              "tsconfig мобилки наследует `@react-native/typescript-config` + packages/config; `strict` и `noUncheckedIndexedAccess`; проверить одну копию react-native (`pnpm why react-native`)",
+              "The mobile tsconfig extends `@react-native/typescript-config` + packages/config; `strict` and `noUncheckedIndexedAccess`; check there's a single copy of react-native (`pnpm why react-native`)"
             ),
             t(
-              "ESLint flat config (`eslint.config.js`) с `@react-native/eslint-config` (если пакет в legacy-формате — через `FlatCompat`) + `eslint-config-prettier`",
-              "ESLint flat config (`eslint.config.js`) with `@react-native/eslint-config` (via `FlatCompat` if it's still legacy) + `eslint-config-prettier`"
+              "ESLint flat config (`eslint.config.js`): `@react-native/eslint-config` (через `FlatCompat`, если пакет ещё legacy) + `eslint-plugin-sonarjs` (cognitive complexity ≤ 15, дубли, мёртвый код) + `eslint-config-prettier`",
+              "ESLint flat config (`eslint.config.js`): `@react-native/eslint-config` (via `FlatCompat` if it's still legacy) + `eslint-plugin-sonarjs` (cognitive complexity ≤ 15, duplicates, dead code) + `eslint-config-prettier`"
             ),
             t(
-              "husky + lint-staged: `eslint --fix` и `prettier --write` на pre-commit, `turbo run typecheck` на pre-push",
-              "husky + lint-staged: `eslint --fix` and `prettier --write` on pre-commit, `turbo run typecheck` on pre-push"
+              "Механические договорённости — правилами, а не памятью ревьюера: `no-restricted-syntax` против hex-цветов вне палитры, голого текста в JSX (только через i18n), axios/fetch в UI-коде; у правила — сообщение «что делать вместо», `eslint-disable` — только с причиной рядом",
+              "Mechanical conventions as rules, not reviewer memory: `no-restricted-syntax` against hex colors outside the palette, bare text in JSX (i18n only), axios/fetch in UI code; each rule has a “what to do instead” message, and an `eslint-disable` needs its reason beside it"
             ),
             t(
-              "commitlint + Conventional Commits; scopes: mobile, api, web, shared, native, ci",
-              "commitlint + Conventional Commits; scopes: mobile, api, web, shared, native, ci"
+              "Prettier в корне (`printWidth`, кавычки, trailing commas) + `@trivago/prettier-plugin-sort-imports`: группы react → react-native → сторонние → алиасы (`@features`, `@services`…) → относительные",
+              "Prettier at the root (`printWidth`, quotes, trailing commas) + `@trivago/prettier-plugin-sort-imports`: groups react → react-native → third-party → aliases (`@features`, `@services`…) → relative"
             ),
             t(
-              "Проверить одну копию react-native в workspace (`pnpm why react-native`)",
-              "Check there's a single copy of react-native in the workspace (`pnpm why react-native`)"
+              "Хуки в `.githooks/`, включение скриптом `prepare` (`git config core.hooksPath .githooks`): pre-commit — Prettier по staged-файлам; pre-push — lint, typecheck и тесты затронутых пакетов",
+              "Hooks in `.githooks/`, enabled by the `prepare` script (`git config core.hooksPath .githooks`): pre-commit — Prettier on staged files; pre-push — lint, typecheck and tests of the touched packages"
+            ),
+            t(
+              "`.githooks/commit-msg` запускает commitlint: Conventional Commits, scopes mobile, api, web, shared, native, ci",
+              "`.githooks/commit-msg` runs commitlint: Conventional Commits, scopes mobile, api, web, shared, native, ci"
             ),
           ],
           done: t(
-            "Намеренный `any` или пропущенная зависимость useEffect не дают закоммитить, а «fix stuff» отклоняется commitlint.",
-            "A deliberate `any` or a missing useEffect dependency blocks the commit, and “fix stuff” is rejected by commitlint."
+            "Намеренный `any`, функция со сложностью 20 или `#ff0000` в экране не проходят pre-push, «fix stuff» отклоняется commitlint, а у друга хуки включились сами после `pnpm install`.",
+            "A deliberate `any`, a function with complexity 20 or `#ff0000` in a screen fail pre-push, “fix stuff” is rejected by commitlint, and your friend's hooks turned on by themselves after `pnpm install`."
           ),
           estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["TypeScript", "ESLint", "Prettier", "husky", "lint-staged", "commitlint"],
+          tools: ["TypeScript", "ESLint", "eslint-plugin-sonarjs", "Prettier", "git hooks", "commitlint"],
           code: `// package.json (корень)
-"lint-staged": {
-  "*.{ts,tsx}": ["eslint --fix", "prettier --write"]
+"scripts": {
+  "prepare": "git config core.hooksPath .githooks || true"
 }
 
-# .husky/pre-commit
-pnpm exec lint-staged`,
+# .githooks/pre-commit — только staged-файлы, быстро
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+echo "$files" | xargs pnpm exec prettier --check --ignore-unknown`,
           links: [
             { label: "tsconfig: strict", url: "https://www.typescriptlang.org/tsconfig/#strict" },
             { label: "ESLint: configuration files", url: "https://eslint.org/docs/latest/use/configure/configuration-files" },
-            { label: "husky", url: "https://typicode.github.io/husky/" },
+            { label: "SonarJS (eslint-plugin-sonarjs)", url: "https://github.com/SonarSource/SonarJS" },
+            { label: "prettier-plugin-sort-imports", url: "https://github.com/trivago/prettier-plugin-sort-imports" },
+            { label: "Git: githooks", url: "https://git-scm.com/docs/githooks" },
             { label: "commitlint", url: "https://commitlint.js.org/" },
+          ],
+          questions: [
+            q(
+              "husky или `core.hooksPath` + папка `.githooks/` — что выбрать?",
+              "husky or `core.hooksPath` + a `.githooks/` folder — which do you pick?",
+              "Оба решают одно: хуки лежат в репо и включаются у всех сами. Свежий husky под капотом и так ставит `core.hooksPath`; без него это одна строка в `prepare` и обычные shell-скрипты — ноль зависимостей. lint-staged удобен для `--fix`, но правит рабочее дерево; проверка через `git show :path` судит ровно то, что уходит в коммит. В любом случае хук — удобство, а не защита: его обходит `--no-verify`, настоящий барьер — CI.",
+              "Both solve the same thing: hooks live in the repo and turn on for everyone automatically. Modern husky sets `core.hooksPath` under the hood anyway; without it, it's one line in `prepare` and plain shell scripts — zero dependencies. lint-staged is handy for `--fix` but edits the working tree; checking via `git show :path` judges exactly what goes into the commit. Either way a hook is a convenience, not protection: `--no-verify` bypasses it, and the real gate is CI."
+            ),
+            q(
+              "Зачем кодировать договорённости команды в ESLint, если есть ревью?",
+              "Why encode team conventions in ESLint when you have code review?",
+              "Ревьюер устаёт и пропускает, а правило проверяет каждую строку одинаково, и его сообщение учит новичка — и AI-агента — в момент ошибки. Ревью освобождается для архитектуры и логики. Правилом делают только механическое (цвет из палитры, текст через i18n, сеть только через слой API), а не вкус. Ловушки — правило без сообщения «что делать вместо» и `eslint-disable` без причины: через полгода никто не помнит, почему можно.",
+              "A reviewer gets tired and misses things, while a rule checks every line the same way, and its message teaches a newcomer — and an AI agent — at the moment of the mistake. Review is freed up for architecture and logic. Only mechanical things become rules (palette colors, text via i18n, network only through the API layer), not taste. The traps are a rule without a “what to do instead” message and an `eslint-disable` without a reason: in six months nobody remembers why it was allowed."
+            ),
+            q(
+              "Что такое cognitive complexity и что делать, когда функция её превышает?",
+              "What is cognitive complexity, and what do you do when a function exceeds it?",
+              "Метрика SonarSource: насколько трудно человеку понять функцию. В отличие от цикломатической, она штрафует за вложенность и разрывы потока (if/else, циклы, цепочки `&&`/`||`, `catch`, рекурсию), а не просто считает пути. Лимит 15 — дефолт sonarjs. Лечится ранними return, выносом веток рендера в `renderX()`-хелперы или маленькие компоненты, а логики — в именованные функции и хуки; глушить правило — последний вариант.",
+              "A SonarSource metric of how hard a function is for a human to understand. Unlike cyclomatic complexity, it penalizes nesting and breaks in flow (if/else, loops, `&&`/`||` chains, `catch`, recursion) rather than just counting paths. The limit of 15 is the sonarjs default. Fix it with early returns, moving render branches into `renderX()` helpers or small components, and logic into named functions and hooks; silencing the rule is the last resort."
+            ),
           ],
         },
         {
           id: "rn-testing-jest",
-          title: t("Jest: пресет react-native и моки нативки", "Jest: the react-native preset and native mocks"),
+          title: t("Jest: пресет, `__mocks__` для нативки и порог покрытия", "Jest: the preset, `__mocks__` for native code and a coverage floor"),
           kind: "learn",
           why: t(
-            "Jest работает в Node, где нет iOS и Android, поэтому каждый нативный модуль надо замокать. Unit-тестами покрываем чистую логику магазина: цены, скидки, валидацию.",
-            "Jest runs in Node, where there is no iOS or Android, so every native module must be mocked. Unit tests cover the shop's pure logic: prices, discounts, validation."
+            "Jest работает в Node, где нет iOS и Android, поэтому каждый нативный модуль надо замокать — один раз и в одном месте. Unit-тестами покрываем чистую логику магазина: цены, скидки, валидацию.",
+            "Jest runs in Node, where there is no iOS or Android, so every native module must be mocked — once and in one place. Unit tests cover the shop's pure logic: prices, discounts, validation."
           ),
           tasks: [
             t(
-              "Разобрать `jest.config.js` из шаблона (`preset: \"react-native\"`) и `transformIgnorePatterns` для ESM-пакетов",
-              "Go through the template's `jest.config.js` (`preset: \"react-native\"`) and `transformIgnorePatterns` for ESM packages"
+              "Разобрать `jest.config.js` из шаблона (какой пакет даёт RN-пресет в вашей версии) и `transformIgnorePatterns` для ESM-пакетов (react-native, @react-navigation, flash-list, @formatjs…)",
+              "Go through the template's `jest.config.js` (which package provides the RN preset in your version) and `transformIgnorePatterns` for ESM packages (react-native, @react-navigation, flash-list, @formatjs…)"
             ),
             t(
-              "`jest.setup.ts` с моками нативных модулей; каждый новый нативный пакет — сразу с моком",
-              "`jest.setup.ts` with native module mocks; every new native package comes with a mock right away"
+              "`jest.setup.ts`: сначала готовые моки самих библиотек (`react-native-gesture-handler/jestSetup`, мок async-storage), остальное — `jest.mock` (keychain, react-native-config); каждый новый нативный пакет — сразу с моком",
+              "`jest.setup.ts`: first the mocks libraries ship themselves (`react-native-gesture-handler/jestSetup`, the async-storage mock), the rest via `jest.mock` (keychain, react-native-config); every new native package comes with a mock right away"
+            ),
+            t(
+              "Папка `__mocks__/` для файловых моков: `svgMock.tsx` через `moduleNameMapper` для `.svg`; алиасы `@features/*`, `@services/*` — тоже в `moduleNameMapper`",
+              "A `__mocks__/` folder for file mocks: `svgMock.tsx` via `moduleNameMapper` for `.svg`; the `@features/*`, `@services/*` aliases go into `moduleNameMapper` too"
             ),
             t(
               "Первые unit-тесты: `formatPrice` (копейки → строка), схемы из packages/shared",
               "First unit tests: `formatPrice` (minor units → string), schemas from packages/shared"
             ),
             t(
-              "Скрипт `test` через turbo; порог покрытия для критичной логики (auth, корзина)",
-              "A `test` script via turbo; a coverage threshold for critical logic (auth, cart)"
+              "Порог покрытия как пол, а не цель: `collectCoverageFrom` по всем исходникам (непротестированный модуль тянет цифру вниз) и `coverageThreshold` чуть ниже текущего; `cacheDirectory` в проекте, чтобы CI кэшировал трансформы",
+              "A coverage floor, not a target: `collectCoverageFrom` over all sources (an untested module drags the number down) and `coverageThreshold` just below the current value; a `cacheDirectory` inside the project so CI can cache transforms"
             ),
           ],
           done: t(
-            "`pnpm turbo run test` зелёный, а импорт нативного модуля без мока даёт ошибку, которую ты умеешь объяснить.",
-            "`pnpm turbo run test` is green, and importing a native module without a mock gives an error you can explain."
+            "`pnpm turbo run test` зелёный, падение покрытия ниже пола краснит прогон, а импорт нативного модуля без мока даёт ошибку, которую ты умеешь объяснить.",
+            "`pnpm turbo run test` is green, coverage dropping below the floor fails the run, and importing a native module without a mock gives an error you can explain."
           ),
-          estimate: t("1 вечер", "1 evening"),
+          estimate: t("1–2 вечера", "1–2 evenings"),
           tools: ["Jest"],
           code: `// apps/mobile/jest.config.js
 module.exports = {
   preset: "react-native",
-  setupFiles: ["./jest.setup.ts"],
-  transformIgnorePatterns: ["node_modules/(?!((jest-)?react-native|@react-native|@react-navigation)/)"],
-};
-
-// apps/mobile/jest.setup.ts
-jest.mock("react-native-config", () => ({ API_URL: "http://localhost" }));`,
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+  cacheDirectory: "<rootDir>/.jest-cache",
+  moduleNameMapper: {
+    "\\\\.svg$": "<rootDir>/__mocks__/svgMock.tsx",
+    "^@services/(.*)$": "<rootDir>/src/services/$1",
+  },
+  collectCoverageFrom: ["src/**/*.{ts,tsx}", "!**/*.d.ts"],
+  coverageThreshold: { global: { lines: 80, branches: 70 } },
+};`,
           links: [
             { label: "React Native: testing overview", url: "https://reactnative.dev/docs/testing-overview" },
             { label: "Jest: testing React Native apps", url: "https://jestjs.io/docs/tutorial-react-native" },
+            { label: "Jest: manual mocks (__mocks__)", url: "https://jestjs.io/docs/manual-mocks" },
+            { label: "Jest: configuration", url: "https://jestjs.io/docs/configuration" },
           ],
           questions: [
             q(
@@ -445,20 +488,26 @@ jest.mock("react-native-config", () => ({ API_URL: "http://localhost" }));`,
               "Jest работает в Node: там нет `TurboModuleRegistry` с реальной нативкой, поэтому `getEnforcing` бросает ошибку. Мок кладём в `jest.setup.ts` (или берём готовый, который многие библиотеки поставляют), и он повторяет только публичный API, который вы используете. Ловушка — мокать слишком глубоко: тест начинает проверять мок, а не поведение, поэтому сетевой слой лучше подменять через MSW, а не мокать свой API-клиент.",
               "Jest runs in Node: there's no `TurboModuleRegistry` with real native code, so `getEnforcing` throws. Put the mock in `jest.setup.ts` (or use the ready-made one many libraries ship), and make it mirror only the public API you use. The trap is mocking too deep: the test starts checking the mock instead of behavior, which is why the network layer is better replaced with MSW than by mocking your own API client."
             ),
+            q(
+              "Порог покрытия 90% — хорошая цель для команды?",
+              "Is 90% coverage a good target for a team?",
+              "Как цель — нет: под цифру пишут тесты без проверок и покрывают геттеры, а не риски. Как пол — да: порог чуть ниже текущего значения краснит сборку в день, когда покрытие поползло вниз, и поднимается только осознанным решением. Важно считать по всем исходникам (`collectCoverageFrom`), иначе новый модуль без единого теста цифру не двигает. Смысл покрытия — найти непроверенный код, а не доказать качество.",
+              "As a target — no: people write assertion-free tests for the number and cover getters instead of risks. As a floor — yes: a threshold just below the current value fails the build the day coverage slides, and it moves up only by a deliberate decision. Count over all sources (`collectCoverageFrom`), otherwise a new module with zero tests doesn't move the number. Coverage is for finding unchecked code, not for proving quality."
+            ),
           ],
         },
         {
           id: "rn-testing-rntl",
-          title: t("React Native Testing Library + MSW", "React Native Testing Library + MSW"),
+          title: t("React Native Testing Library, test-utils и MSW", "React Native Testing Library, test-utils and MSW"),
           kind: "learn",
           why: t(
-            "Компонентные тесты проверяют экран так, как его видит покупатель: текст, нажатия, загрузку и ошибки. MSW подменяет сеть, а не fetch-клиент, поэтому тест проходит весь путь запроса.",
-            "Component tests check a screen the way the shopper sees it: text, presses, loading and errors. MSW mocks the network, not the fetch client, so the test goes through the whole request path."
+            "Компонентные тесты проверяют экран так, как его видит покупатель: текст, нажатия, загрузку и ошибки. MSW подменяет сеть, а не API-клиент, поэтому тест проходит весь путь запроса, а общий `test-utils` даёт каждому тесту одинаковое окружение.",
+            "Component tests check a screen the way the shopper sees it: text, presses, loading and errors. MSW mocks the network, not the API client, so the test goes through the whole request path, and a shared `test-utils` gives every test the same environment."
           ),
           tasks: [
             t(
-              "Поставить `@testing-library/react-native`, обёртка `renderWithProviders` (QueryClient, навигация)",
-              "Install `@testing-library/react-native` and a `renderWithProviders` wrapper (QueryClient, navigation)"
+              "`src/test-utils/`: `renderWithProviders` (QueryClient, навигация, i18n, safe area) и `createTestQueryClient` (`retry: false`, `gcTime: Infinity`) — новый клиент на каждый тест; ESLint запрещает `new QueryClient` вне test-utils и `services/api`",
+              "`src/test-utils/`: `renderWithProviders` (QueryClient, navigation, i18n, safe area) and `createTestQueryClient` (`retry: false`, `gcTime: Infinity`) — a fresh client per test; ESLint bans `new QueryClient` outside test-utils and `services/api`"
             ),
             t(
               "Поднять MSW (`msw/node`, `setupServer`) с хендлерами на основе схем из packages/shared",
@@ -469,19 +518,35 @@ jest.mock("react-native-config", () => ({ API_URL: "http://localhost" }));`,
               "A screen test template in three states: loading, data, server error — we'll copy it into every feature"
             ),
             t(
-              "Искать по роли и тексту (`getByRole`, `getByText`), `testID` — только где иначе никак",
-              "Query by role and text (`getByRole`, `getByText`), `testID` only when there's no other way"
+              "Искать по роли и тексту (`getByRole`, `getByText`) — тексты на языке по умолчанию, не ключи i18n; `testID` — только где иначе никак",
+              "Query by role and text (`getByRole`, `getByText`) — the default-language text, not i18n keys; `testID` only when there's no other way"
+            ),
+            t(
+              "Соглашение о `testID`: константа экрана на уровне модуля + суффикс (`ProductScreen.AddToCart`) — по этим же id ходит Maestro, поэтому переименование = правка флоу",
+              "A `testID` convention: a module-level screen constant + a suffix (`ProductScreen.AddToCart`) — Maestro taps by the same ids, so a rename means a flow change"
             ),
           ],
           done: t(
-            "Тест экрана-заглушки проходит в трёх состояниях без реального API, а сломанная обработка ошибки краснит тест.",
-            "The placeholder screen test passes in all three states without the real API, and broken error handling turns it red."
+            "Тест экрана-заглушки через `renderWithProviders` проходит в трёх состояниях без реального API, а сломанная обработка ошибки краснит тест.",
+            "The placeholder screen test via `renderWithProviders` passes in all three states without the real API, and broken error handling turns it red."
           ),
           estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["React Native Testing Library", "MSW"],
+          tools: ["React Native Testing Library", "MSW", "TanStack Query"],
+          code: `// src/test-utils/render.tsx
+export const createTestQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+
+export function renderWithProviders(ui: ReactElement) {
+  return render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <NavigationContainer>{ui}</NavigationContainer>
+    </QueryClientProvider>,
+  );
+}`,
           links: [
             { label: "React Native Testing Library", url: "https://callstack.github.io/react-native-testing-library/" },
             { label: "MSW docs", url: "https://mswjs.io/docs/" },
+            { label: "TanStack Query: testing", url: "https://tanstack.com/query/latest/docs/framework/react/guides/testing" },
           ],
           questions: [
             q(
@@ -495,6 +560,12 @@ jest.mock("react-native-config", () => ({ API_URL: "http://localhost" }));`,
               "What does the test pyramid look like in an RN app, and what goes where?",
               "Внизу много быстрых unit-тестов на чистую логику (цены, редьюсеры, схемы). В середине — компонентные тесты RNTL + MSW на экраны: состояния, формы, ошибки. Сверху — несколько E2E на Maestro по главным сценариям (вход → каталог → корзина) на Release-сборке. Ловушка — пытаться покрыть всё E2E: они медленные и хрупкие, а нативные проблемы (подпись, разрешения, R8) ловят только они.",
               "At the bottom, many fast unit tests for pure logic (prices, reducers, schemas). In the middle, RNTL + MSW component tests for screens: states, forms, errors. On top, a few Maestro E2E tests for the main flows (login → catalog → cart) on a Release build. The trap is trying to cover everything with E2E: they're slow and brittle, yet they're the only ones that catch native problems (signing, permissions, R8)."
+            ),
+            q(
+              "Зачем общий `renderWithProviders` в test-utils, а не провайдеры в каждом тесте?",
+              "Why a shared `renderWithProviders` in test-utils instead of providers in every test?",
+              "Окружение теста должно быть одинаковым и правильным: QueryClient с дефолтными ретраями заставит тест с ошибкой сервера ждать три повтора и упасть по таймауту, общий клиент между тестами протащит кэш из одного теста в другой, а таймеры `gcTime` не дают Jest завершиться. Обёртка решает это один раз, а новый провайдер (тема, тосты) добавляется в одном месте, а не в сотне тестов. Ловушка — прятать в обёртку то, что тест проверяет: начальное состояние передаётся параметрами.",
+              "The test environment must be uniform and correct: a QueryClient with default retries makes a server-error test wait for three retries and time out, a client shared between tests leaks cache from one test into another, and `gcTime` timers keep Jest from exiting. The wrapper solves this once, and a new provider (theme, toasts) is added in one place, not in a hundred tests. The trap is hiding in the wrapper what the test checks: initial state is passed in as parameters."
             ),
           ],
         },
@@ -512,8 +583,16 @@ jest.mock("react-native-config", () => ({ API_URL: "http://localhost" }));`,
               "Install the Maestro CLI and add `testID`s to the tabs"
             ),
             t(
-              "Флоу `.maestro/smoke.yaml`: запуск с `clearState`, переключение всех табов; собирать через `maestro studio`",
-              "A `.maestro/smoke.yaml` flow: launch with `clearState`, switch all tabs; build it with `maestro studio`"
+              "Структура `.maestro/`: `config.yaml` (какие флоу и в каком порядке), `flows/` — сценарии, `subflows/` — переиспользуемые шаги (`launch-fresh`, `open-tab`) через `runFlow`",
+              "The `.maestro/` layout: `config.yaml` (which flows and in what order), `flows/` — scenarios, `subflows/` — reusable steps (`launch-fresh`, `open-tab`) via `runFlow`"
+            ),
+            t(
+              "Первый флоу `flows/01-smoke.yaml`: запуск с `clearState`, переключение всех табов; собирать через `maestro studio`",
+              "The first flow `flows/01-smoke.yaml`: launch with `clearState`, switch all tabs; build it with `maestro studio`"
+            ),
+            t(
+              "`appId: ${APP_ID}` вместо зашитого id — один флоу гоняется на dev- и staging-сборке (`maestro test -e APP_ID=…`)",
+              "`appId: ${APP_ID}` instead of a hard-coded id — one flow runs against the dev and staging builds (`maestro test -e APP_ID=…`)"
             ),
             t(
               "Прогнать на Debug, затем на Release: `run-android --mode release` и Release-схема в Xcode",
@@ -521,21 +600,26 @@ jest.mock("react-native-config", () => ({ API_URL: "http://localhost" }));`,
             ),
           ],
           done: t(
-            "`maestro test .maestro/` проходит на iOS-симуляторе и Android-эмуляторе с Release-сборкой.",
-            "`maestro test .maestro/` passes on the iOS simulator and Android emulator with a Release build."
+            "`maestro test .maestro/ -e APP_ID=…` проходит на iOS-симуляторе и Android-эмуляторе с Release-сборкой, а шаг запуска переиспользуется через subflow.",
+            "`maestro test .maestro/ -e APP_ID=…` passes on the iOS simulator and Android emulator with a Release build, and the launch step is reused via a subflow."
           ),
           estimate: t("1 вечер", "1 evening"),
           tools: ["Maestro"],
-          code: `# .maestro/smoke.yaml
-appId: com.me.shop.dev
+          code: `# .maestro/config.yaml
+flows:
+  - flows/*.yaml
+
+# .maestro/flows/01-smoke.yaml
+appId: \${APP_ID}
 ---
-- launchApp:
-    clearState: true
+- runFlow: ../subflows/launch-fresh.yaml
 - tapOn:
-    id: "tab-cart"
+    id: "Tabs.Cart"
 - assertVisible: "Корзина пуста"`,
           links: [
             { label: "Maestro docs", url: "https://docs.maestro.dev/" },
+            { label: "Maestro: workspace configuration", url: "https://docs.maestro.dev/api-reference/configuration/workspace-configuration" },
+            { label: "Maestro: nested flows", url: "https://docs.maestro.dev/advanced/nested-flows" },
             { label: "Detox", url: "https://wix.github.io/Detox/" },
           ],
           questions: [
@@ -565,8 +649,8 @@ appId: com.me.shop.dev
               "An ADR template in docs/adr/: context, options, criteria, decision, consequences, revisit condition; the first ADR — “why bare RN”"
             ),
             t(
-              "Правила AI: AI пишет черновик, человек читает каждую строку; тесты обязательны; секреты и личные данные в промпты не отправляем",
-              "AI rules: AI writes the draft, a human reads every line; tests are mandatory; no secrets or personal data in prompts"
+              "Правила AI: AI пишет черновик, человек читает каждую строку; тесты обязательны; секреты, значения `.env` и личные данные в промпты не отправляем",
+              "AI rules: AI writes the draft, a human reads every line; tests are mandatory; no secrets, `.env` values or personal data in prompts"
             ),
             t(
               "Договориться о размере PR (до ~400 строк) и сроке ревью (в течение дня)",
@@ -605,6 +689,69 @@ appId: com.me.shop.dev
           ],
         },
         {
+          id: "rn-spec-before-code",
+          title: t("Спека перед кодом и AGENTS.md для AI-агентов", "A spec before code and AGENTS.md for AI agents"),
+          kind: "learn",
+          why: t(
+            "Вдвоём (и с AI-агентом третьим) дешевле поспорить над страницей текста, чем переписывать готовый экран. Спека фиксирует, что строим и как проверим, а AGENTS.md — как в этом репо принято работать, чтобы агент не изобретал свои правила.",
+            "For two people (plus an AI agent as the third) it's cheaper to argue over a page of text than to rewrite a finished screen. A spec pins down what we build and how we'll verify it, and AGENTS.md says how this repo works, so the agent doesn't invent its own rules."
+          ),
+          tasks: [
+            t(
+              "Шаблон `docs/specs/<feature>.md`: обзор и что вне скоупа, проверяемые критерии приёмки, контракт API, тексты (ключи i18n), открытые вопросы, план по фазам — фаза = один PR",
+              "A `docs/specs/<feature>.md` template: overview and what's out of scope, testable acceptance criteria, the API contract, copy (i18n keys), open questions, a phased plan — one phase = one PR"
+            ),
+            t(
+              "Правило: фича не начинается в коде, пока спеку не одобрил второй; для мелкого фикса — короткая форма из трёх пунктов",
+              "The rule: a feature doesn't start in code until the other person approves the spec; a small fix gets a three-item short form"
+            ),
+            t(
+              "Решения по ходу — в раздел «Решения» спеки или в ADR, а не в комментарии кода; PR ссылается на спеку и фазу",
+              "Decisions made along the way go into the spec's “Decisions” section or an ADR, not into code comments; the PR links the spec and the phase"
+            ),
+            t(
+              "`AGENTS.md` в корне (`CLAUDE.md` — симлинк на него): стек, команды проверки, структура папок, правила для каждого изменения (i18n, слой API, палитра, тесты) и что требует подтверждения человека",
+              "`AGENTS.md` at the root (`CLAUDE.md` is a symlink to it): the stack, check commands, folder layout, rules for every change (i18n, the API layer, the palette, tests) and what needs a human's confirmation"
+            ),
+            t(
+              "Правила, нужные только части дерева (тесты, стили, E2E), — отдельными файлами, которые подгружаются по месту, чтобы не раздувать контекст каждой сессии",
+              "Rules that matter only for part of the tree (tests, styling, E2E) go into separate files loaded where relevant, so they don't bloat every session's context"
+            ),
+          ],
+          done: t(
+            "Каталог (следующая большая фича) начинается со спеки, одобренной вторым, а AI-агент в новой сессии сам находит команды проверки и правила в AGENTS.md.",
+            "The catalog (the next big feature) starts with a spec approved by the other person, and an AI agent in a fresh session finds the check commands and rules in AGENTS.md by itself."
+          ),
+          estimate: t("1 вечер", "1 evening"),
+          tools: ["Markdown", "AGENTS.md", "Claude Code"],
+          code: `# docs/specs/catalog.md
+## 1. Обзор — что и зачем; вне скоупа
+## 2. Критерии приёмки — проверяемые пункты
+## 3. Контракт API — эндпоинты, схемы из packages/shared
+## 4. Тексты — ключи i18n
+## 5. Открытые вопросы — кто и когда отвечает
+## 6. Решения — что выбрали и почему
+## 7. План — фаза = PR: ветка, что проверяем`,
+          links: [
+            { label: "AGENTS.md", url: "https://agents.md/" },
+            { label: "Claude Code: memory (CLAUDE.md)", url: "https://code.claude.com/docs/en/memory" },
+          ],
+          questions: [
+            q(
+              "Зачем писать спеку до кода, если «и так всё понятно»?",
+              "Why write a spec before code when “it's all clear anyway”?",
+              "Самые дорогие ошибки — в понимании задачи, а не в коде: спорный кейс (пустое состояние, ошибка, офлайн, гость) находится на странице текста за десять минут, а не на ревью готового экрана. Критерии приёмки превращаются в тесты и E2E, план по фазам — в маленькие PR, а ревьюер сверяет код с согласованным документом, а не со своим представлением. Trade-off — оверхед на мелочах, поэтому для фикса хватает короткой формы.",
+              "The most expensive mistakes are in understanding the task, not in the code: a contested case (empty state, error, offline, guest) is found on a page of text in ten minutes rather than in review of a finished screen. Acceptance criteria turn into tests and E2E, the phased plan into small PRs, and the reviewer checks the code against an agreed document instead of their own idea. The trade-off is overhead on small things, so a fix gets by with the short form."
+            ),
+            q(
+              "Что класть в AGENTS.md / CLAUDE.md, а что нет?",
+              "What goes into AGENTS.md / CLAUDE.md, and what doesn't?",
+              "То, что агент не выведет из кода сам и что стабильно: команды (lint, typecheck, test, e2e), структуру, неочевидные правила вместе с причиной, что требует человека (мерж, релиз, работа с секретами). Не класть то, что уже проверяет линтер (его сообщение научит само), историю решений (она в спеках и ADR), секреты и значения env. Короче — лучше: каждая строка съедает контекст в каждой сессии, поэтому частные правила живут в файлах, которые грузятся по месту.",
+              "What the agent can't infer from the code and what's stable: commands (lint, typecheck, test, e2e), the layout, non-obvious rules with their reasons, and what needs a human (merge, release, handling secrets). Leave out what the linter already checks (its message teaches by itself), decision history (that's in specs and ADRs), secrets and env values. Shorter is better: every line eats context in every session, so narrow rules live in files loaded where relevant."
+            ),
+          ],
+        },
+        {
           id: "rn-ci-pr",
           title: t("CI на каждый PR + защита main", "CI on every PR + protecting main"),
           kind: "learn",
@@ -614,12 +761,12 @@ appId: com.me.shop.dev
           ),
           tasks: [
             t(
-              "`.github/workflows/ci.yml` на pull_request: pnpm/action-setup, setup-node с кэшем pnpm, `turbo run lint typecheck test`",
-              "`.github/workflows/ci.yml` on pull_request: pnpm/action-setup, setup-node with pnpm cache, `turbo run lint typecheck test`"
+              "`.github/workflows/ci.yml` на pull_request: отдельные параллельные jobs prettier, eslint, typecheck, tests (с порогом покрытия) — сразу видно, что упало; общий setup (pnpm, node из `.nvmrc`, install) — в composite action",
+              "`.github/workflows/ci.yml` on pull_request: separate parallel jobs prettier, eslint, typecheck, tests (with the coverage floor) — you see at once what failed; the shared setup (pnpm, node from `.nvmrc`, install) goes into a composite action"
             ),
             t(
-              "`concurrency` с cancel-in-progress; кэш `.turbo` через actions/cache",
-              "`concurrency` with cancel-in-progress; cache `.turbo` via actions/cache"
+              "`concurrency` с cancel-in-progress; кэш `.turbo` и Jest через actions/cache; diff только из документации пропускает код-гейты",
+              "`concurrency` with cancel-in-progress; cache `.turbo` and Jest via actions/cache; a docs-only diff skips the code gates"
             ),
             t(
               "Branch protection (или ruleset) на main: только PR, обязательный CI, 1 approve, без force push",
@@ -835,16 +982,20 @@ project.ext.envConfigFiles = [
               "`ios beta` lane: `match` → `build_app` → `upload_to_testflight`"
             ),
             t(
-              "App Store Connect API key и сервисный аккаунт Google Play — в GitHub Secrets; сначала локально, потом из workflow_dispatch",
-              "An App Store Connect API key and a Google Play service account in GitHub Secrets; first locally, then from workflow_dispatch"
+              "Lanes по окружениям: `dev` и `staging` → Firebase App Distribution для тестеров, `preprod` → TestFlight и Play internal (кандидат в стор), `prod` — продвижение уже проверенной сборки без пересборки",
+              "Lanes per environment: `dev` and `staging` → Firebase App Distribution for testers, `preprod` → TestFlight and Play internal (the store candidate), `prod` — promoting the already-tested build without rebuilding"
+            ),
+            t(
+              "Workflow на окружение (`workflow_dispatch`) + GitHub Environments: свои секреты (App Store Connect API key, сервисный аккаунт Play, API_URL) и required reviewers для preprod/prod; сначала локально, потом из CI",
+              "A workflow per environment (`workflow_dispatch`) + GitHub Environments: their own secrets (App Store Connect API key, Play service account, API_URL) and required reviewers for preprod/prod; first locally, then from CI"
             ),
           ],
           done: t(
-            "`bundle exec fastlane ios beta` и `android beta` загружают сборки в TestFlight и Play internal и локально, и из CI.",
-            "`bundle exec fastlane ios beta` and `android beta` upload builds to TestFlight and Play internal both locally and from CI."
+            "`bundle exec fastlane ios beta` и `android beta` загружают сборки в TestFlight и Play internal и локально, и из CI, а dev-сборка из workflow приходит другу через App Distribution.",
+            "`bundle exec fastlane ios beta` and `android beta` upload builds to TestFlight and Play internal both locally and from CI, and a dev build from the workflow reaches your friend via App Distribution."
           ),
           estimate: t("2–3 вечера", "2–3 evenings"),
-          tools: ["Fastlane", "GitHub Actions", "Codemagic"],
+          tools: ["Fastlane", "GitHub Actions", "GitHub Environments", "Firebase App Distribution", "Codemagic"],
           code: `platform :android do
   lane :beta do
     gradle(task: "bundle", build_type: "Release", project_dir: "android")
@@ -860,6 +1011,11 @@ end`,
           links: [
             { label: "fastlane: React Native", url: "https://docs.fastlane.tools/getting-started/cross-platform/react-native/" },
             { label: "fastlane: App Store Connect API", url: "https://docs.fastlane.tools/app-store-connect-api/" },
+            { label: "Firebase App Distribution: fastlane", url: "https://firebase.google.com/docs/app-distribution/android/distribute-fastlane" },
+            {
+              label: "GitHub: deployment environments",
+              url: "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment",
+            },
             { label: "Codemagic docs", url: "https://docs.codemagic.io/" },
           ],
           questions: [
@@ -868,6 +1024,12 @@ end`,
               "Describe your CI/CD for a mobile app.",
               "На PR: lint, typecheck, unit и компонентные тесты, нативные сборки обеих платформ с кэшем, E2E на ключевых сценариях. На тег: Fastlane собирает и подписывает (match, Play App Signing), поднимает build number, загружает в TestFlight и Play internal, грузит source maps и dSYM в Sentry. Продвижение в прод — осознанно, с поэтапной раскаткой и наблюдением за метриками. Секреты — только в CI, сборка воспроизводима на ноутбуке той же lane.",
               "On PR: lint, typecheck, unit and component tests, native builds for both platforms with caching, E2E on key flows. On a tag: Fastlane builds and signs (match, Play App Signing), bumps the build number, uploads to TestFlight and Play internal, uploads source maps and dSYMs to Sentry. Promotion to production is deliberate, with a phased rollout and metric monitoring. Secrets live only in CI, and the build is reproducible on a laptop with the same lane."
+            ),
+            q(
+              "Зачем окружения dev / staging / preprod / prod, а не просто debug и release?",
+              "Why dev / staging / preprod / prod environments instead of just debug and release?",
+              "Каждое отвечает на свой вопрос: dev — свежий main для разработчиков, staging — стабильная сборка для QA на тестовых данных, preprod — ровно тот бинарник, который уйдёт в стор, проверенный на окружении, близком к боевому; prod — продвижение этого же бинарника, без пересборки (пересборка = другой артефакт, который никто не проверял). GitHub Environments изолируют секреты и требуют подтверждения для preprod/prod, так что случайный запуск не уйдёт в стор. Цена — больше конфигурации, но это код (lanes, workflows), а не клики.",
+              "Each answers its own question: dev — fresh main for developers, staging — a stable build for QA on test data, preprod — exactly the binary that goes to the store, tested on a production-like environment; prod — promoting that same binary without a rebuild (a rebuild is a different artifact nobody tested). GitHub Environments isolate secrets and require approval for preprod/prod, so an accidental run can't reach the store. The cost is more configuration, but it's code (lanes, workflows), not clicks."
             ),
           ],
         },
@@ -988,8 +1150,8 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
               "`SENTRY_AUTH_TOKEN` only in GitHub Secrets / local env; release and dist = version and build number; environment = dev/staging/prod"
             ),
             t(
-              "Breadcrumbs навигации и сети, `setUser({ id })` без email; теги: экран, вариант сборки",
-              "Navigation and network breadcrumbs, `setUser({ id })` without email; tags: screen, build variant"
+              "SDK импортирует только `services/crashReporting.ts` (ESLint `no-restricted-imports` для остальных): `sendDefaultPii: false`, без email, имени и токенов в `extra`, фильтр в `beforeSend`; breadcrumbs навигации и сети; теги: экран, вариант сборки",
+              "Only `services/crashReporting.ts` imports the SDK (ESLint `no-restricted-imports` for everyone else): `sendDefaultPii: false`, no email, name or token in `extra`, a `beforeSend` filter; navigation and network breadcrumbs; tags: screen, build variant"
             ),
             t(
               "Проверить JS-ошибку и нативный краш (`Sentry.nativeCrash()`) в Release на обеих платформах; mapping-файл R8 тоже загружается",
@@ -1005,6 +1167,7 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
           links: [
             { label: "Sentry: React Native", url: "https://docs.sentry.io/platforms/react-native/" },
             { label: "Sentry: React Native source maps", url: "https://docs.sentry.io/platforms/react-native/sourcemaps/" },
+            { label: "Sentry: scrubbing sensitive data", url: "https://docs.sentry.io/platforms/react-native/data-management/sensitive-data/" },
           ],
           questions: [
             q(
@@ -1012,6 +1175,12 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
               "A production crash doesn't reproduce locally. How do you find the cause?",
               "Начинаю с данных: символизированный стектрейс в Sentry (source maps, dSYM, R8 mapping), breadcrumbs — что пользователь делал до краша, и распределение по версии, ОС, устройству, варианту сборки. Часто причина в Release-специфике (R8 вырезал класс, нет Metro, другие тайминги) или конкретном устройстве/OEM. Воспроизвожу на Release-сборке с теми же условиями, а если не выходит — добавляю логи/breadcrumbs и выпускаю за флагом.",
               "I start from data: a symbolicated stack trace in Sentry (source maps, dSYM, R8 mapping), breadcrumbs — what the user did before the crash, and the breakdown by version, OS, device and build variant. Often the cause is Release-specific (R8 stripped a class, no Metro, different timing) or a specific device/OEM. I reproduce on a Release build with the same conditions, and if that fails I add logs/breadcrumbs and ship behind a flag."
+            ),
+            q(
+              "Зачем оборачивать Sentry в свой модуль, а не звать SDK отовсюду?",
+              "Why wrap Sentry in your own module instead of calling the SDK everywhere?",
+              "Это одна точка, где решается, что уходит третьей стороне: фильтр персональных данных в `beforeSend`/`beforeBreadcrumb`, единые теги, выключение в dev и тестах (один мок вместо мока SDK в каждом тесте), смена провайдера без правки фич. Правило линтера не даёт импортировать SDK мимо модуля. А минимизация данных — не паранойя: email, имя и даже стабильный id пользователя законы о приватности считают персональными данными, и в отчёте о краше они почти никогда не нужны.",
+              "It's the single point that decides what goes to a third party: a personal-data filter in `beforeSend`/`beforeBreadcrumb`, consistent tags, turning it off in dev and tests (one mock instead of mocking the SDK in every test), swapping the provider without touching features. A lint rule stops anyone importing the SDK around the module. And data minimization isn't paranoia: privacy laws treat email, name and even a stable user id as personal data, and a crash report almost never needs them."
             ),
           ],
         },
@@ -1122,28 +1291,32 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
         },
         {
           id: "rn-ui-kit",
-          title: t("Мини-UI kit: токены, Text, Button, Card", "A mini UI kit: tokens, Text, Button, Card"),
+          title: t("Мини-UI kit на NativeWind: токены, Text, Button, Card, SVG-иконки", "A mini UI kit on NativeWind: tokens, Text, Button, Card, SVG icons"),
           kind: "learn",
           why: t(
-            "Без своих примитивов каждый экран рисует кнопки по-своему, а тёмная тема и доступность превращаются в правку сотни файлов. Маленький UI kit на токенах окупается уже к экрану корзины.",
-            "Without your own primitives every screen draws buttons its own way, and dark mode and accessibility turn into editing a hundred files. A small token-based UI kit pays off by the cart screen."
+            "Без своих примитивов каждый экран рисует кнопки по-своему, а тёмная тема и доступность превращаются в правку сотни файлов. NativeWind даёт Tailwind-классы в RN, а токены (палитра, шкала шрифтов, отступы) живут в одном `tailwind.config.js` — значения дизайна и кода совпадают.",
+            "Without your own primitives every screen draws buttons its own way, and dark mode and accessibility turn into editing a hundred files. NativeWind brings Tailwind classes to RN, and the tokens (palette, type scale, spacing) live in one `tailwind.config.js` — design and code values match."
           ),
           tasks: [
             t(
-              "Токены в packages/shared: цвета (light/dark), отступы, радиусы, типографика",
-              "Tokens in packages/shared: colors (light/dark), spacing, radii, typography"
+              "NativeWind в bare RN: `tailwindcss`, `global.css`, пресет в `babel.config.js`, `withNativeWind` в `metro.config.js`, `nativewind-env.d.ts` для типа `className`",
+              "NativeWind in bare RN: `tailwindcss`, `global.css`, the preset in `babel.config.js`, `withNativeWind` in `metro.config.js`, `nativewind-env.d.ts` for the `className` type"
             ),
             t(
-              "`src/shared/ui`: `Text` (варианты), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` с safe area",
-              "`src/shared/ui`: `Text` (variants), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` with safe area"
+              "Токены в `tailwind.config.js` (значения из packages/shared): палитра light/dark, шкала типографики (размер + line-height в одном шаге), шкала отступов; `constants/colors.ts` — где цвет нужен значением (иконки, StatusBar)",
+              "Tokens in `tailwind.config.js` (values from packages/shared): a light/dark palette, a type scale (size + line height per step), a spacing scale; `constants/colors.ts` where a color is needed as a value (icons, StatusBar)"
             ),
             t(
-              "Доступность встроена в примитивы: `accessibilityRole`, состояния, минимальная зона нажатия 44pt / 48dp",
-              "Accessibility built into primitives: `accessibilityRole`, states, a minimum touch target of 44pt / 48dp"
+              "`src/components`: `Text` (шаги шкалы), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` с safe area; доступность встроена — роль, состояния, зона нажатия ≥ 44pt / 48dp",
+              "`src/components`: `Text` (scale steps), `Button` (primary/secondary, loading, disabled), `Card`, `Screen` with safe area; accessibility built in — role, states, a touch target ≥ 44pt / 48dp"
             ),
             t(
-              "Экран-витрина (dev-only) со всеми компонентами; ESLint запрещает сырые цвета вне токенов",
-              "A dev-only showcase screen with all components; ESLint bans raw colors outside the tokens"
+              "Иконки: react-native-svg + react-native-svg-transformer (в `metro.config.js`) — `.svg` импортируется как компонент, цвет — пропом из палитры; в Jest — мок из `__mocks__`",
+              "Icons: react-native-svg + react-native-svg-transformer (in `metro.config.js`) — an `.svg` is imported as a component, its color is a prop from the palette; in Jest — the mock from `__mocks__`"
+            ),
+            t(
+              "ESLint: hex/rgba вне палитры и дефолтные размеры Tailwind (`text-lg`, `text-[13px]`) вне шкалы запрещены; экран-витрина (dev-only) со всеми компонентами",
+              "ESLint: hex/rgba outside the palette and Tailwind's default sizes (`text-lg`, `text-[13px]`) outside the scale are banned; a dev-only showcase screen with all components"
             ),
             t(
               "Строки экранов сразу через `t('auth.title')` (i18next с одним языком) — второй язык на этапе профиля добавится без переписывания экранов",
@@ -1151,13 +1324,28 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
             ),
           ],
           done: t(
-            "Экраны-заглушки собраны только из примитивов UI kit, а смена токена цвета меняет его во всём приложении.",
-            "Placeholder screens are built only from UI kit primitives, and changing a color token changes it across the app."
+            "Экраны-заглушки собраны только из примитивов UI kit, смена токена цвета меняет его во всём приложении, а `#ff0000` или `text-[13px]` в экране не проходят линт.",
+            "Placeholder screens are built only from UI kit primitives, changing a color token changes it across the app, and `#ff0000` or `text-[13px]` in a screen fail lint."
           ),
-          estimate: t("1–2 вечера", "1–2 evenings"),
-          tools: ["StyleSheet", "TypeScript"],
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["NativeWind", "Tailwind CSS", "react-native-svg", "react-native-svg-transformer"],
+          code: `// tailwind.config.js
+module.exports = {
+  content: ["./src/**/*.{ts,tsx}"],
+  presets: [require("nativewind/preset")],
+  theme: {
+    colors: { primary: "#2f6bff", surface: "#ffffff", ink: "#111827", danger: "#d92d20" },
+    fontSize: { "body-md": ["16px", "24px"], "heading-lg": ["28px", "34px"] },
+  },
+};
+
+// Button.tsx
+<Pressable className="min-h-12 rounded-xl bg-primary px-4 active:opacity-80">`,
           links: [
-            { label: "React Native: StyleSheet", url: "https://reactnative.dev/docs/stylesheet" },
+            { label: "NativeWind", url: "https://www.nativewind.dev/" },
+            { label: "Tailwind CSS: theme", url: "https://tailwindcss.com/docs/theme" },
+            { label: "react-native-svg", url: "https://github.com/software-mansion/react-native-svg" },
+            { label: "react-native-svg-transformer", url: "https://github.com/kristerkari/react-native-svg-transformer" },
             { label: "React Native: accessibility", url: "https://reactnative.dev/docs/accessibility" },
           ],
           questions: [
@@ -1167,6 +1355,12 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
               "Снизу вверх: токены (цвета с темами, отступы, типографика, радиусы) → примитивы (`Text`, `Button`, `Input`, `Card`) → составные компоненты. Доступность, состояния (loading/disabled/error) и тёмная тема встроены в примитивы, а не в экраны. Витрина компонентов и правило линтера против «сырых» цветов не дают kit'у размыться. Ловушка — строить огромную систему заранее: выделяем примитив, когда паттерн повторился 2–3 раза.",
               "Bottom up: tokens (themed colors, spacing, typography, radii) → primitives (`Text`, `Button`, `Input`, `Card`) → composite components. Accessibility, states (loading/disabled/error) and dark mode are built into primitives, not screens. A component showcase and a lint rule against raw colors keep the kit from eroding. The trap is building a huge system upfront: extract a primitive once a pattern repeats 2–3 times."
             ),
+            q(
+              "NativeWind или StyleSheet — как выбираешь?",
+              "NativeWind or StyleSheet — how do you choose?",
+              "StyleSheet — ноль зависимостей и полная предсказуемость, но токены и темы приходится раздавать руками, а стиль живёт отдельно от разметки. NativeWind: Tailwind на этапе сборки превращает классы в стили, а лёгкий рантайм применяет их через `className`; токены в одном конфиге, варианты `dark:`, `ios:`, `active:` из коробки, вёрстка быстрее и совпадает с дизайном. Цена — ещё один слой в Babel/Metro, классы в строках хуже проверяются статически (поэтому шкалы закрепляют линтером) и сложнее отладка. Для приложения с дизайн-системой NativeWind окупается; для пары экранов хватит StyleSheet.",
+              "StyleSheet — zero dependencies and full predictability, but tokens and themes have to be passed around by hand, and the style lives apart from the markup. NativeWind: Tailwind turns classes into styles at build time, and a light runtime applies them via `className`; tokens in one config, `dark:`, `ios:`, `active:` variants out of the box, faster layout that matches the design. The cost is another layer in Babel/Metro, classes in strings are harder to check statically (hence the scales are enforced by lint), and debugging is harder. For an app with a design system NativeWind pays off; for a couple of screens StyleSheet is enough."
+            ),
           ],
         },
         {
@@ -1174,29 +1368,33 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
           title: t("Экраны входа и регистрации: react-hook-form + zod, клавиатура", "Login and sign-up screens: react-hook-form + zod, keyboard"),
           kind: "learn",
           why: t(
-            "Формы — самая частая часть мобилки, и UX решает: клавиатура не перекрывает поля, менеджер паролей подставляет пароль, ошибка сервера видна у нужного поля. Одна zod-схема валидирует и форму, и бэкенд.",
-            "Forms are the most common part of a mobile app, and UX is everything: the keyboard doesn't cover fields, the password manager fills the password, a server error shows on the right field. One zod schema validates both the form and the backend."
+            "Формы — самая частая часть мобилки, и UX решает: клавиатура не перекрывает поля, менеджер паролей подставляет пароль, ошибка сервера видна у нужного поля. Одна zod-схема валидирует и форму, и бэкенд, а сообщения в ней — ключи i18n.",
+            "Forms are the most common part of a mobile app, and UX is everything: the keyboard doesn't cover fields, the password manager fills the password, a server error shows on the right field. One zod schema validates both the form and the backend, and its messages are i18n keys."
           ),
           tasks: [
             t(
-              "Экраны Login и Register на react-hook-form с `zodResolver` и `LoginSchema` / `RegisterSchema` из packages/shared",
-              "Login and Register screens on react-hook-form with `zodResolver` and `LoginSchema` / `RegisterSchema` from packages/shared"
+              "Экраны Login и Register на react-hook-form с `zodResolver` (`@hookform/resolvers`) и схемами из packages/shared; сообщения схем — ключи i18n (`auth.errors.emailInvalid`), переводит компонент",
+              "Login and Register screens on react-hook-form with `zodResolver` (`@hookform/resolvers`) and schemas from packages/shared; schema messages are i18n keys (`auth.errors.emailInvalid`), the component translates them"
             ),
             t(
-              "Клавиатура: `KeyboardAvoidingView` (или react-native-keyboard-controller), `returnKeyType` и переход фокуса между полями",
-              "Keyboard: `KeyboardAvoidingView` (or react-native-keyboard-controller), `returnKeyType` and moving focus between fields"
+              "Поля — презентационные компоненты UI kit, которые ничего не знают о форме; подключаются через `<Controller>`",
+              "Fields are presentational UI kit components that know nothing about the form; they're wired via `<Controller>`"
+            ),
+            t(
+              "Клавиатура: react-native-keyboard-controller (`KeyboardProvider` в корне, `KeyboardAwareScrollView` на экране формы), `returnKeyType` и переход фокуса между полями",
+              "Keyboard: react-native-keyboard-controller (`KeyboardProvider` at the root, `KeyboardAwareScrollView` on the form screen), `returnKeyType` and moving focus between fields"
             ),
             t(
               "Автозаполнение: `textContentType` (iOS) и `autoComplete` (Android) для email, пароля и нового пароля",
               "Autofill: `textContentType` (iOS) and `autoComplete` (Android) for email, password and new password"
             ),
             t(
-              "Ошибки сервера (email занят, неверный пароль) — у поля через `setError`; кнопка заблокирована, пока идёт запрос",
-              "Server errors (email taken, wrong password) on the field via `setError`; the button is disabled while the request is in flight"
+              "Ошибки сервера — по коду из ответа, не по тексту: коды в одной карте констант (`API_ERROR.emailTaken`), одна функция решает, куда вести ошибку — `setError` у поля, тост или перезапуск шага; кнопка заблокирована, пока идёт запрос",
+              "Server errors by the code in the response, not the text: codes in one constants map (`API_ERROR.emailTaken`), one function decides where an error goes — `setError` on a field, a toast or restarting the step; the button is disabled while the request is in flight"
             ),
             t(
-              "RNTL-тест: пустая форма → ошибки валидации; ответ 401 из MSW → ошибка у поля пароля",
-              "RNTL test: empty form → validation errors; a 401 from MSW → an error on the password field"
+              "RNTL-тест: пустая форма → ошибки валидации (текст, не ключ); ответ 401 из MSW → ошибка у поля пароля",
+              "RNTL test: empty form → validation errors (text, not keys); a 401 from MSW → an error on the password field"
             ),
           ],
           done: t(
@@ -1204,16 +1402,21 @@ versionCode (project.findProperty("versionCode") ?: "1").toInteger()`,
             "Login and sign-up work against the staging API, and the iOS/Android password manager offers to save and fill the password."
           ),
           estimate: t("2 вечера", "2 evenings"),
-          tools: ["react-hook-form", "zod", "react-native-keyboard-controller"],
+          tools: ["react-hook-form", "@hookform/resolvers", "zod", "react-native-keyboard-controller"],
           code: `const { control, handleSubmit, setError } = useForm<LoginInput>({
-  resolver: zodResolver(LoginSchema),
+  resolver: zodResolver(LoginSchema), // сообщения схемы — ключи i18n
 });
 const onSubmit = handleSubmit(async (values) => {
-  const res = await login(values);
-  if (res.status === 401) setError("password", { message: t("auth.wrongPassword") });
+  try {
+    await login(values);
+  } catch (e) {
+    if (isApiError(e, API_ERROR.wrongPassword))
+      setError("password", { message: "auth.errors.wrongPassword" });
+  }
 });`,
           links: [
             { label: "React Hook Form", url: "https://react-hook-form.com/" },
+            { label: "React Hook Form: Controller", url: "https://react-hook-form.com/docs/usecontroller/controller" },
             { label: "React Native: TextInput", url: "https://reactnative.dev/docs/textinput" },
             { label: "React Native: KeyboardAvoidingView", url: "https://reactnative.dev/docs/keyboardavoidingview" },
             { label: "react-native-keyboard-controller", url: "https://kirillzyusko.github.io/react-native-keyboard-controller/" },
@@ -1231,6 +1434,18 @@ const onSubmit = handleSubmit(async (values) => {
               "Платформы ведут себя по-разному: на iOS `KeyboardAvoidingView` обычно работает с `behavior=\"padding\"`, а на Android размер окна меняет система через `windowSoftInputMode` (`adjustResize`), и двойная компенсация или edge-to-edge-режим ломают расчёт. Обычно ставят `behavior` только для iOS, проверяют `adjustResize` в манифесте или берут react-native-keyboard-controller, который даёт одинаковое поведение на обеих платформах. Проверять надо на реальном Android, не только на эмуляторе.",
               "The platforms behave differently: on iOS `KeyboardAvoidingView` usually works with `behavior=\"padding\"`, while on Android the system resizes the window via `windowSoftInputMode` (`adjustResize`), and double compensation or edge-to-edge mode breaks the math. Usually you set `behavior` only for iOS, check `adjustResize` in the manifest, or use react-native-keyboard-controller for consistent behavior on both platforms. Test on a real Android device, not just the emulator."
             ),
+            q(
+              "zod или yup для схем форм?",
+              "zod or yup for form schemas?",
+              "Оба подключаются к react-hook-form через `@hookform/resolvers`, оба выводят TS-тип и позволяют хранить в сообщениях ключи i18n. yup зрелый и удобен именно для форм (условные поля через `when`), его часто встречаешь в существующих проектах. Мы берём zod, потому что схемы общие с бэкендом в packages/shared: тип через `z.infer`, тем же инструментом парсим ответы API и валидируем тела запросов в Nest. Решает один инструмент на контракт клиента и сервера; если бэкенд на другом языке и схемы нужны только формам, yup ничем не хуже.",
+              "Both plug into react-hook-form via `@hookform/resolvers`, both infer a TS type and let messages hold i18n keys. yup is mature and handy specifically for forms (conditional fields via `when`), and you often meet it in existing projects. We pick zod because the schemas are shared with the backend in packages/shared: the type via `z.infer`, and the same tool parses API responses and validates request bodies in Nest. What decides it is one tool for the client–server contract; if the backend is in another language and schemas serve only forms, yup is just as good."
+            ),
+            q(
+              "Почему ошибки сервера сравнивают по коду из карты констант, а не по тексту или строке на месте?",
+              "Why compare server errors by a code from a constants map rather than by text or an inline string?",
+              "Текст меняется и переводится, а код — часть контракта. Строка `'EMAIL_TAKEN'`, разбросанная по десяти экранам, — опечатка не ловится, а переименование не найти поиском. Карта `API_ERROR` даёт автодополнение, одно место правки и поиск использований, а одна функция маршрутизации (поле / тост / перезапуск) заменяет `if` в каждом экране. Тот же принцип — для любых значений, которые пишет сервер: статусы, типы, ключи флагов.",
+              "Text changes and gets translated, while the code is part of the contract. An `'EMAIL_TAKEN'` string scattered over ten screens means a typo isn't caught and a rename can't be found by search. An `API_ERROR` map gives autocomplete, one place to change and find-usages, and one routing function (field / toast / restart) replaces an `if` in every screen. The same principle applies to any server-spelled value: statuses, types, flag keys."
+            ),
           ],
         },
         {
@@ -1243,8 +1458,8 @@ const onSubmit = handleSubmit(async (values) => {
           ),
           tasks: [
             t(
-              "Access держать только в памяти, refresh — в react-native-keychain с `ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY`",
-              "Keep access in memory only and refresh in react-native-keychain with `ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY`"
+              "Access держать только в памяти, refresh — в react-native-keychain с `ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY`; весь доступ к токенам — через один модуль `services/authStorage.ts`",
+              "Keep access in memory only and refresh in react-native-keychain with `ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY`; all token access goes through one module, `services/authStorage.ts`"
             ),
             t(
               "Грабли iOS: Keychain переживает удаление приложения — флаг первого запуска в MMKV и очистка Keychain, если его нет",
@@ -1316,7 +1531,7 @@ export async function readRefreshToken() {
         },
         {
           id: "rn-auth-refresh",
-          title: t("Интерсептор 401 и single-flight refresh", "The 401 interceptor and single-flight refresh"),
+          title: t("API-клиент на axios: интерсептор 401 и single-flight refresh", "An axios API client: the 401 interceptor and single-flight refresh"),
           kind: "learn",
           why: t(
             "Когда access истекает, экран каталога шлёт пять запросов разом — и все получают 401. Без single-flight они пять раз дёрнут refresh, а ротация на сервере сама разлогинит покупателя.",
@@ -1324,12 +1539,16 @@ export async function readRefreshToken() {
           ),
           tasks: [
             t(
-              "API-клиент поверх fetch: access из памяти, таймаут через `AbortSignal`, разбор ответов zod-схемами из shared, единый тип ошибки",
-              "An API client on top of fetch: the in-memory access token, a timeout via `AbortSignal`, zod parsing with schemas from shared, one error type"
+              "`services/api/client.ts`: один экземпляр axios (`baseURL` из конфига, `timeout`), request-интерсептор подставляет access из памяти; единый тип ошибки с кодом сервера",
+              "`services/api/client.ts`: one axios instance (`baseURL` from config, `timeout`), a request interceptor adds the in-memory access token; one error type carrying the server's code"
             ),
             t(
-              "Интерсептор: 401 → общий промис обновления (single-flight) → один повтор запроса",
-              "Interceptor: 401 → a shared refresh promise (single-flight) → one retry of the request"
+              "Слои: `services/api/endpoints/<domain>.ts` — функции запросов, которые парсят ответ zod-схемой из shared; `services/api/hooks/<domain>.ts` — Query-хуки поверх них; ESLint запрещает axios и fetch в экранах и компонентах",
+              "Layers: `services/api/endpoints/<domain>.ts` — request functions that parse the response with a zod schema from shared; `services/api/hooks/<domain>.ts` — Query hooks on top of them; ESLint bans axios and fetch in screens and components"
+            ),
+            t(
+              "Response-интерсептор: 401 → общий промис обновления (single-flight) → один повтор запроса (флаг `_retry` в конфиге запроса)",
+              "Response interceptor: 401 → a shared refresh promise (single-flight) → one retry of the request (a `_retry` flag on the request config)"
             ),
             t(
               "Если refresh упал — чистый logout и переход на экран входа, без бесконечного цикла повторов",
@@ -1341,30 +1560,32 @@ export async function readRefreshToken() {
             ),
           ],
           done: t(
-            "Тест single-flight зелёный, а после 15 минут простоя каталог грузится без разлогина.",
-            "The single-flight test is green, and after 15 idle minutes the catalog loads without a logout."
+            "Тест single-flight зелёный, после 15 минут простоя каталог грузится без разлогина, а `import axios` в экране краснит линт.",
+            "The single-flight test is green, after 15 idle minutes the catalog loads without a logout, and `import axios` in a screen fails lint."
           ),
           estimate: t("2 вечера", "2 evenings"),
-          tools: ["fetch", "Jest", "MSW"],
+          tools: ["axios", "Jest", "MSW"],
           code: `let refreshing: Promise<string> | null = null;
 
-export function getFreshAccessToken(): Promise<string> {
-  refreshing ??= refreshTokens().finally(() => {
-    refreshing = null;
-  });
-  return refreshing;
-}
-// интерсептор: 401 → await getFreshAccessToken() → один повтор запроса`,
+api.interceptors.response.use(undefined, async (error) => {
+  const config = error.config;
+  if (error.response?.status !== 401 || config._retry) throw error;
+  config._retry = true; // ровно один повтор
+  refreshing ??= refreshTokens().finally(() => (refreshing = null));
+  config.headers.Authorization = \`Bearer \${await refreshing}\`;
+  return api(config);
+});`,
           links: [
+            { label: "axios: interceptors", url: "https://axios-http.com/docs/interceptors" },
+            { label: "axios: request config", url: "https://axios-http.com/docs/req_config" },
             { label: "RFC 9700: OAuth 2.0 Security BCP", url: "https://datatracker.ietf.org/doc/html/rfc9700" },
-            { label: "MDN: AbortSignal.timeout()", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static" },
           ],
           questions: [
             q(
               "Как устроишь сетевой слой: таймауты, ретраи, отмена, refresh?",
               "How do you design the network layer: timeouts, retries, cancellation, refresh?",
-              "Один API-клиент, через который идут все запросы: базовый URL из конфига, заголовки, таймаут (у `fetch` его нет по умолчанию — `AbortSignal` с таймером), разбор ответа схемой и единый тип ошибки. Ретраи — только для идемпотентных запросов и сетевых/5xx ошибок, с backoff + jitter; отмена через `signal` при уходе с экрана. Refresh — интерсептор 401 с single-flight. Кэш и ретраи запросов данных отдаём TanStack Query, клиент остаётся тонким.",
-              "One API client that every request goes through: base URL from config, headers, a timeout (`fetch` has none by default — an `AbortSignal` with a timer), schema parsing of responses and one error type. Retries only for idempotent requests and network/5xx errors, with backoff + jitter; cancellation via `signal` when leaving a screen. Refresh is a 401 interceptor with single-flight. Data caching and query retries go to TanStack Query, so the client stays thin."
+              "Один API-клиент, через который идут все запросы: базовый URL из конфига, заголовки, таймаут (у axios — `timeout` экземпляра; у `fetch` его нет по умолчанию — `AbortSignal` с таймером), разбор ответа схемой и единый тип ошибки. Ретраи — только для идемпотентных запросов и сетевых/5xx ошибок, с backoff + jitter; отмена через `signal` при уходе с экрана. Refresh — интерсептор 401 с single-flight. Кэш и ретраи запросов данных отдаём TanStack Query, клиент остаётся тонким.",
+              "One API client that every request goes through: base URL from config, headers, a timeout (axios has an instance `timeout`; `fetch` has none by default — an `AbortSignal` with a timer), schema parsing of responses and one error type. Retries only for idempotent requests and network/5xx errors, with backoff + jitter; cancellation via `signal` when leaving a screen. Refresh is a 401 interceptor with single-flight. Data caching and query retries go to TanStack Query, so the client stays thin."
             ),
             q(
               "Пять запросов одновременно получили 401. Что происходит и как это правильно обработать?",
@@ -1378,6 +1599,12 @@ export function getFreshAccessToken(): Promise<string> {
               "Access нужен на каждый запрос, а чтение из Keychain асинхронное и не бесплатное. Он живёт минуты, поэтому после перезапуска его дешевле получить заново по refresh, чем хранить. Память процесса исчезает при убийстве приложения — меньше поверхность утечки. Ловушка — класть access в глобальный стор с persist: он тут же окажется в MMKV на диске.",
               "Access is needed for every request, and reading from the Keychain is async and not free. It lives for minutes, so after a restart it's cheaper to get a new one via refresh than to store it. Process memory disappears when the app is killed — a smaller leak surface. The trap is putting access into a global store with persist: it immediately ends up in MMKV on disk."
             ),
+            q(
+              "fetch или axios в React Native?",
+              "fetch or axios in React Native?",
+              "fetch встроен и без зависимостей, но таймаута по умолчанию нет, на 4xx/5xx он не бросает ошибку, интерсепторов нет — всё это пишется своей обёрткой. axios даёт интерсепторы (auth, refresh, логирование), `timeout`, ошибку на не-2xx, отмену через `signal` и единый формат ошибки; цена — ещё одна зависимость в бандле. С TanStack Query разница меньше: кэш и ретраи у Query. Главное не библиотека, а правило: все запросы идут через один клиент, а UI его напрямую не трогает.",
+              "fetch is built in with no dependencies, but there's no default timeout, it doesn't throw on 4xx/5xx and has no interceptors — you write all that in your own wrapper. axios gives interceptors (auth, refresh, logging), `timeout`, an error on non-2xx, cancellation via `signal` and a uniform error shape; the cost is one more dependency in the bundle. With TanStack Query the difference shrinks: caching and retries belong to Query. What matters isn't the library but the rule: every request goes through one client, and the UI never touches it directly."
+            ),
           ],
         },
         {
@@ -1390,8 +1617,8 @@ export function getFreshAccessToken(): Promise<string> {
           ),
           tasks: [
             t(
-              "Корневой навигатор рендерит экраны по состоянию сессии (`restoring` / `guest` / `signedIn`); splash, пока сессия восстанавливается",
-              "The root navigator renders screens by session state (`restoring` / `guest` / `signedIn`); the splash while the session is restored"
+              "Корневой навигатор рендерит экраны по состоянию сессии (`restoring` / `guest` / `signedIn`); splash, пока сессия восстанавливается; экран, которому нужна сессия, не монтируется и ничего не запрашивает до её подтверждения — даже если открыт по deep link",
+              "The root navigator renders screens by session state (`restoring` / `guest` / `signedIn`); the splash while the session is restored; a screen that needs a session doesn't mount or fetch anything until it's confirmed — even when opened by a deep link"
             ),
             t(
               "Гость: каталог и карточка доступны, «Оформить» открывает вход модалкой и возвращает обратно после успеха",
@@ -1429,6 +1656,77 @@ export function getFreshAccessToken(): Promise<string> {
           ],
         },
         {
+          id: "rn-feature-flags",
+          title: t("Feature flags: незаконченное — в main, но за флагом", "Feature flags: unfinished work in main, behind a flag"),
+          kind: "learn",
+          why: t(
+            "Соцлогин займёт несколько вечеров, а долгая ветка вдвоём — гарантированные конфликты. Флаг позволяет мержить фичу кусочками в main и выпускать сборки, пока пользователь её не видит; тот же механизм потом станет kill switch.",
+            "Social login will take several evenings, and a long-lived branch with two people guarantees conflicts. A flag lets you merge the feature into main piece by piece and ship builds while users don't see it; the same mechanism later becomes a kill switch."
+          ),
+          tasks: [
+            t(
+              "Источник флагов: `GET /flags` своего API (vibe) или Firebase Remote Config — выбор в ADR; ответ кэшируется в MMKV, дефолты — в коде",
+              "The flag source: your API's `GET /flags` (vibe) or Firebase Remote Config — the choice goes into an ADR; the response is cached in MMKV, defaults live in code"
+            ),
+            t(
+              "Все флаги — в одной типизированной карте, имена утвердительные (`isSocialLoginEnabled`), чтение только через `useFeatureFlag`; отсутствующий флаг = выключен",
+              "All flags live in one typed map with affirmative names (`isSocialLoginEnabled`), read only via `useFeatureFlag`; a missing flag = off"
+            ),
+            t(
+              "Маршрут за флагом не регистрируется (обёртка `FlagGatedRoute`), deep link на него ведёт на главный экран; кнопки фичи скрыты",
+              "A flagged route isn't registered (a `FlagGatedRoute` wrapper), a deep link to it lands on the home screen; the feature's buttons are hidden"
+            ),
+            t(
+              "Флаг заводится на всех окружениях до того, как его прочитает сборка; dev-меню в debug-сборках переопределяет флаги локально",
+              "A flag is created in every environment before any build reads it; a dev menu in debug builds overrides flags locally"
+            ),
+            t(
+              "У флага есть владелец и срок: после полной раскатки — удалить флаг и мёртвую ветку кода",
+              "Each flag has an owner and an expiry: after a full rollout, delete the flag and the dead code path"
+            ),
+          ],
+          done: t(
+            "Sign in with Apple мержится в main частями, выключен на prod и включён на staging, а переключение флага не требует сборки.",
+            "Sign in with Apple is merged into main in parts, off in prod and on in staging, and flipping the flag needs no build."
+          ),
+          estimate: t("1 вечер", "1 evening"),
+          tools: ["TanStack Query", "react-native-mmkv", "Firebase Remote Config"],
+          code: `export const FEATURE_FLAG = {
+  socialLogin: "isSocialLoginEnabled",
+  aiAssistant: "isAiAssistantEnabled",
+} as const;
+type FlagName = (typeof FEATURE_FLAG)[keyof typeof FEATURE_FLAG];
+
+export function useFeatureFlag(name: FlagName): boolean {
+  const { data } = useQuery({ queryKey: ["flags"], queryFn: fetchFlags, staleTime: 5 * 60_000 });
+  return data?.[name] ?? false; // нет флага = выключено
+}`,
+          links: [
+            { label: "Feature Toggles (martinfowler.com)", url: "https://martinfowler.com/articles/feature-toggles.html" },
+            { label: "RNFirebase: Remote Config", url: "https://rnfirebase.io/remote-config/usage" },
+          ],
+          questions: [
+            q(
+              "Зачем прятать незаконченную фичу за флагом, а не держать её в долгой ветке?",
+              "Why hide an unfinished feature behind a flag instead of keeping it in a long-lived branch?",
+              "Долгая ветка расходится с main: конфликты, большой рискованный мерж и ревью на тысячи строк. С флагом фича идёт в main маленькими PR (trunk-based), проходит CI и попадает в каждую сборку, но выключена; включаем сначала на staging, потом части пользователей. Цена — ветвление в коде и долг: флаг надо удалить после раскатки, иначе комбинаций становится больше, чем тестов.",
+              "A long-lived branch drifts from main: conflicts, a big risky merge and a review of thousands of lines. With a flag the feature goes into main in small PRs (trunk-based), passes CI and ships in every build, but stays off; you turn it on in staging first, then for part of the users. The cost is branching in code and debt: the flag must be deleted after rollout, otherwise there are more combinations than tests."
+            ),
+            q(
+              "Почему отсутствующий флаг должен читаться как «выключено»?",
+              "Why must a missing flag read as “off”?",
+              "Флаг может не прийти: офлайн на первом запуске, сбой сервиса флагов, флаг забыли завести на prod. Безопасный дефолт — старое поведение: недоделанная фича не всплывёт у пользователей из-за опечатки в имени. Поэтому флаг заводят на всех окружениях до выпуска сборки, которая его читает, и называют утвердительно (`is…Enabled`), чтобы `false` всегда значил «фичи нет».",
+              "A flag may not arrive: offline on first launch, the flag service is down, someone forgot to create it in prod. The safe default is the old behavior: an unfinished feature won't surface for users because of a typo in its name. That's why a flag is created in every environment before the build that reads it ships, and named affirmatively (`is…Enabled`) so `false` always means “no feature”."
+            ),
+            q(
+              "Чем release toggle отличается от kill switch и других флагов?",
+              "How does a release toggle differ from a kill switch and other flags?",
+              "Release toggle временный: прячет незаконченное и живёт недели, потом удаляется. Ops-флаг / kill switch долгоживущий: выключает тяжёлую или рискованную фичу при проблемах (AI-помощник при росте счёта, новое оформление при всплеске крашей). Ещё бывают флаги экспериментов (A/B) и доступа (фича для части пользователей). Разный срок жизни — разные правила: release-флаги удаляют, kill switch держат и тестируют в обоих положениях.",
+              "A release toggle is temporary: it hides unfinished work, lives for weeks, then gets deleted. An ops flag / kill switch is long-lived: it switches off a heavy or risky feature when there's trouble (the AI assistant when the bill grows, the new checkout on a crash spike). There are also experiment flags (A/B) and permission flags (a feature for some users). Different lifetimes mean different rules: release flags get deleted, kill switches are kept and tested in both positions."
+            ),
+          ],
+        },
+        {
           id: "rn-auth-biometrics-social",
           title: t("Биометрия и Sign in with Apple / Google", "Biometrics and Sign in with Apple / Google"),
           kind: "learn",
@@ -1442,8 +1740,8 @@ export function getFreshAccessToken(): Promise<string> {
               "Biometrics: refresh in the Keychain with `accessControl` BIOMETRY_CURRENT_SET — readable only after Face ID / fingerprint; `NSFaceIDUsageDescription`"
             ),
             t(
-              "Sign in with Apple: capability в Xcode + `@invertase/react-native-apple-authentication`",
-              "Sign in with Apple: the Xcode capability + `@invertase/react-native-apple-authentication`"
+              "Sign in with Apple: capability в Xcode + `@invertase/react-native-apple-authentication`; кнопки соцлогина — за флагом `isSocialLoginEnabled`, пока всё не готово",
+              "Sign in with Apple: the Xcode capability + `@invertase/react-native-apple-authentication`; the social login buttons stay behind the `isSocialLoginEnabled` flag until everything is ready"
             ),
             t(
               "Google: `@react-native-google-signin/google-signin`, OAuth-клиенты и SHA-1 для каждого флейвора и ключа подписи",
@@ -1547,12 +1845,12 @@ export function getFreshAccessToken(): Promise<string> {
           ),
           tasks: [
             t(
-              "QueryClient, `onlineManager` через `@react-native-community/netinfo` и `focusManager` через `AppState`",
-              "QueryClient, `onlineManager` via `@react-native-community/netinfo` and `focusManager` via `AppState`"
+              "Один QueryClient в `services/api` (другой создать не даст ESLint), провайдер — в `providers/`; `onlineManager` через `@react-native-community/netinfo` и `focusManager` через `AppState`",
+              "One QueryClient in `services/api` (ESLint won't let you create another), its provider in `providers/`; `onlineManager` via `@react-native-community/netinfo` and `focusManager` via `AppState`"
             ),
             t(
-              "`useProducts` на `useInfiniteQuery` с `initialPageParam` и `getNextPageParam: (last) => last.nextCursor`",
-              "`useProducts` with `useInfiniteQuery`, `initialPageParam` and `getNextPageParam: (last) => last.nextCursor`"
+              "`useProducts` в `services/api/hooks/products.ts` на `useInfiniteQuery` (`initialPageParam`, `getNextPageParam: (last) => last.nextCursor`); ключи — из фабрики (`productKeys.list(filters)`, `productKeys.detail(id)`), а не строками по месту",
+              "`useProducts` in `services/api/hooks/products.ts` with `useInfiniteQuery` (`initialPageParam`, `getNextPageParam: (last) => last.nextCursor`); keys come from a factory (`productKeys.list(filters)`, `productKeys.detail(id)`), not inline strings"
             ),
             t(
               "`onEndReached` → `fetchNextPage` (только если `hasNextPage && !isFetchingNextPage`); pull-to-refresh через `refetch`",
@@ -1575,8 +1873,8 @@ export function getFreshAccessToken(): Promise<string> {
           tools: ["TanStack Query", "NetInfo"],
           code: `export const useProducts = () =>
   useInfiniteQuery({
-    queryKey: ["products"],
-    queryFn: ({ pageParam, signal }) => api.products({ cursor: pageParam, signal }),
+    queryKey: productKeys.list(),
+    queryFn: ({ pageParam, signal }) => getProducts({ cursor: pageParam, signal }),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
     staleTime: 60_000,
@@ -1584,6 +1882,7 @@ export function getFreshAccessToken(): Promise<string> {
           links: [
             { label: "TanStack Query: React Native", url: "https://tanstack.com/query/latest/docs/framework/react/react-native" },
             { label: "TanStack Query: infinite queries", url: "https://tanstack.com/query/latest/docs/framework/react/guides/infinite-queries" },
+            { label: "NetInfo", url: "https://github.com/react-native-netinfo/react-native-netinfo" },
             {
               label: "React: error boundaries",
               url: "https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary",
@@ -1689,8 +1988,8 @@ const getItemLayout = (_: unknown, index: number) => ({
           ),
           tasks: [
             t(
-              "Перевести ленту на FlashList; проверить требования своей версии (v2 — только New Architecture, оценки размера не нужны)",
-              "Move the feed to FlashList; check your version's requirements (v2 is New Architecture only and needs no size estimates)"
+              "Перевести ленту на `@shopify/flash-list` v2 (только New Architecture, оценки размера не нужны); в Jest проверить, что строки рендерятся — в Node нет layout, поэтому общий мок списка кладём в test-utils",
+              "Move the feed to `@shopify/flash-list` v2 (New Architecture only, no size estimates needed); in Jest check that rows render — Node has no layout, so a shared list mock goes into test-utils"
             ),
             t(
               "Разные типы ячеек (товар, баннер) — через `getItemType`, чтобы переиспользовались ячейки своего типа",
@@ -1758,8 +2057,8 @@ const getItemLayout = (_: unknown, index: number) => ({
               "Understand how the built-in `Image` caches on iOS and Android; `Image.prefetch` for the first cards"
             ),
             t(
-              "Если нужен агрессивный дисковый кэш — сравнить библиотеки (поддержка New Architecture!) и записать выбор в ADR",
-              "If you need an aggressive disk cache — compare libraries (New Architecture support!) and record the choice in an ADR"
+              "Нужны агрессивный дисковый кэш и приоритеты загрузки — `@d11/react-native-fast-image` (поддерживаемый форк FastImage с Fabric и TurboModules) или аналог; сравнить с встроенным `Image` и записать выбор в ADR",
+              "If you need an aggressive disk cache and load priorities — `@d11/react-native-fast-image` (a maintained FastImage fork with Fabric and TurboModules) or an alternative; compare with the built-in `Image` and record the choice in an ADR"
             ),
             t(
               "Android Studio Profiler: память при долгом скролле до и после перехода на превью",
@@ -1771,10 +2070,11 @@ const getItemLayout = (_: unknown, index: number) => ({
             "Memory doesn't grow unbounded while scrolling 5,000 products, and cards don't jump while images load."
           ),
           estimate: t("1 вечер", "1 evening"),
-          tools: ["Image", "Android Studio Profiler"],
+          tools: ["Image", "@d11/react-native-fast-image", "Android Studio Profiler"],
           links: [
             { label: "React Native: Image", url: "https://reactnative.dev/docs/image" },
             { label: "React Native: PixelRatio", url: "https://reactnative.dev/docs/pixelratio" },
+            { label: "react-native-fast-image (maintained fork)", url: "https://github.com/ds-horizon/react-native-fast-image" },
           ],
           questions: [
             q(
@@ -1931,8 +2231,8 @@ adb shell am start -W -a android.intent.action.VIEW \\
           ),
           tasks: [
             t(
-              "Поставить react-native-reanimated и react-native-gesture-handler по гайду своей версии (обе требуют New Architecture в свежих версиях)",
-              "Install react-native-reanimated and react-native-gesture-handler following your version's guide (recent versions require the New Architecture)"
+              "Reanimated 4 + react-native-worklets: Babel-плагин `react-native-worklets/plugin` последним в `babel.config.js`, `pod install`, сброс кэша Metro; Gesture Handler уже стоит с этапа навигации (`GestureHandlerRootView` в корне)",
+              "Reanimated 4 + react-native-worklets: the `react-native-worklets/plugin` Babel plugin last in `babel.config.js`, `pod install`, reset the Metro cache; Gesture Handler is already installed from the navigation step (`GestureHandlerRootView` at the root)"
             ),
             t(
               "Анимация кнопки «В корзину» и бейджа корзины: `useSharedValue` + `withSpring` в `useAnimatedStyle`",
@@ -1946,13 +2246,17 @@ adb shell am start -W -a android.intent.action.VIEW \\
               "Проверить: искусственно занять JS-поток (тяжёлый цикл) — анимация всё равно плавная",
               "Verify: deliberately block the JS thread (a heavy loop) — the animation stays smooth"
             ),
+            t(
+              "Уважать системное «Уменьшить движение»: `useReducedMotion()` — без пружин и масштабирования",
+              "Respect the system “Reduce Motion” setting: `useReducedMotion()` — no springs or scaling"
+            ),
           ],
           done: t(
             "При заблокированном на секунду JS-потоке анимация «в корзину» и зум остаются плавными.",
             "With the JS thread blocked for a second, the “add to cart” animation and zoom stay smooth."
           ),
           estimate: t("2 вечера", "2 evenings"),
-          tools: ["Reanimated", "Gesture Handler"],
+          tools: ["Reanimated 4", "react-native-worklets", "Gesture Handler"],
           code: `const scale = useSharedValue(1);
 const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -1962,6 +2266,8 @@ const onAdd = () => {
 };`,
           links: [
             { label: "Reanimated", url: "https://docs.swmansion.com/react-native-reanimated/" },
+            { label: "Reanimated: getting started", url: "https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/" },
+            { label: "react-native-worklets", url: "https://docs.swmansion.com/react-native-worklets/" },
             { label: "Gesture Handler", url: "https://docs.swmansion.com/react-native-gesture-handler/" },
           ],
           questions: [
@@ -1976,6 +2282,12 @@ const onAdd = () => {
               "What happens between JSX and a pixel on screen in React Native?",
               "На JS-потоке Hermes исполняет бандл, React строит дерево элементов и делает reconciliation. Fabric превращает результат в C++ shadow tree, Yoga считает flexbox-layout в абсолютные координаты. На UI-потоке commit/mount создаёт или обновляет нативные view (UIView / android.view.View), и ОС их рисует. Связь JS ↔ нативка идёт через JSI, без JSON-сериализации старого bridge.",
               "On the JS thread Hermes runs the bundle, React builds the element tree and reconciles. Fabric turns the result into a C++ shadow tree, and Yoga computes the flexbox layout into absolute frames. On the UI thread commit/mount creates or updates native views (UIView / android.view.View), and the OS draws them. JS ↔ native communication goes through JSI, without the old bridge's JSON serialization."
+            ),
+            q(
+              "Что изменилось в Reanimated 4 и зачем отдельный пакет react-native-worklets?",
+              "What changed in Reanimated 4, and why a separate react-native-worklets package?",
+              "Рантайм worklets — то, что исполняет JS-функции на UI-потоке, — вынесен в отдельный пакет, чтобы на нём строились и другие библиотеки; поэтому Babel-плагин теперь `react-native-worklets/plugin`. Reanimated 4 работает только на New Architecture и добавил декларативные CSS-подобные анимации и переходы для простых случаев, а shared values и worklets остаются для жестов и интерактива. Ловушка при апгрейде — забыть сменить плагин или не сбросить кэш Metro.",
+              "The worklets runtime — what executes JS functions on the UI thread — moved into its own package so other libraries can build on it; that's why the Babel plugin is now `react-native-worklets/plugin`. Reanimated 4 runs only on the New Architecture and added declarative CSS-like animations and transitions for simple cases, while shared values and worklets remain for gestures and interactivity. The upgrade trap is forgetting to swap the plugin or not resetting the Metro cache."
             ),
           ],
         },
@@ -2326,6 +2638,10 @@ new QueryClient({
               "The “Pay” button is disabled during the request; the idempotency key is created when the screen opens"
             ),
             t(
+              "Заполненная форма адреса не теряется молча: `usePreventRemove` с диалогом «Выйти без сохранения?» + `gestureEnabled: !isDirty` для свайпа назад на iOS",
+              "A filled-in address form isn't silently lost: `usePreventRemove` with a “Discard changes?” dialog + `gestureEnabled: !isDirty` for the iOS swipe back"
+            ),
+            t(
               "Оплата в тестовом режиме платёжного провайдера (например Stripe React Native SDK) — секретный ключ только на бэкенде",
               "Payment in the payment provider's test mode (e.g. the Stripe React Native SDK) — the secret key lives only on the backend"
             ),
@@ -2343,6 +2659,7 @@ new QueryClient({
           links: [
             { label: "Stripe React Native SDK", url: "https://github.com/stripe/stripe-react-native" },
             { label: "App Review Guidelines", url: "https://developer.apple.com/app-store/review/guidelines/" },
+            { label: "React Navigation: preventing going back", url: "https://reactnavigation.org/docs/preventing-going-back" },
           ],
           questions: [
             q(
@@ -2362,6 +2679,12 @@ new QueryClient({
               "Why can't the order total be taken from the client?",
               "Клиент полностью под контролем атакующего: запрос можно перехватить прокси или собрать руками с `total: 1`. Сервер сам пересчитывает цену по id товаров и актуальному прайсу, проверяет остатки и промокоды, а клиентская сумма — только для отображения. То же с любыми правами и скидками: клиент показывает, сервер решает.",
               "The client is fully controlled by the attacker: the request can be intercepted with a proxy or crafted by hand with `total: 1`. The server recalculates the price from product ids and current prices, checks stock and promo codes, and the client total is for display only. Same with any permissions and discounts: the client shows, the server decides."
+            ),
+            q(
+              "`usePreventRemove` стоит, но на iOS свайп назад всё равно закрывает экран с несохранённой формой. Почему?",
+              "`usePreventRemove` is in place, yet on iOS the swipe back still closes the screen with an unsaved form. Why?",
+              "В native stack жест назад выполняет нативный контроллер навигации: экран уже уезжает, когда JS узнаёт о попытке ухода, и отменить это из JS нельзя. Поэтому, пока форма «грязная», жест выключают через `navigation.setOptions({ gestureEnabled: !isDirty })`, а уход кнопкой «назад» перехватывает `usePreventRemove` с диалогом. Ловушка — проверить только кнопку в шапке и забыть про жест и системный back на Android.",
+              "In the native stack the back gesture is run by the native navigation controller: the screen is already sliding away when JS learns about the attempt, and JS can't cancel it. So while the form is dirty the gesture is disabled via `navigation.setOptions({ gestureEnabled: !isDirty })`, and leaving via the back button is intercepted by `usePreventRemove` with a dialog. The trap is testing only the header button and forgetting the gesture and the Android system back."
             ),
           ],
         },
@@ -2393,12 +2716,12 @@ new QueryClient({
               "Order history: `useInfiniteQuery` + FlashList, an order screen with its status"
             ),
             t(
-              "Аватар: выбор фото/камера (например react-native-image-picker), `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`, Android-разрешения",
-              "Avatar: pick a photo/camera (e.g. react-native-image-picker), `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`, Android permissions"
+              "Аватар: выбор фото/камера через react-native-image-picker, `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`, Android-разрешения",
+              "Avatar: pick a photo/camera via react-native-image-picker, `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`, Android permissions"
             ),
             t(
-              "Загрузка: бэкенд (vibe) выдаёт presigned URL, клиент сжимает фото и загружает напрямую в хранилище",
-              "Upload: the backend (vibe) issues a presigned URL, the client compresses the photo and uploads directly to storage"
+              "Загрузка: уменьшить и сжать фото прямо при выборе (опции пикера `maxWidth` / `maxHeight` / `quality`), бэкенд (vibe) выдаёт presigned URL, клиент грузит напрямую в хранилище",
+              "Upload: resize and compress the photo right at pick time (the picker's `maxWidth` / `maxHeight` / `quality` options), the backend (vibe) issues a presigned URL, the client uploads directly to storage"
             ),
             t(
               "Отказ в разрешении: объяснить зачем и вести в настройки (`Linking.openSettings()`), а не спрашивать по кругу",
@@ -2445,32 +2768,53 @@ new QueryClient({
           ),
           tasks: [
             t(
-              "Тема: токены из UI kit (светлые/тёмные), `useColorScheme()` + выбор «система/светлая/тёмная» в настройках",
-              "Theme: tokens from the UI kit (light/dark), `useColorScheme()` + a “system/light/dark” choice in settings"
+              "Тема: `dark:`-варианты NativeWind на токенах палитры; выбор «система/светлая/тёмная» в настройках через `useColorScheme` из NativeWind",
+              "Theme: NativeWind `dark:` variants on the palette tokens; a “system/light/dark” choice in settings via NativeWind's `useColorScheme`"
             ),
             t(
               "Настройки в Zustand + MMKV — читаются синхронно, без вспышки при старте; цвет splash и StatusBar совпадают с темой",
               "Settings in Zustand + MMKV — read synchronously, no flash at startup; the splash and StatusBar colors match the theme"
             ),
             t(
-              "i18next + react-i18next, язык устройства через react-native-localize, ключи переводов типизированы",
-              "i18next + react-i18next, device language via react-native-localize, typed translation keys"
+              "i18next + react-i18next, язык устройства через react-native-localize; ключи иерархические по фиче (`cart.empty.title`) и литеральные в месте вызова — тогда скрипт найдёт неиспользуемые; ключи типизированы",
+              "i18next + react-i18next, device language via react-native-localize; keys are hierarchical by feature (`cart.empty.title`) and literal at the call site — so a script can find unused ones; keys are typed"
             ),
             t(
-              "Цены и даты через `Intl.NumberFormat` / `Intl.DateTimeFormat`; плюралы «1 товар / 2 товара / 5 товаров»",
-              "Prices and dates via `Intl.NumberFormat` / `Intl.DateTimeFormat`; plurals “1 item / 2 items / 5 items” (Russian has 3 forms)"
+              "Плюралы считает `Intl.PluralRules`: если движку его не хватает, i18next предупредит — полифил `@formatjs/intl-pluralrules` с данными нужных локалей; цены и даты через `Intl.NumberFormat` / `Intl.DateTimeFormat`",
+              "Plurals come from `Intl.PluralRules`: if the engine lacks it, i18next warns — the `@formatjs/intl-pluralrules` polyfill with data for the needed locales; prices and dates via `Intl.NumberFormat` / `Intl.DateTimeFormat`"
+            ),
+            t(
+              "Тест паритета: у второго языка ровно тот же набор ключей, что у основного; тесты экранов проверяют текст на языке по умолчанию, а не ключ",
+              "A parity test: the second language has exactly the same key set as the primary one; screen tests check the default-language text, not the key"
+            ),
+            t(
+              "RTL на будущее: в стилях логические `start`/`end` вместо `left`/`right`, направленные иконки зеркалятся",
+              "RTL-ready: logical `start`/`end` instead of `left`/`right` in styles, directional icons are mirrored"
             ),
           ],
           done: t(
-            "Холодный старт в тёмной теме без белой вспышки, а смена языка устройства меняет язык, валюту и плюралы.",
-            "A cold start in dark mode without a white flash, and changing the device language changes the language, currency and plurals."
+            "Холодный старт в тёмной теме без белой вспышки, смена языка устройства меняет язык, валюту и плюралы («1 товар / 2 товара / 5 товаров»), а тест паритета ключей зелёный.",
+            "A cold start in dark mode without a white flash, changing the device language changes the language, currency and plurals (Russian “1 / 2 / 5 items” has 3 forms), and the key parity test is green."
           ),
-          estimate: t("2 вечера", "2 evenings"),
-          tools: ["i18next", "react-native-localize", "Zustand", "react-native-mmkv"],
+          estimate: t("2–3 вечера", "2–3 evenings"),
+          tools: ["i18next", "react-native-localize", "@formatjs/intl-pluralrules", "NativeWind", "Zustand", "react-native-mmkv"],
+          code: `// src/i18n/index.ts — полифил до инициализации i18next
+import "@formatjs/intl-pluralrules/polyfill.js";
+import "@formatjs/intl-pluralrules/locale-data/en.js";
+import "@formatjs/intl-pluralrules/locale-data/ru.js";
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import { getLocales } from "react-native-localize";
+i18n.use(initReactI18next).init({
+  lng: getLocales()[0]?.languageCode ?? "en",
+  fallbackLng: "en",
+  resources: { en: { translation: en }, ru: { translation: ru } },
+});`,
           links: [
-            { label: "React Native: useColorScheme", url: "https://reactnative.dev/docs/usecolorscheme" },
+            { label: "NativeWind", url: "https://www.nativewind.dev/" },
             { label: "react-i18next", url: "https://react.i18next.com/" },
             { label: "i18next: plurals", url: "https://www.i18next.com/translation-function/plurals" },
+            { label: "FormatJS: Intl.PluralRules polyfill", url: "https://formatjs.github.io/docs/polyfills/intl-pluralrules/" },
             { label: "react-native-localize", url: "https://github.com/zoontek/react-native-localize" },
           ],
           questions: [
@@ -2479,6 +2823,12 @@ new QueryClient({
               "Why does the light theme flash at startup even though the user chose dark?",
               "Настройка читается асинхронно (AsyncStorage), и первый кадр рендерится с дефолтом, а потом перекрашивается. Лечится синхронным чтением до первого рендера (MMKV), а splash держится, пока не готовы тема и сессия. Плюс нативный слой: цвет фона окна и splash должны совпадать с темой, иначе белая вспышка появится ещё до JS.",
               "The setting is read asynchronously (AsyncStorage), so the first frame renders with the default and then repaints. The fix is a synchronous read before the first render (MMKV), with the splash held until theme and session are ready. Plus the native layer: the window background and splash colors must match the theme, otherwise a white flash appears even before JS."
+            ),
+            q(
+              "Как гарантировать, что в приложении нет захардкоженных строк и переводы не расходятся?",
+              "How do you guarantee there are no hard-coded strings and translations don't drift apart?",
+              "Правилом, а не договорённостью: ESLint запрещает голый текст в JSX, каждая строка (включая плейсхолдеры, ошибки и тексты кнопок) — ключ i18n. Ключи литеральные (`t(\"cart.empty.title\")`), без сборки из кусков вроде `t(\"status.\" + s)`, — тогда скрипт находит неиспользуемые, а поиск — использования. Тест паритета падает, если ключ есть в одном языке и нет в другом. И никакой склейки фраз из кусков: порядок слов в языках разный — только интерполяция `{{count}}` и плюралы.",
+              "With a rule, not an agreement: ESLint bans bare text in JSX, and every string (placeholders, errors and button labels included) is an i18n key. Keys are literal (`t(\"cart.empty.title\")`), never assembled like `t(\"status.\" + s)` — so a script finds unused ones and search finds usages. A parity test fails when a key exists in one language but not the other. And no gluing phrases from pieces: word order differs between languages — only `{{count}}` interpolation and plurals."
             ),
           ],
         },
@@ -3179,6 +3529,10 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
               "Чеклист апгрейда: очистка кэшей (Metro, Gradle, DerivedData), тесты, Maestro, обе платформы в Release, замер старта до/после",
               "An upgrade checklist: clear caches (Metro, Gradle, DerivedData), tests, Maestro, both platforms in Release, startup before/after"
             ),
+            t(
+              "Новые мажоры приносит ежедневный аудит зависимостей; отложенный апгрейд записать в репо с причиной и датой пересмотра, чтобы он не висел молча",
+              "New majors arrive via the daily dependency audit; a deferred upgrade is recorded in the repo with a reason and a review date so it doesn't hang silently"
+            ),
           ],
           done: t(
             "Ветка с апгрейдом проходит CI и Maestro, а чеклист лежит в репо для следующего раза.",
@@ -3307,12 +3661,12 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
               "Funnel event schema: `product_viewed`, `add_to_cart`, `checkout_started`, `order_placed` — types in packages/shared"
             ),
             t(
-              "`@react-native-firebase/analytics`, отключённая в dev; Firebase Remote Config с дефолтами в коде",
-              "`@react-native-firebase/analytics`, disabled in dev; Firebase Remote Config with in-code defaults"
+              "`@react-native-firebase/analytics` только через свой модуль `services/analytics.ts` (как Sentry), отключённая в dev и тестах",
+              "`@react-native-firebase/analytics` only through your own `services/analytics.ts` module (like Sentry), disabled in dev and tests"
             ),
             t(
-              "Kill switch для AI-помощника и нового оформления; `minSupportedVersion` для force update",
-              "A kill switch for the AI assistant and the new checkout; `minSupportedVersion` for force update"
+              "Kill switch для AI-помощника и нового оформления — на флагах из этапа входа; `minSupportedVersion` для force update",
+              "A kill switch for the AI assistant and the new checkout — on the flags from the login stage; `minSupportedVersion` for force update"
             ),
           ],
           done: t(
@@ -3360,8 +3714,16 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
           ),
           tasks: [
             t(
-              "Флоу в `.maestro/`: вход, поиск, карточка, добавление в корзину, оформление (тестовая оплата), выход",
-              "Flows in `.maestro/`: login, search, product page, add to cart, checkout (test payment), logout"
+              "Флоу в `.maestro/flows/`: вход, поиск, карточка, добавление в корзину, оформление (тестовая оплата), выход — из subflows (`sign-in`, `open-tab`, `add-to-cart`)",
+              "Flows in `.maestro/flows/`: login, search, product page, add to cart, checkout (test payment), logout — built from subflows (`sign-in`, `open-tab`, `add-to-cart`)"
+            ),
+            t(
+              "`config.yaml`: порядок флоу (`flowsOrder`) и `continueOnFailure`, чтобы один упавший флоу не прятал остальные; флоу фич за флагом — отдельным набором для dev",
+              "`config.yaml`: flow order (`flowsOrder`) and `continueOnFailure`, so one failing flow doesn't hide the rest; flows for flagged features as a separate suite for dev"
+            ),
+            t(
+              "Раннер `scripts/e2e.sh --env dev|staging`: подставляет `APP_ID` и набор флоу; тестовый аккаунт — из gitignored `.env.e2e` локально и из secrets в CI",
+              "A `scripts/e2e.sh --env dev|staging` runner: sets `APP_ID` and the suite; the test account comes from a gitignored `.env.e2e` locally and from secrets in CI"
             ),
             t(
               "Release APK staging-флейвора в эмуляторе через reactivecircus/android-emulator-runner",
@@ -3377,11 +3739,23 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
             ),
           ],
           done: t(
-            "PR в main и релизный тег прогоняют E2E покупки, а сломанный вход краснит проверку со скриншотом.",
-            "PRs to main and release tags run the purchase E2E, and a broken login turns the check red with a screenshot."
+            "PR в main и релизный тег прогоняют E2E покупки, `scripts/e2e.sh --env dev` работает у обоих локально, а сломанный вход краснит проверку со скриншотом.",
+            "PRs to main and release tags run the purchase E2E, `scripts/e2e.sh --env dev` works locally for both of you, and a broken login turns the check red with a screenshot."
           ),
           estimate: t("2 вечера", "2 evenings"),
           tools: ["Maestro", "GitHub Actions", "Android Emulator"],
+          code: `#!/bin/sh
+# scripts/e2e.sh --env staging
+env=staging
+[ "$1" = "--env" ] && env="$2"
+case "$env" in
+  dev) app_id=com.me.shop.dev ;;
+  staging) app_id=com.me.shop.staging ;;
+  *) echo "unknown env: $env" >&2; exit 2 ;;
+esac
+set -a; . ./.env.e2e; set +a  # TEST_EMAIL, TEST_PASSWORD — не в git
+maestro test .maestro -e APP_ID="$app_id" \\
+  -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD"`,
           links: [
             { label: "Maestro docs", url: "https://docs.maestro.dev/" },
             { label: "android-emulator-runner", url: "https://github.com/ReactiveCircus/android-emulator-runner" },
@@ -3392,6 +3766,84 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
               "E2E tests are flaky. What do you do?",
               "Ищу причину, а не добавляю ретраи: `sleep` вместо ожидания элемента, зависимость от реальных данных и сети, анимации, порядок тестов, общее состояние между флоу. Лечится ожиданиями по видимости (в Maestro встроены), `clearState` на старте, seed-данными, моками внешних сервисов и стабильными `testID`. Флейкающий тест помечают и чинят сразу — иначе команда перестаёт верить красному CI.",
               "I look for the cause instead of adding retries: `sleep` instead of waiting for an element, dependence on real data and network, animations, test order, shared state between flows. Fixed by visibility-based waits (built into Maestro), `clearState` at start, seed data, mocks of external services and stable `testID`s. A flaky test is flagged and fixed immediately — otherwise the team stops trusting red CI."
+            ),
+          ],
+        },
+        {
+          id: "rn-ci-automation",
+          title: t("Автоматизация репо: кэш, метки, аудит зависимостей, nightly, AI-ревью", "Repo automation: cache, labels, dependency audit, nightly, AI review"),
+          kind: "learn",
+          why: t(
+            "Один ci.yml на всё быстро становится монолитом. Отдельные workflow с понятной ролью — прогрев кэша, метки PR, ежедневный аудит, ночной прогон main, AI-ревью — ускоряют обратную связь на PR и ловят то, чего на PR не видно.",
+            "One ci.yml for everything quickly becomes a monolith. Separate workflows with a clear role — cache warming, PR labels, a daily audit, a nightly run of main, AI review — speed up PR feedback and catch what a PR can't show."
+          ),
+          tasks: [
+            t(
+              "`ci-cache.yml` на push в main: прогреть кэш зависимостей и трансформов Jest — кэш из ветки PR другим PR не виден, а кэш main виден всем",
+              "`ci-cache.yml` on push to main: warm the dependency and Jest transform caches — a cache from a PR branch isn't visible to other PRs, but main's cache is visible to all"
+            ),
+            t(
+              "`labels.yml`: ровно одна метка типа (feature / bug / tech / docs / hotfix) по префиксу ветки (`feat/…`, `fix/…`, `tech/…`); метка `native`, если изменились ios/, android/ или нативные зависимости — нужна новая сборка",
+              "`labels.yml`: exactly one type label (feature / bug / tech / docs / hotfix) from the branch prefix (`feat/…`, `fix/…`, `tech/…`); a `native` label when ios/, android/ or native dependencies changed — a new build is needed"
+            ),
+            t(
+              "`deps-audit.yml` по cron раз в день: `pnpm audit` и новые мажоры → issue; принятый риск — в файле в репо с причиной и датой пересмотра",
+              "`deps-audit.yml` on a daily cron: `pnpm audit` and new majors → an issue; an accepted risk goes into a file in the repo with its reason and a review date"
+            ),
+            t(
+              "`nightly-main.yml`: ночью полный прогон main (все тесты с покрытием, нативные сборки); при падении — issue (`GH_TOKEN`, `issues: write`), а не тишина",
+              "`nightly-main.yml`: a full nightly run of main (all tests with coverage, native builds); on failure — an issue (`GH_TOKEN`, `issues: write`), not silence"
+            ),
+            t(
+              "AI-ревью каждого не-draft PR (например anthropics/claude-code-action): инлайн-замечания и одна сводка; required check, но approve человека обязателен, а каждый тред закрывается фиксом или ответом «by design»",
+              "AI review of every non-draft PR (e.g. anthropics/claude-code-action): inline findings and one summary; a required check, but a human approval is still mandatory, and every thread is closed with a fix or a “by design” reply"
+            ),
+          ],
+          done: t(
+            "PR сам получает метки и AI-ревью, ежедневный аудит отработал, а намеренно сломанный main утром виден в issue от nightly.",
+            "A PR gets its labels and AI review automatically, the daily audit has run, and a deliberately broken main shows up in a nightly issue the next morning."
+          ),
+          estimate: t("2 вечера", "2 evenings"),
+          tools: ["GitHub Actions", "pnpm audit", "claude-code-action"],
+          code: `# .github/workflows/nightly-main.yml
+on:
+  schedule: [{ cron: "23 2 * * *" }] # не ровно в :00 — очередь раннеров меньше
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile && pnpm turbo run lint typecheck test
+      - if: failure()
+        run: gh issue create --title "Nightly main failed" --body "run $GITHUB_RUN_ID"`,
+          links: [
+            { label: "GitHub Actions: events (schedule)", url: "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows" },
+            {
+              label: "GitHub Actions: caching dependencies",
+              url: "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/caching-dependencies-to-speed-up-workflows",
+            },
+            { label: "pnpm audit", url: "https://pnpm.io/cli/audit" },
+            { label: "claude-code-action", url: "https://github.com/anthropics/claude-code-action" },
+          ],
+          questions: [
+            q(
+              "AI-ревью уже стоит в CI. Зачем ещё человек?",
+              "AI review already runs in CI. Why still a human?",
+              "AI быстро и без усталости ловит локальные баги, забытые кейсы и нарушения правил, но не знает контекста продукта и договорённостей, которых нет в репо, бывает уверенно неправ и не заметит, что сделана вообще не та фича. Ответственность за мерж на нём не лежит. Поэтому AI — первый проход, который снимает мелочь до человека, а approve и решение мержить — за человеком; ответ «by design» на ложное замечание — нормальная часть процесса.",
+              "AI quickly and tirelessly catches local bugs, forgotten cases and rule violations, but it doesn't know the product context or agreements that aren't in the repo, it can be confidently wrong, and it won't notice that the wrong feature was built. It doesn't carry responsibility for the merge. So AI is a first pass that clears the small stuff before a human, while approval and the merge decision stay with a human; a “by design” reply to a false finding is a normal part of the process."
+            ),
+            q(
+              "Зачем ночной прогон main, если каждый PR и так проверен?",
+              "Why a nightly run of main if every PR is already checked?",
+              "PR проверяется против main на момент прогона: два зелёных PR вместе могут сломать main (семантический конфликт без git-конфликта). Меняется и окружение — образ раннера, сторонние сервисы, протухшие сертификаты, — флейки видны только на серии, а тяжёлые проверки (полное покрытие, нативные сборки, E2E) на каждый PR дороги. Nightly ловит это за сутки, а не в день релиза; issue при падении нужен, чтобы красный nightly не игнорировали.",
+              "A PR is checked against main as of its run: two green PRs together can break main (a semantic conflict with no git conflict). The environment changes too — runner images, third-party services, expired certificates — flakiness shows only across a series, and heavy checks (full coverage, native builds, E2E) are expensive per PR. Nightly catches this within a day, not on release day; the issue on failure is there so a red nightly isn't ignored."
+            ),
+            q(
+              "Аудит нашёл уязвимость в транзитивной зависимости, которую нельзя обновить. Что делаешь?",
+              "The audit found a vulnerability in a transitive dependency you can't upgrade. What do you do?",
+              "Сначала оценить применимость: достижим ли уязвимый код, не dev-only ли пакет. Если патч-версия совместима — `pnpm.overrides` на неё. Если нет — записать принятый риск с причиной и датой пересмотра, чтобы аудит не кричал каждый день, а решение не забылось. Ловушка — заглушить аудит целиком: следующая настоящая уязвимость утонет в шуме.",
+              "First assess applicability: is the vulnerable code reachable, is the package dev-only. If a patch version is compatible — `pnpm.overrides` to it. If not — record the accepted risk with a reason and a review date, so the audit doesn't shout every day and the decision isn't forgotten. The trap is silencing the audit entirely: the next real vulnerability drowns in the noise."
             ),
           ],
         },
@@ -3588,6 +4040,10 @@ export default TurboModuleRegistry.getEnforcing<Spec>("NativeHaptics");`,
             t(
               "Ритм: релизный поезд раз в 1–2 недели; после релиза 48 часов смотреть crash-free и воронку",
               "Cadence: a release train every 1–2 weeks; watch crash-free and the funnel for 48 hours after a release"
+            ),
+            t(
+              "Продвижение по окружениям: main → staging → preprod (кандидат в стор) → prod; мерж в ветку preprod, публикация в prod и hotfix — только по явному решению человека, не автоматически",
+              "Promotion through environments: main → staging → preprod (the store candidate) → prod; merging into the preprod branch, publishing to prod and hotfixes happen only on a human's explicit decision, never automatically"
             ),
           ],
           done: t(
