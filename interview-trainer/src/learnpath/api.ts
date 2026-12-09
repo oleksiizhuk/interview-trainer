@@ -58,6 +58,22 @@ export function parseBoard(v: unknown): Board {
   return { users: v.users.filter(isUser), progress: v.progress.filter(isEntry) };
 }
 
+/** Известные ответы learn-path API → понятный текст на языке интерфейса. */
+const KNOWN: Record<string, { ru: string; en: string }> = {
+  "invite required": { ru: "Нужен инвайт-код — спроси у друга", en: "An invite code is required — ask your friend" },
+  "invalid invite": { ru: "Неверный инвайт-код", en: "Wrong invite code" },
+  "user limit reached": { ru: "Регистрация закрыта: мест больше нет", en: "Sign-up is closed: no more seats" },
+  "name already taken": { ru: "Это имя уже занято", en: "This name is already taken" },
+  "invalid name or password": { ru: "Неверное имя или пароль", en: "Wrong name or password" },
+};
+export function localizeError(message: string, lang: "ru" | "en"): string {
+  const hit = KNOWN[message.trim().toLowerCase()];
+  if (hit) return hit[lang];
+  if (/too many failed attempts/i.test(message))
+    return lang === "ru" ? "Слишком много попыток — подожди 15 минут" : "Too many attempts — wait 15 minutes";
+  return message;
+}
+
 /** Nest: { statusCode, message: string | string[] } → одна читаемая строка. */
 export function errorMessage(body: unknown, fallback: string): string {
   if (isObj(body)) {

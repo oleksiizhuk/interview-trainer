@@ -251,3 +251,13 @@ describe("вопросы «закрываем по ходу»", () => {
     expect(describeKey("t-q#q9", [QT])).toBeNull();
   });
 });
+
+describe("ошибки API на языке интерфейса", () => {
+  test("известные сообщения переводятся, неизвестные — как есть", async () => {
+    const { localizeError } = await import("../learnpath/api");
+    expect(localizeError("invite required", "ru")).toBe("Нужен инвайт-код — спроси у друга");
+    expect(localizeError("invalid name or password", "en")).toBe("Wrong name or password");
+    expect(localizeError("too many failed attempts, try again in 15 minutes", "ru")).toMatch(/15 минут/);
+    expect(localizeError("something else", "ru")).toBe("something else");
+  });
+});

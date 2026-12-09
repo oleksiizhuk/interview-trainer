@@ -1,7 +1,7 @@
 // Learn Path — общие маленькие компоненты: аватар, кольцо/полоса прогресса,
 // карточка входа, баннер статуса, тост.
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { API_BASE } from "./api";
+import { API_BASE, localizeError } from "./api";
 import { useT } from "./hooks";
 import { avatarColor, initial } from "./progress";
 import { dismissToast, login, logout, refresh, register, type LpState } from "./store";
@@ -80,7 +80,7 @@ export function Bar({ percent, color, label }: { percent: number; color: string;
 
 /* ---------- вход / регистрация ---------- */
 export function AuthCard({ s }: { s: LpState }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const id = useId();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
@@ -115,7 +115,7 @@ export function AuthCard({ s }: { s: LpState }) {
     const res = mode === "login" ? await login(n, password) : await register(n, password, showInvite ? invite : undefined);
     setBusy(false);
     if (!res.ok) {
-      setError(res.message ?? t("Сервер недоступен — попробуй позже", "Server unreachable — try again later"));
+      setError(res.message ? localizeError(res.message, lang) : t("Сервер недоступен — попробуй позже", "Server unreachable — try again later"));
       if (res.inviteRequired) setShowInvite(true);
     }
   };
