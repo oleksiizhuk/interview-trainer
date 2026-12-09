@@ -259,5 +259,6 @@ describe("ошибки API на языке интерфейса", () => {
     expect(localizeError("invalid name or password", "en")).toBe("Wrong name or password");
     expect(localizeError("too many failed attempts, try again in 15 minutes", "ru")).toMatch(/15 минут/);
     expect(localizeError("something else", "ru")).toBe("something else");
+    expect(localizeError("Cannot POST /learn-path/auth/login", "ru")).toMatch(/не задеплоен/);
   });
 });

@@ -69,6 +69,10 @@ const KNOWN: Record<string, { ru: string; en: string }> = {
 export function localizeError(message: string, lang: "ru" | "en"): string {
   const hit = KNOWN[message.trim().toLowerCase()];
   if (hit) return hit[lang];
+  if (/^Cannot (GET|POST|PUT) \/learn-path/i.test(message))
+    return lang === "ru"
+      ? "Бэкенд Learn Path ещё не задеплоен — смержи PR в NEST"
+      : "The Learn Path backend isn't deployed yet — merge the NEST PR";
   if (/too many failed attempts/i.test(message))
     return lang === "ru" ? "Слишком много попыток — подожди 15 минут" : "Too many attempts — wait 15 minutes";
   return message;
