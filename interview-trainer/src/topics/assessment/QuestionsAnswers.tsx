@@ -5,6 +5,7 @@ import { useLang } from "../../LangContext";
 import { L } from "../InterviewBlocks";
 import { MOCK_QUESTIONS, type Persona } from "./mockQuestions";
 import { MOCK_ANSWERS } from "./mockAnswers";
+import { Points, Terms } from "../../glossary/Terms";
 
 type Bi = { ru: string; en: string };
 
@@ -60,13 +61,13 @@ export default function QuestionsAnswers() {
                     <span className="qa-num">{i + 1}.</span> {t(q.q)}
                   </summary>
                   <div className="qa-body">
-                    {answer && <p style={{ margin: "0 0 8px" }}>{t(answer)}</p>}
+                    {answer && <Points text={t(answer)} />}
                     <div className="hint" style={{ fontWeight: 600 }}>
                       <L ru="Ключевые тезисы:" en="Key points:" />
                     </div>
                     <ul style={{ margin: "4px 0 0", paddingLeft: 22 }}>
                       {q.points.map((p, k) => (
-                        <li key={k} style={{ margin: "3px 0" }}>{t(p)}</li>
+                        <li key={k} style={{ margin: "3px 0" }}><Terms text={t(p)} /></li>
                       ))}
                     </ul>
                   </div>

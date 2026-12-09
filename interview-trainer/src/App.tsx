@@ -78,6 +78,9 @@ import CodeReviewTrainer from "./codereview/CodeReviewTrainer";
 import Quiz from "./quiz/Quiz";
 import LiveCoding from "./livecoding/LiveCoding";
 import ClaudeAi from "./topics/ClaudeAi";
+import AiClaudeApi from "./topics/assessment/AiClaudeApi";
+import AiClaudeCode from "./topics/assessment/AiClaudeCode";
+import AiMcp from "./topics/assessment/AiMcp";
 import EnglishTrainer from "./english/EnglishTrainer";
 import AiChat from "./ai/AiChat";
 
@@ -85,6 +88,7 @@ import HowToPass from "./topics/assessment/HowToPass";
 import AssessmentTest from "./topics/assessment/AssessmentTest";
 import MyStories from "./topics/assessment/MyStories";
 import QuestionsAnswers from "./topics/assessment/QuestionsAnswers";
+import Profile from "./account/Profile";
 import Behavioral from "./topics/assessment/Behavioral";
 import Leadership from "./topics/assessment/Leadership";
 import Stakeholders from "./topics/assessment/Stakeholders";
@@ -209,6 +213,7 @@ const SECTIONS: Section[] = [
     name_en: "Practice",
     topics: [
       { id: "quiz", title: "🎯 Квиз", title_en: "🎯 Quiz", C: Quiz },
+      { id: "profile", title: "👤 Профиль и статистика", title_en: "👤 Profile & stats", C: Profile },
       { id: "livecoding", title: "🧑‍💻 Live coding", C: LiveCoding },
       { id: "review-trainer", title: "🔍 Code review тренажёр ⭐", title_en: "🔍 Code review trainer ⭐", C: CodeReviewTrainer },
     ],
@@ -237,6 +242,7 @@ const SECTIONS: Section[] = [
       { id: "as-test", title: "🧪 Тест ассессмента", title_en: "🧪 Assessment test", C: AssessmentTest },
       { id: "as-qa", title: "📖 Вопросы с ответами", title_en: "📖 Questions & answers", C: QuestionsAnswers },
       { id: "as-stories", title: "📝 Мои истории (STAR)", title_en: "📝 My stories (STAR)", C: MyStories },
+      { id: "as-profile", title: "👤 Профиль и статистика", title_en: "👤 Profile & stats", C: Profile },
     ],
   },
   {
@@ -255,6 +261,9 @@ const SECTIONS: Section[] = [
     topics: [
       { id: "as-ai-dev", title: "AI в разработке ⭐", title_en: "AI in development ⭐", C: AiInDev },
       { id: "as-ai-features", title: "AI-фичи в RN-приложении", title_en: "AI features in a RN app", C: AiFeatures },
+      { id: "as-ai-api", title: "Claude API: промпты, evals, tools", title_en: "Claude API: prompts, evals, tools", C: AiClaudeApi },
+      { id: "as-ai-code", title: "Claude Code: CLAUDE.md, skills, hooks", title_en: "Claude Code: CLAUDE.md, skills, hooks", C: AiClaudeCode },
+      { id: "as-ai-mcp", title: "MCP (Model Context Protocol)", C: AiMcp },
     ],
   },
   {

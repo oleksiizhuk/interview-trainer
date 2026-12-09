@@ -307,3 +307,28 @@ details.qa-item[open] > summary::before { transform: rotate(90deg); }
 details.qa-item[open] > summary { border-bottom: 1px solid #eef0f5; }
 details.qa-item .qa-body { padding: 10px 12px; line-height: 1.55; }
 details.qa-item .qa-num { color: #888; font-weight: 500; }
+
+/* ── Профиль и статистика */
+.stats-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stats-tiles > div { background: #f6f7fb; border-radius: 8px; padding: 10px; text-align: center; }
+.stats-tiles b { display: block; font-size: 22px; }
+.stats-tiles span { color: #888; font-size: 13px; }
+@media (max-width: 768px) { .stats-tiles { grid-template-columns: repeat(2, 1fr); } }
+.read-more a { color: #4f6ef7; }
+
+/* ── Термины со всплывающей подсказкой (glossary/Terms.tsx) */
+.term {
+  border-bottom: 1px dashed #4f6ef7; cursor: help; color: inherit;
+  text-decoration: none; border-radius: 2px;
+}
+.term:hover, .term.open, .term:focus-visible { background: #eef2ff; outline: none; }
+.term-tip {
+  position: fixed; z-index: 1000; max-width: min(320px, calc(100vw - 16px));
+  background: #1e1f2e; color: #e8e9f3; padding: 10px 12px; border-radius: 8px;
+  font-size: 13.5px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  font-weight: 400; text-align: left;
+}
+.term-tip b { color: #fff; }
+.term-tip a { color: #9db1ff; white-space: nowrap; }
+ul.points { margin: 0; padding-left: 20px; }
+ul.points li { margin: 4px 0; line-height: 1.5; }

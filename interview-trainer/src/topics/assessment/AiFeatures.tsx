@@ -646,8 +646,8 @@ EVALS AND MONITORING
       <div className="redflag">
         <b>
           <L
-            ru="⚠️ Red flag: «Вызову OpenAI прямо из приложения, а ответ покажу как есть»."
-            en={`⚠️ Red flag: "I'll call OpenAI straight from the app and show the answer as is".`}
+            ru="⚠️ Red flag: «Вызову Claude API прямо из приложения, а ответ покажу как есть»."
+            en={`⚠️ Red flag: "I'll call the Claude API straight from the app and show the answer as is".`}
           />
         </b>
         <br />

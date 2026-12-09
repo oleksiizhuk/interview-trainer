@@ -30,7 +30,9 @@ the git-workflow skill).
   panel of 3 interviewers — how to pass it (HowToPass), the assessment test
   (Quiz limited to assessment sections + oral mock panel with a timer,
   open questions in `mockQuestions.ts`), My stories (STAR builder,
-  localStorage), Soft skills, AI, Senior RN pages. Quiz banks: `soft.ts`,
+  localStorage), Soft skills, AI (incl. Claude API / Claude Code / MCP pages
+  built from the user's course notes, repo github.com/oleksiizhuk/AI — link
+  back to its folders), Senior RN pages. Quiz banks: `soft.ts`,
   `ai.ts`, `senior-arch.ts`, `senior-ops.ts` (prefixes `Soft`, `AI`,
   `Senior`). Sections pick their tab via `mode` in SECTIONS.
 - `interview-trainer/exercises/` — standalone JS Core scripts from earlier study
@@ -49,6 +51,12 @@ the git-workflow skill).
   `LEARN_PATH_INVITE`); the app reads `VITE_LEARN_PATH_API` (default: the
   NEST Vercel URL), polls the board every 20 s. Guards:
   `learnpath-data.test.ts`, `learnpath.test.ts`.
+
+- Profiles + quiz stats (`src/account/`, a name in localStorage, no
+  password); "📚 Read more" links (`src/quiz/readMore.ts`, official docs only).
+- Glossary (`src/glossary/`): new term = one entry in `glossary.ts`, aliases
+  unambiguous (guard: `glossary.test.ts`); `data-no-terms` opts a subtree
+  out. Never add `terms.ts` next to `Terms.tsx` (case-insensitive FS).
 
 - AI chat (`src/ai/AiChat.tsx`, floating "🤖" button on every tab): Claude
   (`@anthropic-ai/sdk`, streaming) with the current page title and the

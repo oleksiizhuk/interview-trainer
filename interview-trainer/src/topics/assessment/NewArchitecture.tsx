@@ -285,6 +285,77 @@ HERMES
       </div>
 
       <div className="card">
+        <h3><L ru="🆕 Hermes V1 — дефолт с RN 0.84 (февраль 2026)" en="🆕 Hermes V1 — the default since RN 0.84 (February 2026)" /></h3>
+        <p>
+          <L
+            ru={<>Новое поколение движка: вырос из проекта Static Hermes. С <b>React Native 0.84</b> он стоит по умолчанию на iOS и Android — если спросят «что нового в RN», это первый пункт.</>}
+            en={<>The next generation of the engine, grown out of the Static Hermes project. Since <b>React Native 0.84</b> it's the default on iOS and Android — if you're asked "what's new in RN", this is item one.</>}
+          />
+        </p>
+        <CodeBlock
+          ru={`ЧТО ЭТО
+• Hermes V1 = новый компилятор + новая VM поверх того же Hermes
+• официально: быстрее исполнение JS и ниже потребление памяти
+• в сторонних обзорах встречаются цифры «+2–8% к старту» — это НЕ
+  официальные бенчмарки, на интервью говорить «по нашим замерам…»
+
+ЧТО ДЕЛАТЬ ПРИ АПГРЕЙДЕ
+• уже на Hermes → V1 включается сам при апгрейде до 0.84+,
+  настройки менять не нужно
+• откат возможен (pin hermes-compiler в package.json + флаг для
+  Android и iOS) — точные шаги в release notes версии
+• всё равно: baseline до апгрейда → замер cold start / TTI / памяти
+  после → staged rollout и crash-free rate
+
+ЧТО ЕЩЁ ПРИШЛО В 0.84
+• iOS-зависимости RN ставятся уже скомпилированными (prebuilt) →
+  сборка заметно быстрее
+• код Legacy Architecture продолжают вырезать — назад на старую
+  архитектуру уже не вернуться
+
+КАК СКАЗАТЬ НА ИНТЕРВЬЮ
+«С 0.84 по умолчанию Hermes V1 — эволюция Static Hermes: лучше
+компилятор и VM, меньше память. Для проекта на Hermes апгрейд прозрачный,
+но я бы замерил старт и память до и после и катил через staged rollout.»`}
+          en={`WHAT IT IS
+• Hermes V1 = a new compiler + a new VM on top of the same Hermes
+• officially: faster JS execution and lower memory use
+• third-party write-ups quote "+2–8% startup" — these are NOT official
+  benchmarks; in an interview say "in our measurements…"
+
+WHAT TO DO WHEN UPGRADING
+• already on Hermes → V1 turns on automatically when you upgrade to
+  0.84+, no config changes needed
+• you can opt out (pin hermes-compiler in package.json + a flag for
+  Android and iOS) — exact steps are in your version's release notes
+• still: baseline before the upgrade → measure cold start / TTI / memory
+  after → staged rollout and crash-free rate
+
+WHAT ELSE CAME IN 0.84
+• RN's iOS dependencies ship precompiled (prebuilt) → noticeably
+  faster builds
+• Legacy Architecture code keeps being removed — there's no going back
+  to the old architecture
+
+HOW TO SAY IT IN AN INTERVIEW
+"Since 0.84 the default is Hermes V1 — an evolution of Static Hermes: a
+better compiler and VM, lower memory. For a project already on Hermes the
+upgrade is transparent, but I'd measure startup and memory before and
+after and ship it through a staged rollout."`}
+        />
+        <p className="read-more">
+          📚{" "}
+          <a href="https://reactnative.dev/blog/2026/02/11/react-native-0.84" target="_blank" rel="noopener noreferrer">
+            React Native 0.84 release notes
+          </a>
+          {" · "}
+          <a href="https://reactnative.dev/docs/hermes" target="_blank" rel="noopener noreferrer">
+            reactnative.dev — Hermes
+          </a>
+        </p>
+      </div>
+
+      <div className="card">
         <h3><L ru="План миграции большого приложения" en="Migration plan for a big app" /></h3>
         <CodeBlock
           ru={`0. ПОДГОТОВКА
@@ -416,6 +487,18 @@ public class DeviceInfoModule: Module {
 
       <Gotchas
         items={[
+          {
+            title: "«Обновились на Hermes V1 — значит, всё стало быстрее на 40%»",
+            code: `// цифры из статей ≠ твоё приложение
+// baseline до → замер cold start / TTI / памяти после → staged rollout`,
+            text: "Проверяют, не повторяешь ли ты маркетинг. Сильный ответ: V1 — дефолт с RN 0.84, официально быстрее исполнение и меньше память, а реальный эффект я подтверждаю своими замерами.",
+            en: {
+              title: "\"We moved to Hermes V1, so everything is 40% faster\"",
+              code: `// numbers from articles ≠ your app
+// baseline before → measure cold start / TTI / memory after → staged rollout`,
+              text: "They check whether you're repeating marketing. Strong answer: V1 is the default since RN 0.84, officially faster execution and lower memory, and I confirm the real effect with my own measurements.",
+            },
+          },
           {
             title: "«Включим New Architecture — и приложение станет быстрым»",
             code: `// тормоза от лишних ре-рендеров, тяжёлых списков, больших картинок

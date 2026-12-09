@@ -28,7 +28,7 @@ export default function ClaudeAi() {
             <b>never call the API from the browser</b> — the API key would
             leak, so requests go through your backend (a thin proxy or BFF).
             For UX I'd use <b>streaming</b> so tokens render as they arrive,
-            like ChatGPT does. For features beyond chat there's{" "}
+            like claude.ai does. For features beyond chat there's{" "}
             <b>tool use</b>: the model doesn't execute anything itself — it
             returns a structured request "call this function with these
             arguments", my code executes it and sends the result back; that
@@ -49,7 +49,7 @@ export default function ClaudeAi() {
         правило для фронтендера: <b>никогда не звать API из браузера</b> —
         утечёт ключ, поэтому запросы идут через свой бэкенд (тонкий прокси или
         BFF). Для UX использую <b>стриминг</b> — токены рендерятся по мере
-        прихода, как в ChatGPT. Для фич сложнее чата есть <b>tool use</b>:
+        прихода, как в claude.ai. Для фич сложнее чата есть <b>tool use</b>:
         модель сама ничего не исполняет — она возвращает структурированный
         запрос «вызови такую-то функцию с такими аргументами», мой код её
         исполняет и шлёт результат обратно; этот цикл и есть агент. За

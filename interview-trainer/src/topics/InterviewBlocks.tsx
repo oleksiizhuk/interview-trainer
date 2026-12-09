@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { useLang, type Lang } from "../LangContext";
 import { highlight } from "../highlight";
+import { glossify } from "../glossary/Terms";
 
 const LABELS: Record<Lang, { question: string; answer: string; gotchas: string }> = {
   ru: {
@@ -23,7 +24,7 @@ const LABELS: Record<Lang, { question: string; answer: string; gotchas: string }
 // en не задан — показываем ru (постепенная миграция страниц безопасна).
 export function L({ ru, en }: { ru: ReactNode; en?: ReactNode }) {
   const lang = useLang();
-  return lang === "en" && en !== undefined ? en : ru;
+  return glossify(lang === "en" && en !== undefined ? en : ru);
 }
 
 // Блок кода с языковыми вариантами (комментарии в коде тоже переводятся).
@@ -41,8 +42,8 @@ export function CodeBlock({ ru, en }: { ru: string; en?: string }) {
 }
 
 function pick(lang: Lang, ru: ReactNode, en: ReactNode, children: ReactNode) {
-  if (lang === "en" && en) return en;
-  return ru ?? children;
+  if (lang === "en" && en) return glossify(en);
+  return glossify(ru ?? children);
 }
 
 type QAProps = { ru?: ReactNode; en?: ReactNode; children?: ReactNode };
@@ -107,7 +108,7 @@ export function Gotchas({ items }: { items: GotchaItem[] }) {
                 dangerouslySetInnerHTML={{ __html: highlight(g.code) }}
               />
             )}
-            <p className="hint" style={{ margin: "4px 0" }}>{g.text}</p>
+            <p className="hint" style={{ margin: "4px 0" }}>{glossify(g.text)}</p>
           </div>
         );
       })}

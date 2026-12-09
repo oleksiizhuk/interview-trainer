@@ -261,6 +261,52 @@ export const SENIOR_ARCH_QUESTIONS: Question[] = [
     },
   },
 
+  {
+    t: "Senior · New Architecture",
+    q: "Приложение на Hermes обновляют с RN 0.83 до 0.84. Что происходит с JS-движком?",
+    o: [
+      "Ничего не меняется: Hermes V1 нужно включать вручную флагом в app.json",
+      "Автоматически включается Hermes V1 — он дефолт с 0.84, настройки не нужны",
+      "Hermes удаляется, и приложение переходит на JavaScriptCore по умолчанию",
+      "Сборка падает, пока не мигрируешь весь код на Static Hermes с типами",
+    ],
+    a: 1,
+    e: "С RN 0.84 Hermes V1 — движок по умолчанию на iOS и Android; приложения на Hermes получают его при апгрейде без изменений конфигурации (откат возможен, шаги — в release notes). Эффект всё равно подтверждают замерами старта и памяти.",
+    en: {
+      t: "Senior · New Architecture",
+      q: "An app on Hermes is upgraded from RN 0.83 to 0.84. What happens to the JS engine?",
+      o: [
+        "Nothing changes: Hermes V1 must be switched on manually with a flag in app.json",
+        "Hermes V1 turns on automatically — it's the default since 0.84, no config needed",
+        "Hermes is removed and the app falls back to JavaScriptCore by default",
+        "The build fails until you migrate all code to typed Static Hermes",
+      ],
+      e: "Since RN 0.84 Hermes V1 is the default engine on iOS and Android; apps on Hermes get it on upgrade with no config changes (opting out is possible, steps are in the release notes). You still confirm the effect by measuring startup and memory.",
+    },
+  },
+  {
+    t: "Senior · New Architecture",
+    q: "Тимлид: «Перешли на Hermes V1 — в статье пишут +40% к скорости, так и запишем в отчёт». Что ответит senior?",
+    o: [
+      "Согласится: цифры из release notes одинаковы для всех приложений",
+      "Предложит вместо этого вернуться на JavaScriptCore для честного сравнения",
+      "Снимет baseline и замерит cold start, TTI и память до и после апгрейда",
+      "Скажет, что движок на скорость не влияет и отчёт не нужен вообще",
+    ],
+    a: 2,
+    e: "Цифры из обзоров не официальные и не про твоё приложение. Senior опирается на свои метрики: baseline до апгрейда, замер после, раскатка через staged rollout с контролем crash-free rate.",
+    en: {
+      t: "Senior · New Architecture",
+      q: "Team lead: \"We moved to Hermes V1 — an article says +40% speed, let's put that in the report.\" What does a senior answer?",
+      o: [
+        "Agree: the numbers from release notes are the same for every app",
+        "Suggest switching back to JavaScriptCore for a fair comparison instead",
+        "Take a baseline and measure cold start, TTI and memory before and after",
+        "Say the engine doesn't affect speed and no report is needed at all",
+      ],
+      e: "Numbers from write-ups aren't official and aren't about your app. A senior relies on their own metrics: a baseline before the upgrade, measurement after, rollout via a staged rollout while watching the crash-free rate.",
+    },
+  },
   // ═══ Senior · Performance ═══
   {
     t: "Senior · Performance",

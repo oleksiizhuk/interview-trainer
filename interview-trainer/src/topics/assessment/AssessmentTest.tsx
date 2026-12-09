@@ -7,6 +7,7 @@ import { useLang } from "../../LangContext";
 import { L } from "../InterviewBlocks";
 import { MOCK_QUESTIONS, type MockQuestion, type Persona } from "./mockQuestions";
 import { MOCK_ANSWERS } from "./mockAnswers";
+import { Points, Terms } from "../../glossary/Terms";
 
 // Секции квиза для ассессмента: сначала новые senior-банки, потом базовые
 const ASSESSMENT_SECTIONS = ["Senior", "Soft", "AI", "Native", "EnginX", "React", "JS", "TS", "Redux", "GraphQL"];
@@ -136,14 +137,14 @@ function MockPanel() {
                 <b><L ru="Что должно прозвучать:" en="What should be said:" /></b>
                 <ul style={{ margin: "6px 0", paddingLeft: 22 }}>
                   {current.points.map((p, i) => (
-                    <li key={i} style={{ margin: "4px 0" }}>{t(p)}</li>
+                    <li key={i} style={{ margin: "4px 0" }}><Terms text={t(p)} /></li>
                   ))}
                 </ul>
               </div>
               {MOCK_ANSWERS[current.q.en] && (
                 <details className="qa-item" style={{ marginBottom: 10 }}>
                   <summary><L ru="📖 Полный ответ" en="📖 Full answer" /></summary>
-                  <div className="qa-body">{t(MOCK_ANSWERS[current.q.en])}</div>
+                  <div className="qa-body"><Points text={t(MOCK_ANSWERS[current.q.en])} /></div>
                 </details>
               )}
               {!graded ? (

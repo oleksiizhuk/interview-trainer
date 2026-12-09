@@ -3,6 +3,10 @@ import { QUESTIONS } from "./questions";
 import { highlight } from "../highlight";
 import { useLang, type Lang } from "../LangContext";
 import type { Question, Options } from "./types";
+import { readMoreFor } from "./readMore";
+import { sectionLabel } from "./sectionLabels";
+import { recordRun, useAccounts, type Score } from "../account/store";
+import { Terms } from "../glossary/Terms";
 
 // Интерфейсные строки квиза
 const UI = {
@@ -14,6 +18,8 @@ const UI = {
     result: "Результат", again: "Новый квиз", mistakes: "Разбор ошибок",
     question: "Вопрос", correct: "✅ Верно!", wrong: "❌ Неверно.",
     next: "Дальше →", results: "Результаты",
+    readMore: "📚 Почитать:", savedTo: "Сохранено в статистику", guest: "гостя",
+    statsHint: "— история и слабые темы на странице «👤 Профиль и статистика».",
   },
   en: {
     pickTopics: "1. Pick topics", pickSize: "2. Pick a size",
@@ -23,6 +29,8 @@ const UI = {
     result: "Score", again: "New quiz", mistakes: "Review mistakes",
     question: "Question", correct: "✅ Correct!", wrong: "❌ Wrong.",
     next: "Next →", results: "Results",
+    readMore: "📚 Read more:", savedTo: "Saved to the stats of", guest: "guest",
+    statsHint: "— history and weak topics on the '👤 Profile & stats' page.",
   },
 };
 
@@ -52,26 +60,6 @@ function QuestionText({ text, bold = true }: { text: string; bold?: boolean }) {
 
 // Секция вопроса = префикс темы до " · " ("JS", "React", "Redux", "Native", ...)
 const sectionOf = (q: Question) => q.t.split(" · ")[0];
-const SECTION_LABELS: Record<string, string> = {
-  JS: "JS Core",
-  React: "React",
-  Redux: "Redux",
-  Native: "React Native",
-  GraphQL: "GraphQL",
-  TS: "TypeScript",
-  EnginX: "EnginX (практики)",
-  Claude: "Claude AI 🤖",
-  Senior: "Senior RN 🧱",
-  Soft: "Soft skills 🤝",
-  AI: "AI в разработке 🤖",
-};
-// EN-подписи только там, где русская отличается
-const SECTION_LABELS_EN: Record<string, string> = {
-  EnginX: "EnginX (practices)",
-  AI: "AI in development 🤖",
-};
-const sectionLabel = (s: string, lang: Lang) =>
-  (lang === "en" ? SECTION_LABELS_EN[s] : undefined) ?? SECTION_LABELS[s] ?? s;
 const ALL_SECTIONS = [...new Set(QUESTIONS.map(sectionOf))];
 
 // ── «Без повторов между прогонами»: ключи показанных вопросов в localStorage
@@ -138,6 +126,44 @@ function pickQuestions(n: number, sections: string[]): Question[] {
   return quiz.map(shuffleOptions); // варианты тоже перемешиваем
 }
 
+// Ссылки на документацию по технологиям из вопроса
+function ReadMore({ q, label }: { q: Question; label: string }) {
+  const links = readMoreFor(q);
+  if (links.length === 0) return null;
+  return (
+    <p className="hint read-more" style={{ margin: "6px 0 0" }}>
+      {label}{" "}
+      {links.map((l, k) => (
+        <span key={l.url}>
+          {k > 0 && " · "}
+          <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+// Итог прогона → запись в статистику текущего профиля
+function saveRun(answers: Answer[], source: "quiz" | "assessment") {
+  const bySection: Record<string, Score> = {};
+  const byTopic: Record<string, Score> = {};
+  for (const a of answers) {
+    for (const [bucket, k] of [[bySection, sectionOf(a.q)], [byTopic, a.q.t]] as const) {
+      bucket[k] ??= { ok: 0, total: 0 };
+      bucket[k].total++;
+      if (a.ok) bucket[k].ok++;
+    }
+  }
+  recordRun({
+    at: Date.now(),
+    source,
+    total: answers.length,
+    correct: answers.filter((a) => a.ok).length,
+    bySection,
+    byTopic,
+  });
+}
+
 const SIZES = [{ n: 10 }, { n: 20 }, { n: 50 }];
 
 type Answer = { q: Question; ok: boolean };
@@ -151,6 +177,7 @@ type QuizProps = {
 
 export default function Quiz({ only, checked }: QuizProps) {
   const lang = useLang();
+  const { current: user } = useAccounts();
   const T = UI[lang];
   const offered = only ? only.filter((s) => ALL_SECTIONS.includes(s)) : ALL_SECTIONS;
   const [quiz, setQuiz] = useState<Question[] | null>(null);
@@ -243,6 +270,9 @@ export default function Quiz({ only, checked }: QuizProps) {
               {sectionLabel(name, lang)}: <b>{s.ok}/{s.total}</b>
             </p>
           ))}
+          <p className="hint">
+            ✅ {T.savedTo} <b>{user ?? T.guest}</b> {T.statsHint}
+          </p>
           <button className="btn primary" onClick={() => setQuiz(null)}>
             {T.again}
           </button>
@@ -253,12 +283,13 @@ export default function Quiz({ only, checked }: QuizProps) {
             {wrong.map((a, k) => (
               <div key={k} style={{ marginBottom: 14 }}>
                 <p style={{ margin: "4px 0" }}>
-                  <span className="badge">{a.q.t}</span>
+                  <span className="badge">{localized(a.q, lang).t}</span>
                 </p>
                 <QuestionText text={localized(a.q, lang).q} bold={false} />
                 <p className="hint" style={{ margin: "4px 0" }}>
-                  ✅ {localized(a.q, lang).o[a.q.a]} — {localized(a.q, lang).e}
+                  ✅ {localized(a.q, lang).o[a.q.a]} — <Terms text={localized(a.q, lang).e} />
                 </p>
+                <ReadMore q={a.q} label={T.readMore} />
               </div>
             ))}
           </div>
@@ -274,7 +305,7 @@ export default function Quiz({ only, checked }: QuizProps) {
   const choose = (k: number) => {
     if (answered) return;
     setPicked(k);
-    setAnswers((a) => [...a, { q, ok: k === q.a }]);
+    setAnswers((a) => [...a, { q: quiz[i], ok: k === q.a }]); // исходный (RU) — ключи статистики не зависят от языка
   };
 
   return (
@@ -303,9 +334,17 @@ export default function Quiz({ only, checked }: QuizProps) {
       {answered && (
         <>
           <div className={picked === q.a ? "explain" : "redflag"}>
-            <b>{picked === q.a ? T.correct : T.wrong}</b> {q.e}
+            <b>{picked === q.a ? T.correct : T.wrong}</b> <Terms text={q.e} />
+            <ReadMore q={quiz[i]} label={T.readMore} />
           </div>
-          <button className="btn primary" onClick={() => { setI(i + 1); setPicked(null); }}>
+          <button
+            className="btn primary"
+            onClick={() => {
+              if (i + 1 === quiz.length) saveRun(answers, only ? "assessment" : "quiz");
+              setI(i + 1);
+              setPicked(null);
+            }}
+          >
             {i + 1 < quiz.length ? T.next : T.results}
           </button>
         </>

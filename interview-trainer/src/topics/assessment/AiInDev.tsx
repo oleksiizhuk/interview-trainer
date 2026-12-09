@@ -58,40 +58,42 @@ export default function AiInDev() {
 
       <div className="card">
         <h3>
-          <L ru="Ландшафт инструментов: что для чего" en="The tool landscape: what each is for" />
+          <L ru="Инструменты Claude: что для чего" en="Claude tools: what each is for" />
         </h3>
         <CodeBlock
-          ru={`Слой              Примеры                          Для чего
------------------ -------------------------------- --------------------------------
-Inline completion Copilot, автокомплит в Cursor/   дописать строку/функцию по
-                  JetBrains AI                     контексту файла; рутина, типы
-Agentic IDE/CLI   Cursor Agent, Claude Code,       задача на N файлов: читает репо,
-                  Copilot agent mode и др.         правит, гоняет тесты/линтер, итерирует
-Chat              Claude, ChatGPT, Gemini          обсудить дизайн, trade-off'ы,
-                                                   разобрать ошибку, «объясни этот код»
-AI в ревью        AI-review боты в PR              первый проход: очевидные баги,
-                                                   стиль; НЕ замена человеческого ревью
+          ru={`Инструмент              Для чего
+----------------------- ------------------------------------------------
+Claude Code (терминал,  задача на N файлов: читает репо, планирует,
+  VS Code / JetBrains)  правит, гоняет тесты/линтер, итерирует;
+                        CLAUDE.md, skills, hooks, subagents, MCP
+Claude (claude.ai,      обсудить дизайн и trade-off'ы, разобрать ошибку,
+  desktop)              «объясни этот код», черновик RFC/ADR
+Claude Code в PR        первый проход ревью: очевидные баги, стиль;
+  (GitHub Actions)      НЕ замена человеческого ревью
+Claude API в продукте   AI-фичи в самом приложении (см. «AI-фичи в
+                        RN-приложении» и «Claude API»)
 
-Инструменты меняются каждые полгода — на собесе важно не «какой»,
-а «как»: процесс, проверка, безопасность.`}
-          en={`Layer             Examples                         What for
------------------ -------------------------------- --------------------------------
-Inline completion Copilot, autocomplete in Cursor/ finish a line/function from the
-                  JetBrains AI                     file's context; routine, types
-Agentic IDE/CLI   Cursor Agent, Claude Code,       an N-file task: reads the repo,
-                  Copilot agent mode, etc.         edits, runs tests/linter, iterates
-Chat              Claude, ChatGPT, Gemini          discuss design, trade-offs,
-                                                   debug an error, "explain this code"
-AI in review      AI review bots on PRs            first pass: obvious bugs, style;
-                                                   NOT a replacement for human review
+На собесе важно не «какой инструмент», а «как»: процесс,
+проверка, безопасность.`}
+          en={`Tool                    What for
+----------------------- ------------------------------------------------
+Claude Code (terminal,  an N-file task: reads the repo, plans, edits,
+  VS Code / JetBrains)  runs tests/linter, iterates;
+                        CLAUDE.md, skills, hooks, subagents, MCP
+Claude (claude.ai,      discuss design and trade-offs, debug an error,
+  desktop)              "explain this code", draft an RFC/ADR
+Claude Code in PRs      a first review pass: obvious bugs, style;
+  (GitHub Actions)      NOT a replacement for human review
+Claude API in product   AI features in the app itself (see "AI features
+                        in a RN app" and "Claude API")
 
-Tools change every six months — in an interview what matters is not
-"which one" but "how": process, verification, security.`}
+In an interview what matters is not "which tool" but "how": process,
+verification, security.`}
         />
         <p className="hint">
           <L
-            ru="Называй 1–2 инструмента, которыми реально пользуешься, и тут же переходи к процессу. Перечисление десяти брендов звучит как «читал Twitter», а не как опыт."
-            en="Name the 1–2 tools you actually use and move straight to process. Listing ten brands sounds like 'I read Twitter', not like experience."
+            ru="Говори про Claude Code как про свой основной инструмент и сразу переходи к процессу: как даёшь контекст, как проверяешь результат, как защищаешь данные."
+            en="Present Claude Code as your main tool and move straight to process: how you give context, how you verify the output, how you protect data."
           />
         </p>
       </div>
@@ -142,8 +144,8 @@ Tools change every six months — in an interview what matters is not
           ru={
             <>
               <p>
-                <b>Context-файлы</b> (CLAUDE.md, AGENTS.md, rules-файлы в
-                Cursor, copilot-instructions) лежат в репо и автоматически
+                <b>Context-файлы</b> (CLAUDE.md в корне и в папках, плюс
+                личный ~/.claude/CLAUDE.md) лежат в репо и автоматически
                 подгружаются агентом: стек, архитектура, конвенции, команды
                 сборки/тестов, «чего не делать». Это как онбординг-документ для
                 нового разработчика, только для AI — и его так же ревьюят в PR.
@@ -172,8 +174,8 @@ Tools change every six months — in an interview what matters is not
           en={
             <>
               <p>
-                <b>Context files</b> (CLAUDE.md, AGENTS.md, Cursor rules files,
-                copilot-instructions) live in the repo and are loaded by the
+                <b>Context files</b> (CLAUDE.md at the root and in folders, plus
+                a personal ~/.claude/CLAUDE.md) live in the repo and are loaded by the
                 agent automatically: stack, architecture, conventions,
                 build/test commands, "don'ts". It's an onboarding doc for a new
                 developer, only for the AI — and it gets reviewed in PRs the
@@ -202,7 +204,7 @@ Tools change every six months — in an interview what matters is not
           }
         />
         <CodeBlock
-          ru={`# CLAUDE.md / AGENTS.md (фрагмент для RN-проекта)
+          ru={`# CLAUDE.md (фрагмент для RN-проекта)
 ## Stack
 React Native 0.8x (New Architecture), TypeScript strict, Expo Router,
 Zustand + TanStack Query, Reanimated, Jest + RNTL, Detox для e2e.
@@ -213,7 +215,7 @@ Zustand + TanStack Query, Reanimated, Jest + RNTL, Detox для e2e.
 - Нативный код (ios/, android/) не трогать без явной просьбы.
 ## Commands
 yarn tsc --noEmit · yarn lint · yarn test <path>`}
-          en={`# CLAUDE.md / AGENTS.md (excerpt for an RN project)
+          en={`# CLAUDE.md (excerpt for an RN project)
 ## Stack
 React Native 0.8x (New Architecture), TypeScript strict, Expo Router,
 Zustand + TanStack Query, Reanimated, Jest + RNTL, Detox for e2e.
@@ -529,12 +531,12 @@ Hollow tests       the test mocks everything and asserts the mock → green but 
             },
           },
           {
-            title: "«Можно скинуть стектрейс с прода в ChatGPT?»",
+            title: "«Можно скинуть стектрейс с прода в Claude?»",
             code: `// В стектрейсе/логах: email, токены, id пользователей, URL с query
 // → сначала редактирую (redaction), и только в одобренный инструмент`,
             text: "Ловят на приватности. Правильно: только одобренный инструмент + вычищенные данные; если сомневаюсь — спрашиваю security.",
             en: {
-              title: "\"Can I paste a production stack trace into ChatGPT?\"",
+              title: "\"Can I paste a production stack trace into Claude?\"",
               code: `// Stack traces/logs contain: emails, tokens, user ids, URLs with query strings
 // → redact first, and only into an approved tool`,
               text: "A privacy trap. The right answer: approved tool only + scrubbed data; when in doubt, ask security.",

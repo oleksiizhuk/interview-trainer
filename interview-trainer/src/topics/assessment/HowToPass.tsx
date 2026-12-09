@@ -3,6 +3,7 @@
 // Submitted/Proposed level, оценка по темам, Green/Red flags, Overall impression.
 import { InterviewQuestion, ModelAnswer, SectionTitle, Gotchas, L } from "../InterviewBlocks";
 import { useLang } from "../../LangContext";
+import { Points, Terms } from "../../glossary/Terms";
 
 type Bi = { ru: string; en: string };
 
@@ -12,7 +13,7 @@ function BiList({ items, ordered = false }: { items: Bi[]; ordered?: boolean }) 
   return (
     <Tag style={{ margin: "6px 0", paddingLeft: 22 }}>
       {items.map((it, i) => (
-        <li key={i} style={{ margin: "4px 0" }}>{lang === "en" ? it.en : it.ru}</li>
+        <li key={i} style={{ margin: "4px 0" }}><Terms text={lang === "en" ? it.en : it.ru} /></li>
       ))}
     </Tag>
   );
@@ -372,17 +373,17 @@ export default function HowToPass() {
       {PERSONAS.map((p) => (
         <div className="card" key={p.role.en}>
           <h3>{p.icon} {t(p.role)}</h3>
-          <p><b><L ru="Проверяет: " en="Checks: " /></b>{t(p.checks)}</p>
+          <p><b><L ru="Проверяет: " en="Checks: " /></b><Terms text={t(p.checks)} /></p>
           <p style={{ margin: "8px 0 0" }}><b><L ru="Типичные вопросы" en="Typical questions" /></b> <span className="hint"><L ru="(нажми — откроется ответ)" en="(click to open the answer)" /></span></p>
           <div>
             {p.asks.map((ask) => (
               <details key={ask.q.en} className="qa-item">
                 <summary>{t(ask.q)}</summary>
-                <div className="qa-body">{t(ask.a)}</div>
+                <div className="qa-body"><Points text={t(ask.a)} /></div>
               </details>
             ))}
           </div>
-          <div className="explain"><b><L ru="Как выиграть: " en="How to win: " /></b>{t(p.win)}</div>
+          <div className="explain"><b><L ru="Как выиграть: " en="How to win: " /></b><Terms text={t(p.win)} /></div>
         </div>
       ))}
 
@@ -418,8 +419,8 @@ export default function HowToPass() {
               {SENIOR_VS_MIDDLE.map((r) => (
                 <tr key={r.topic.en} style={{ borderTop: "1px solid #ddd" }}>
                   <td style={{ padding: 6, fontWeight: 600 }}>{t(r.topic)}</td>
-                  <td style={{ padding: 6 }}>{t(r.middle)}</td>
-                  <td style={{ padding: 6 }}>{t(r.senior)}</td>
+                  <td style={{ padding: 6 }}><Terms text={t(r.middle)} /></td>
+                  <td style={{ padding: 6 }}><Terms text={t(r.senior)} /></td>
                 </tr>
               ))}
             </tbody>
