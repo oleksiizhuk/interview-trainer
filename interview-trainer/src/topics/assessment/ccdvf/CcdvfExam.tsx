@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLang, type Lang } from "../../../LangContext";
 import { CCDVF_QUESTIONS } from "./questions";
-import { mergeBank } from "./api";
+import { loadRemoteBank } from "./api";
+import Regenerate from "./Regenerate";
 import { CCDVF_DOMAINS, DOMAIN_INFO, type CcdvfDomain, type CcdvfQuestion, type LangText } from "./types";
 
 const SIZES = [10, 20, 50, 70] as const;
@@ -44,7 +45,6 @@ const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(se
 
 type Answer = { question: CcdvfQuestion; selected: number[]; ok: boolean };
 
-const API_BASE = (import.meta.env.VITE_CCDVF_API ?? import.meta.env.VITE_LEARN_PATH_API ?? "https://nest-oleksiizhukatts-projects.vercel.app").replace(/\/+$/, "");
 
 function pickWeighted(bank: CcdvfQuestion[], count: number, domains: CcdvfDomain[]): CcdvfQuestion[] {
   const pool = bank.filter((question) => domains.includes(question.domain));
@@ -79,18 +79,19 @@ export default function CcdvfExam() {
   const [bank, setBank] = useState<CcdvfQuestion[]>(CCDVF_QUESTIONS);
   const [bankSource, setBankSource] = useState<"local" | "api">("local");
 
+  const refreshBank = useCallback((signal?: AbortSignal) => {
+    loadRemoteBank(CCDVF_QUESTIONS, signal).then((merged) => {
+      if (merged === CCDVF_QUESTIONS) return;
+      setBank(merged);
+      setBankSource("api");
+    }).catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API_BASE}/ccdvf/questions?limit=70`, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() as Promise<unknown> : Promise.reject(new Error(String(response.status))))
-      .then((value) => {
-        const merged = mergeBank(value, CCDVF_QUESTIONS);
-        if (merged === CCDVF_QUESTIONS) return;
-        setBank(merged);
-        setBankSource("api");
-      }).catch(() => undefined);
+    refreshBank(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [refreshBank]);
 
   const poolSize = useMemo(() => bank.filter((q) => domains.includes(q.domain)).length, [bank, domains]);
   const finished = exam !== null && index >= exam.length;
@@ -172,6 +173,7 @@ export default function CcdvfExam() {
           })}
         </div>
       </div>
+      <Regenerate onGenerated={() => refreshBank()} />
     </>
   );
 

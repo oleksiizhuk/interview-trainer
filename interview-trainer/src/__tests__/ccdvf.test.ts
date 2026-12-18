@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CCDVF_QUESTIONS } from "../topics/assessment/ccdvf/questions";
 import { CCDVF_DOMAINS } from "../topics/assessment/ccdvf/types";
-import { mergeBank } from "../topics/assessment/ccdvf/api";
+import { generateQuestions, mergeBank } from "../topics/assessment/ccdvf/api";
 
 describe("CCDV-F question bank", () => {
   it("covers every blueprint domain", () => {
@@ -51,5 +51,25 @@ describe("CCDV-F API bank merge", () => {
     const merged = mergeBank([apiItem(id)], CCDVF_QUESTIONS);
     expect(merged).toHaveLength(CCDVF_QUESTIONS.length);
     expect(merged.filter((question) => question.id === id)).toHaveLength(1);
+  });
+});
+
+describe("CCDV-F generate button API", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (status: number, body: unknown) =>
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status })));
+
+  it("sends the secret as a Bearer header and reports inserted questions", async () => {
+    reply(200, { status: "generated", generated: 8, inserted: 8 });
+    await expect(generateQuestions("s3cret")).resolves.toEqual({ kind: "ok", inserted: 8 });
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer s3cret");
+  });
+
+  it("maps 401 and the hourly 429 limit", async () => {
+    reply(401, { message: "Unauthorized" });
+    await expect(generateQuestions("bad")).resolves.toEqual({ kind: "unauthorized" });
+    reply(429, { nextAllowedAt: "2026-12-18T16:00:00.000Z" });
+    await expect(generateQuestions("s")).resolves.toEqual({ kind: "too-soon", nextAllowedAt: new Date("2026-12-18T16:00:00.000Z") });
   });
 });
