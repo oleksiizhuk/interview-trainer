@@ -86,6 +86,7 @@ import AiChat from "./ai/AiChat";
 
 import HowToPass from "./topics/assessment/HowToPass";
 import AssessmentTest from "./topics/assessment/AssessmentTest";
+import CcdvfExam from "./topics/assessment/ccdvf/CcdvfExam";
 import MyStories from "./topics/assessment/MyStories";
 import QuestionsAnswers from "./topics/assessment/QuestionsAnswers";
 import Profile from "./account/Profile";
@@ -240,6 +241,7 @@ const SECTIONS: Section[] = [
     topics: [
       { id: "as-howto", title: "🧭 Как пройти ассессмент", title_en: "🧭 How to pass the assessment", C: HowToPass },
       { id: "as-test", title: "🧪 Тест ассессмента", title_en: "🧪 Assessment test", C: AssessmentTest },
+      { id: "as-ccdvf", title: "🎓 CCDV-F mock exam", title_en: "🎓 CCDV-F mock exam", C: CcdvfExam },
       { id: "as-qa", title: "📖 Вопросы с ответами", title_en: "📖 Questions & answers", C: QuestionsAnswers },
       { id: "as-stories", title: "📝 Мои истории (STAR)", title_en: "📝 My stories (STAR)", C: MyStories },
       { id: "as-profile", title: "👤 Профиль и статистика", title_en: "👤 Profile & stats", C: Profile },
