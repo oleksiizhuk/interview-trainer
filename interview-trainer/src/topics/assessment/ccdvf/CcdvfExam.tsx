@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLang, type Lang } from "../../../LangContext";
 import { CCDVF_QUESTIONS } from "./questions";
+import { mergeBank } from "./api";
 import { CCDVF_DOMAINS, DOMAIN_INFO, type CcdvfDomain, type CcdvfQuestion, type LangText } from "./types";
 
 const SIZES = [10, 20, 50, 70] as const;
@@ -45,19 +46,6 @@ type Answer = { question: CcdvfQuestion; selected: number[]; ok: boolean };
 
 const API_BASE = (import.meta.env.VITE_CCDVF_API ?? import.meta.env.VITE_LEARN_PATH_API ?? "https://nest-oleksiizhukatts-projects.vercel.app").replace(/\/+$/, "");
 
-type ApiQuestion = {
-  id: string; domain: CcdvfDomain; objective: string; scenario: string; question: string;
-  options: { id: string; text: string }[]; correctOptionIds: string[]; explanation: string;
-};
-const fromApi = (question: ApiQuestion): CcdvfQuestion => ({
-  id: question.id, domain: question.domain, objective: { ru: question.objective, en: question.objective },
-  scenario: { ru: question.scenario, en: question.scenario }, question: { ru: question.question, en: question.question },
-  options: question.options.map((option) => ({ ru: option.text, en: option.text })) as CcdvfQuestion["options"],
-  correct: question.correctOptionIds.map((id) => question.options.findIndex((option) => option.id === id)),
-  explanation: { ru: question.explanation, en: question.explanation }, source: "CCDV-F question bank API",
-  blueprintVersion: "1.1", reviewedAt: new Date().toISOString().slice(0, 10),
-});
-
 function pickWeighted(bank: CcdvfQuestion[], count: number, domains: CcdvfDomain[]): CcdvfQuestion[] {
   const pool = bank.filter((question) => domains.includes(question.domain));
   if (count >= pool.length) return shuffle(pool);
@@ -96,9 +84,10 @@ export default function CcdvfExam() {
     fetch(`${API_BASE}/ccdvf/questions?limit=70`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() as Promise<unknown> : Promise.reject(new Error(String(response.status))))
       .then((value) => {
-        if (!Array.isArray(value)) return;
-        const remote = value.filter((item): item is ApiQuestion => typeof item === "object" && item !== null && "id" in item && "options" in item).map(fromApi);
-        if (remote.length) { setBank(remote); setBankSource("api"); }
+        const merged = mergeBank(value, CCDVF_QUESTIONS);
+        if (merged === CCDVF_QUESTIONS) return;
+        setBank(merged);
+        setBankSource("api");
       }).catch(() => undefined);
     return () => controller.abort();
   }, []);
@@ -169,7 +158,7 @@ export default function CcdvfExam() {
             {local(DOMAIN_INFO[domain].label, lang)} · {DOMAIN_INFO[domain].weight}% <span className="hint">({count})</span>
           </label>;
         })}
-        <p className="hint">{ui.available}: <b>{poolSize}</b> {ui.questions} · {bankSource === "api" ? "NEST API" : "offline bank"}.</p>
+        <p className="hint">{ui.available}: <b>{poolSize}</b> {ui.questions} · {bankSource === "api" ? "NEST API + offline bank" : "offline bank"}.</p>
       </div>
       <div className="card">
         <h3>{ui.size}</h3>
