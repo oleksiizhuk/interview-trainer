@@ -1,0 +1,35 @@
+
+{
+    "companyAnnouncements": [
+        "Драстє, драститя. Как поспал, браток?"
+    ],
+    "showTurnDuration": true,
+  
+    "spinnerVerbs": {
+      "mode": "replace",
+      "verbs": [
+        "Кушаем сладкий хлебчик",
+        "Браток, сколько времени щас не знаешь?",
+        "Хочешь я тебе спою че-нибудь, а?",
+        "Слушай, а давай я здесь насру?"
+      ]
+    },
+  
+    "spinnerTipsEnabled": true,
+  
+    "spinnerTipsOverride": {
+      "excludeDefault": false,
+      "tips": [
+        "Try /compact to free up context window",
+        "Use #tag in chat to save a memory note"
+      ]
+    },
+  
+    "terminalProgressBarEnabled": true,
+  
+    "prefersReducedMotion": false,
+    "permissions": {
+        "defaultMode": "acceptEdits"
+    }
+  }
+  
