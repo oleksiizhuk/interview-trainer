@@ -2,9 +2,6 @@ import { CCDVF_DOMAINS, type CcdvfDomain, type CcdvfQuestion } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_CCDVF_API ?? import.meta.env.VITE_LEARN_PATH_API ?? "https://nest-oleksiizhukatts-projects.vercel.app").replace(/\/+$/, "");
 
-/** NEST's CRON_SECRET, typed once by the owner: localStorage only, never in the bundle. */
-export const SECRET_KEY = "ccdvf-generate-secret";
-
 export type ApiQuestion = {
   id: string; domain: CcdvfDomain; objective: string; scenario: string; question: string;
   options: { id: string; text: string }[]; correctOptionIds: string[]; explanation: string;
@@ -50,23 +47,22 @@ export async function loadRemoteBank(local: CcdvfQuestion[], signal?: AbortSigna
 
 export type GenerateResult =
   | { kind: "ok"; inserted: number }
-  | { kind: "unauthorized" }
   | { kind: "too-soon"; nextAllowedAt: Date | null }
   | { kind: "error"; message: string };
 
 const field = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>)[key] : undefined;
 
-/** One paid model call on the server (~1–2 min); the server allows one per hour. */
-export async function generateQuestions(secret: string): Promise<GenerateResult> {
+/** One paid model call on the server's own ANTHROPIC_KEY (~1–2 min); no secret
+ *  from the browser — the server allows one run per hour for everyone. */
+export async function generateQuestions(): Promise<GenerateResult> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}/cron/ccdvf/generate`, { headers: { Authorization: `Bearer ${secret}` } });
+    response = await fetch(`${API_BASE}/cron/ccdvf/generate`);
   } catch (error) {
     return { kind: "error", message: error instanceof Error ? error.message : String(error) };
   }
   const body: unknown = await response.json().catch(() => null);
-  if (response.status === 401) return { kind: "unauthorized" };
   if (response.status === 429) {
     const next = field(body, "nextAllowedAt");
     return { kind: "too-soon", nextAllowedAt: typeof next === "string" ? new Date(next) : null };

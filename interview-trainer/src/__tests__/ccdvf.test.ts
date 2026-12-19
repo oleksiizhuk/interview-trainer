@@ -59,17 +59,18 @@ describe("CCDV-F generate button API", () => {
   const reply = (status: number, body: unknown) =>
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status })));
 
-  it("sends the secret as a Bearer header and reports inserted questions", async () => {
+  it("calls without any secret and reports inserted questions", async () => {
     reply(200, { status: "generated", generated: 8, inserted: 8 });
-    await expect(generateQuestions("s3cret")).resolves.toEqual({ kind: "ok", inserted: 8 });
-    const [, init] = vi.mocked(fetch).mock.calls[0];
-    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer s3cret");
+    await expect(generateQuestions()).resolves.toEqual({ kind: "ok", inserted: 8 });
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toMatch(/\/cron\/ccdvf\/generate$/);
+    expect(new Headers(init?.headers).get("Authorization")).toBeNull();
   });
 
-  it("maps 401 and the hourly 429 limit", async () => {
-    reply(401, { message: "Unauthorized" });
-    await expect(generateQuestions("bad")).resolves.toEqual({ kind: "unauthorized" });
+  it("maps the hourly 429 limit and server errors", async () => {
     reply(429, { nextAllowedAt: "2026-12-18T16:00:00.000Z" });
-    await expect(generateQuestions("s")).resolves.toEqual({ kind: "too-soon", nextAllowedAt: new Date("2026-12-18T16:00:00.000Z") });
+    await expect(generateQuestions()).resolves.toEqual({ kind: "too-soon", nextAllowedAt: new Date("2026-12-18T16:00:00.000Z") });
+    reply(500, { message: "boom" });
+    await expect(generateQuestions()).resolves.toEqual({ kind: "error", message: "boom" });
   });
 });
