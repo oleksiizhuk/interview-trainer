@@ -5,18 +5,18 @@ import { generateQuestions, type GenerateResult } from "./api";
 const copy = {
   ru: {
     title: "🔄 Нові питання з NEST",
-    hint: "Сервер генерує 8 нових питань (по одному на домен) через Claude на своєму ключі. Не частіше разу на годину.",
-    run: "Згенерувати 8 питань", running: "Генерую… до 2 хв",
+    hint: "Сервер генерує 70 нових питань (за вагами доменів екзамену) через Claude на своєму ключі. Не частіше разу на добу.",
+    run: "Згенерувати 70 питань", running: "Генерую… до 5 хв",
     ok: (n: number) => `Готово: додано ${n} питань.`,
-    tooSoon: (at: string) => `Ліміт: раз на годину. Наступна генерація після ${at}.`,
+    tooSoon: (at: string) => `Ліміт: раз на добу. Наступна генерація після ${at}.`,
     error: (m: string) => `Помилка: ${m}`,
   },
   en: {
     title: "🔄 New questions from NEST",
-    hint: "The server generates 8 new questions (one per domain) with Claude on its own key. At most once an hour.",
-    run: "Generate 8 questions", running: "Generating… up to 2 min",
+    hint: "The server generates 70 new questions (split by exam domain weights) with Claude on its own key. At most once a day.",
+    run: "Generate 70 questions", running: "Generating… up to 5 min",
     ok: (n: number) => `Done: ${n} questions added.`,
-    tooSoon: (at: string) => `Limit: once an hour. Next generation after ${at}.`,
+    tooSoon: (at: string) => `Limit: once a day. Next generation after ${at}.`,
     error: (m: string) => `Error: ${m}`,
   },
 };
@@ -35,7 +35,7 @@ export default function Regenerate({ onGenerated }: { onGenerated: () => void })
 
   const message = !result ? null
     : result.kind === "ok" ? ui.ok(result.inserted)
-    : result.kind === "too-soon" ? ui.tooSoon(result.nextAllowedAt ? result.nextAllowedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—")
+    : result.kind === "too-soon" ? ui.tooSoon(result.nextAllowedAt ? result.nextAllowedAt.toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—")
     : ui.error(result.message);
 
   return <div className="card" data-no-terms>

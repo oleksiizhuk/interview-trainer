@@ -28,8 +28,8 @@ export const fromApi = (question: ApiQuestion): CcdvfQuestion => ({
   blueprintVersion: "1.1", reviewedAt: new Date().toISOString().slice(0, 10),
 });
 
-// Merge, never replace: the generator adds ~8 questions a week, so the API
-// alone would leave too few for the 20/50/70 modes. Returns `local` itself
+// Merge, never replace: the NEST bank can be small or uneven across domains,
+// so the API alone could leave too few for the 20/50/70 modes. Returns `local` itself
 // when the API gave nothing usable.
 export function mergeBank(value: unknown, local: CcdvfQuestion[]): CcdvfQuestion[] {
   if (!Array.isArray(value)) return local;
@@ -53,8 +53,8 @@ export type GenerateResult =
 const field = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>)[key] : undefined;
 
-/** One paid model call on the server's own ANTHROPIC_KEY (~1–2 min); no secret
- *  from the browser — the server allows one run per hour for everyone. */
+/** 70 questions in parallel paid calls on the server's own ANTHROPIC_KEY (up to 5 min); no secret
+ *  from the browser — the server allows one run per day for everyone. */
 export async function generateQuestions(): Promise<GenerateResult> {
   let response: Response;
   try {

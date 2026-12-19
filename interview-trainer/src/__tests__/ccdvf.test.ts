@@ -67,7 +67,7 @@ describe("CCDV-F generate button API", () => {
     expect(new Headers(init?.headers).get("Authorization")).toBeNull();
   });
 
-  it("maps the hourly 429 limit and server errors", async () => {
+  it("maps the daily 429 limit and server errors", async () => {
     reply(429, { nextAllowedAt: "2026-12-18T16:00:00.000Z" });
     await expect(generateQuestions()).resolves.toEqual({ kind: "too-soon", nextAllowedAt: new Date("2026-12-18T16:00:00.000Z") });
     reply(500, { message: "boom" });
