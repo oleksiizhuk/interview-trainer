@@ -57,9 +57,8 @@
 .px-steps { margin: 10px 0 0; padding-left: 24px; display: grid; gap: 4px; }
 .px-steps button {
   width: 100%; padding: 6px 8px; border: 0; border-left: 4px solid transparent; background: none; color: inherit;
-  font: inherit; text-align: left; cursor: pointer; vertical-align: top;
+  font: inherit; text-align: left; cursor: pointer; display: block;
 }
-.px-steps li::marker { line-height: 2.2; }
 .px-steps button:hover { background: #fff5d8; }
 .px-steps button[aria-current="step"] { background: #fff; border-left-color: #d8483e; }
 .px-town code, .lecture code { padding: 1px 4px; border-radius: 4px; background: rgba(42, 35, 53, 0.1); font-size: 0.92em; }
