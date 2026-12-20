@@ -18,7 +18,7 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color
 .sidebar button.section-title:hover { color: #cfd2e3; background: #23233b; }
 .section-title .chev { transition: transform 0.15s ease; font-size: 12px; }
 .section-title.open .chev { transform: rotate(90deg); }
-/* разделы сайта — сетка 2×2: иконка + полное название */
+/* разделы сайта — сетка в 2 колонки: иконка + полное название */
 .sidebar .mode-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 8px 12px; flex-shrink: 0;
 }
@@ -27,6 +27,8 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color
   padding: 8px 4px; border: 1px solid #3a3a58; font-size: 12.5px; font-weight: 600;
 }
 .sidebar .mode-tabs button.active { border-color: #4f6ef7; }
+/* нечётный последний — на всю ширину, без дыры в сетке */
+.sidebar .mode-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* RU | EN — язык интерфейса: зелёный и с подписью «🌐 Язык», чтобы не путать
    с переключателем разделов (синий) */
 .sidebar .lang-toggle { flex-direction: row; align-items: center; gap: 6px; margin: 0 8px 8px; }
@@ -194,7 +196,7 @@ button.en-opt.wrong { background: #ffd9d9; border-color: #e5484d; }
   }
   .topbar-modes button {
     border: 0; background: transparent; color: #fff; cursor: pointer;
-    padding: 0 8px; min-height: 38px; font-size: 17px;
+    padding: 0 6px; min-height: 38px; font-size: 17px;
   }
   .topbar-modes button.active { background: #4f6ef7; }
   .topbar-modes .mode-label { display: none; }

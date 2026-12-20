@@ -35,6 +35,9 @@ the git-workflow skill).
   back to its folders), Senior RN pages. Quiz banks: `soft.ts`,
   `ai.ts`, `senior-arch.ts`, `senior-ops.ts` (prefixes `Soft`, `AI`,
   `Senior`). Sections pick their tab via `mode` in SECTIONS.
+  The Claude AI section (`mode: "claude"`): Claude certification — the CCDV-F
+  mock exam (`src/topics/assessment/ccdvf/`, topic id `as-ccdvf` is linked
+  from outside — never rename); guard: `ccdvf.test.ts`.
 - `interview-trainer/exercises/` — standalone JS Core scripts from earlier study
   rounds, run with `node exercises/<dir>/<file>.ts`. Deliberately CommonJS
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy
@@ -83,8 +86,8 @@ Invoke the matching project skill BEFORE the task, every time: `interview-topic`
 
 - Register new topics in `interview-trainer/src/App.tsx` (SECTIONS), section
   order: JS Core → React → Redux → ... → Тренировка → Разное. The sidebar has
-  four top buttons with full names (Собес = `rn`, Английский = `eng`, Learn
-  Path = `path`, Ассессмент = `assess`; a section's button is its `mode`
+  five top buttons with full names (Собес = `rn`, Английский = `eng`, Learn
+  Path = `path`, Ассессмент = `assess`, Claude AI = `claude`; a section's button is its `mode`
   field; never short codes like ENG — they read as a language switch) and section headers
   are accordions (the current topic's section opens automatically).
 - Add 2–3 questions for every new topic to `src/quiz/questions.ts`

@@ -106,7 +106,7 @@ import { LpOverviewPage, LpRnPage, LpHealthPage, LpCareerPage } from "./learnpat
 import { trackTopicTitle } from "./learnpath/topics";
 
 type Topic = { id: string; title: string; title_en?: string; C: ComponentType };
-type Mode = "rn" | "eng" | "path" | "assess";
+type Mode = "rn" | "eng" | "path" | "assess" | "claude";
 // mode — в каком верхнем табе живёт секция (по умолчанию RN)
 type Section = { name: string; name_en?: string; mode?: Mode; topics: Topic[] };
 
@@ -241,7 +241,6 @@ const SECTIONS: Section[] = [
     topics: [
       { id: "as-howto", title: "🧭 Как пройти ассессмент", title_en: "🧭 How to pass the assessment", C: HowToPass },
       { id: "as-test", title: "🧪 Тест ассессмента", title_en: "🧪 Assessment test", C: AssessmentTest },
-      { id: "as-ccdvf", title: "🎓 CCDV-F mock exam", title_en: "🎓 CCDV-F mock exam", C: CcdvfExam },
       { id: "as-qa", title: "📖 Вопросы с ответами", title_en: "📖 Questions & answers", C: QuestionsAnswers },
       { id: "as-stories", title: "📝 Мои истории (STAR)", title_en: "📝 My stories (STAR)", C: MyStories },
       { id: "as-profile", title: "👤 Профиль и статистика", title_en: "👤 Profile & stats", C: Profile },
@@ -281,6 +280,17 @@ const SECTIONS: Section[] = [
     ],
   },
 
+  // ═══ Раздел Claude AI: сертификация Claude. id as-ccdvf — исторический,
+  // не менять: на него уже есть ссылки ═══
+  {
+    name: "Сертификация",
+    name_en: "Certification",
+    mode: "claude",
+    topics: [
+      { id: "as-ccdvf", title: "🎓 CCDV-F mock exam", title_en: "🎓 CCDV-F mock exam", C: CcdvfExam },
+    ],
+  },
+
   // ═══ Таб PATH: общая карта роста на двоих (прогресс — на NEST-бэкенде) ═══
   {
     name: "Learn Path",
@@ -301,9 +311,10 @@ const sectionOf = (topicId: string) => SECTIONS.find((s) => s.topics.some((t) =>
 // Разделы сайта (mode): RN — собес-тренажёр (с переключателем RU/EN),
 // ENG — тренажёр английского (язык интерфейса там не нужен),
 // PATH — Learn Path, общий прогресс с другом (с переключателем RU/EN),
-// ASSESS — подготовка к senior-ассессменту (с переключателем RU/EN).
+// ASSESS — подготовка к senior-ассессменту (с переключателем RU/EN),
+// CLAUDE — сертификация Claude, мок-экзамен CCDV-F (с переключателем RU/EN).
 const sectionMode = (s: Section): Mode => s.mode ?? "rn";
-const MODES: { id: Mode; sections: Section[] }[] = (["rn", "eng", "path", "assess"] as const).map((id) => ({
+const MODES: { id: Mode; sections: Section[] }[] = (["rn", "eng", "path", "assess", "claude"] as const).map((id) => ({
   id,
   sections: SECTIONS.filter((s) => sectionMode(s) === id),
 }));
@@ -318,12 +329,14 @@ const MODE_NAV: Record<Mode, { icon: string; ru: string; en: string }> = {
   eng: { icon: "📖", ru: "Английский", en: "English" },
   path: { icon: "🗺️", ru: "Learn Path", en: "Learn Path" },
   assess: { icon: "🎯", ru: "Ассессмент", en: "Assessment" },
+  claude: { icon: "✨", ru: "Claude AI", en: "Claude AI" },
 };
 const MODE_TITLE: Record<Mode, { ru: string; en: string }> = {
   rn: { ru: "Собес-тренажёр", en: "Interview Trainer" },
   eng: { ru: "English", en: "English" },
   path: { ru: "Learn Path", en: "Learn Path" },
   assess: { ru: "Ассессмент", en: "Assessment" },
+  claude: { ru: "Claude AI", en: "Claude AI" },
 };
 
 // Тема — в hash (#as-test), язык — в localStorage: перезагрузка на телефоне
@@ -340,7 +353,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   // куда вернуться при смене таба
   const [lastTopic, setLastTopic] = useState<Record<Mode, string>>(() => ({
-    rn: "letvarconst", eng: "english-vocab", path: "lp-overview", assess: "as-howto", [modeOf(topicId)]: topicId,
+    rn: "letvarconst", eng: "english-vocab", path: "lp-overview", assess: "as-howto", claude: "as-ccdvf", [modeOf(topicId)]: topicId,
   }));
   const mode = modeOf(topicId);
   const hasLangToggle = mode !== "eng";
@@ -368,7 +381,7 @@ export default function App() {
   const pickMode = (m: Mode) => {
     if (m !== mode) pickTopic(lastTopic[m]);
   };
-  // Все четыре раздела — один ряд равноправных кнопок; язык — отдельно (🌐).
+  // Все разделы — один ряд равноправных кнопок; язык — отдельно (🌐).
   // На телефоне в верхней панели подпись скрыта (CSS), остаётся иконка.
   const modeTabs = (cls: string) => (
     <div className={cls} role="group" aria-label={uiLang === "en" ? "Sections" : "Разделы"}>
