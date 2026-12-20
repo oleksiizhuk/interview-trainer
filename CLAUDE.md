@@ -38,7 +38,11 @@ the git-workflow skill).
   from outside — never rename; logic in `exam.ts`, questions English-only, ≥70
   offline covering the domain weights); guard: `ccdvf.test.ts`. Plus the
   Claude API / Claude Code / MCP pages built from the user's course notes,
-  repo github.com/oleksiizhuk/AI — link back to its folders.
+  repo github.com/oleksiizhuk/AI — link back to its folders. Mini lectures
+  (`src/topics/claude/`): one data file per exam domain in `data/*.ts`
+  (contract in `types.ts`), rendered by `LecturePage.tsx` with an animated
+  pixel map (`PixelMap.tsx`; sprites come from the mail-hub project). Keep
+  them short; guard: `claude-lectures.test.tsx` (map geometry, text limits).
 - `interview-trainer/exercises/` — standalone JS Core scripts from earlier study
   rounds, run with `node exercises/<dir>/<file>.ts`. Deliberately CommonJS
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy

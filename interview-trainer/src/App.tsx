@@ -86,6 +86,7 @@ import AiChat from "./ai/AiChat";
 
 import HowToPass from "./topics/assessment/HowToPass";
 import AssessmentTest from "./topics/assessment/AssessmentTest";
+import { LECTURE_TOPICS } from "./topics/claude/lectures";
 import CcdvfExam from "./topics/assessment/ccdvf/CcdvfExam";
 import MyStories from "./topics/assessment/MyStories";
 import QuestionsAnswers from "./topics/assessment/QuestionsAnswers";
@@ -288,8 +289,14 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    name: "Теория к экзамену",
-    name_en: "Exam theory",
+    name: "Мини-лекции",
+    name_en: "Mini lectures",
+    mode: "claude",
+    topics: LECTURE_TOPICS,
+  },
+  {
+    name: "Подробные разборы",
+    name_en: "Deep dives",
     mode: "claude",
     topics: [
       { id: "as-ai-api", title: "Claude API: промпты, evals, tools", title_en: "Claude API: prompts, evals, tools", C: AiClaudeApi },

@@ -1,0 +1,75 @@
+/* Мини-лекции Claude AI: пиксельный городок (стиль — из проекта mail-hub) */
+.px-town {
+  --ink: #2a2335; --paper: #f4e6c3; --paper-shade: #d9c393; --sand: #b8a27a; --sand-dark: #8a7550; --sky: #2f4a8f;
+  display: grid; gap: 14px; padding: 16px; margin-bottom: 16px;
+  background: #2f5d4a; border: 4px solid var(--ink); color: var(--ink);
+  min-width: 0;
+}
+.px-town > * { min-width: 0; }
+.px-scenes, .px-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.px-btn {
+  padding: 8px 12px; min-height: 40px; border: 3px solid var(--ink); border-radius: 0; cursor: pointer;
+  background: var(--paper); color: var(--ink); box-shadow: inset 0 -4px 0 var(--paper-shade);
+  font: 700 13px/1.2 ui-monospace, Menlo, Consolas, monospace;
+}
+.px-btn:hover { background: #fff5d8; }
+.px-btn[aria-pressed="true"] { background: var(--sky); color: #fff; box-shadow: inset 0 -4px 0 #203468; }
+.px-town button:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+
+.px-scroll { overflow-x: auto; }
+.px-map {
+  position: relative; min-width: 760px; aspect-ratio: 1000 / 520;
+  background: #1d3a2e; border: 4px solid var(--ink); box-shadow: inset 0 0 0 4px #3d7a5f;
+}
+.px-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.px-map .pixel { display: block; shape-rendering: crispEdges; }
+.px-road path { fill: none; opacity: 0.3; }
+.px-road-edge { stroke: var(--sand-dark); stroke-width: 24; }
+.px-road-sand { stroke: var(--sand); stroke-width: 15; }
+.px-road.is-used path { opacity: 0.75; }
+.px-road.is-now path { opacity: 1; }
+.px-road.is-now .px-road-sand { stroke: #f2dc9b; }
+
+.px-letter { offset-rotate: 0deg; animation: px-drive 2.5s linear infinite; }
+.px-letter.is-still { animation: none; offset-distance: 50%; }
+.px-letter rect { fill: #fff5d8; stroke: var(--ink); stroke-width: 3; }
+.px-letter path { fill: none; stroke: #d8483e; stroke-width: 3; }
+@keyframes px-drive { from { offset-distance: 8%; } to { offset-distance: 92%; } }
+
+.px-node {
+  position: absolute; transform: translate(-50%, -50%); z-index: 2; padding: 4px; border: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 5px; filter: brightness(0.55) saturate(0.5); color: var(--ink);
+}
+.px-node.is-on, .px-node:hover, .px-node[aria-pressed="true"] { filter: none; }
+.px-icon { transition: transform 0.15s steps(3); }
+.px-node:hover .px-icon, .px-node.is-target .px-icon { transform: translateY(-4px); }
+.px-name {
+  padding: 3px 7px; max-width: 150px; text-align: center; background: var(--paper); border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); font: 700 12px/1.3 ui-monospace, Menlo, Consolas, monospace;
+}
+.px-node.is-target .px-name { background: #ffe08a; }
+.px-node[aria-pressed="true"] .px-name { background: var(--sky); color: #fff; }
+.px-cargo {
+  position: absolute; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; max-width: 190px; text-align: center;
+  padding: 3px 7px; background: #fff; border: 2px solid #d8483e; font: 600 12px/1.3 ui-monospace, Menlo, Consolas, monospace;
+}
+.px-panel { padding: 12px 14px; background: var(--paper); border: 3px solid var(--ink); font-size: 14.5px; line-height: 1.5; }
+.px-steps { margin: 10px 0 0; padding-left: 24px; display: grid; gap: 4px; }
+.px-steps button {
+  width: 100%; padding: 6px 8px; border: 0; border-left: 4px solid transparent; background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; vertical-align: top;
+}
+.px-steps li::marker { line-height: 2.2; }
+.px-steps button:hover { background: #fff5d8; }
+.px-steps button[aria-current="step"] { background: #fff; border-left-color: #d8483e; }
+.px-town code, .lecture code { padding: 1px 4px; border-radius: 4px; background: rgba(42, 35, 53, 0.1); font-size: 0.92em; }
+.lecture pre.code { overflow-x: auto; }
+.lecture li { margin-bottom: 6px; line-height: 1.55; }
+.lecture-bad pre.code { border-left: 4px solid #e5484d; }
+.lecture-good pre.code { border-left: 4px solid #2f9e44; }
+
+@media (prefers-reduced-motion: reduce) {
+  .px-letter { animation: none; offset-distance: 50%; }
+  .px-icon { transition: none; }
+}
+@media (max-width: 768px) { .px-town { padding: 10px; } }
