@@ -262,9 +262,6 @@ const SECTIONS: Section[] = [
     topics: [
       { id: "as-ai-dev", title: "AI в разработке ⭐", title_en: "AI in development ⭐", C: AiInDev },
       { id: "as-ai-features", title: "AI-фичи в RN-приложении", title_en: "AI features in a RN app", C: AiFeatures },
-      { id: "as-ai-api", title: "Claude API: промпты, evals, tools", title_en: "Claude API: prompts, evals, tools", C: AiClaudeApi },
-      { id: "as-ai-code", title: "Claude Code: CLAUDE.md, skills, hooks", title_en: "Claude Code: CLAUDE.md, skills, hooks", C: AiClaudeCode },
-      { id: "as-ai-mcp", title: "MCP (Model Context Protocol)", C: AiMcp },
     ],
   },
   {
@@ -288,6 +285,16 @@ const SECTIONS: Section[] = [
     mode: "claude",
     topics: [
       { id: "as-ccdvf", title: "🎓 CCDV-F mock exam", title_en: "🎓 CCDV-F mock exam", C: CcdvfExam },
+    ],
+  },
+  {
+    name: "Теория к экзамену",
+    name_en: "Exam theory",
+    mode: "claude",
+    topics: [
+      { id: "as-ai-api", title: "Claude API: промпты, evals, tools", title_en: "Claude API: prompts, evals, tools", C: AiClaudeApi },
+      { id: "as-ai-code", title: "Claude Code: CLAUDE.md, skills, hooks", title_en: "Claude Code: CLAUDE.md, skills, hooks", C: AiClaudeCode },
+      { id: "as-ai-mcp", title: "MCP (Model Context Protocol)", C: AiMcp },
     ],
   },
 

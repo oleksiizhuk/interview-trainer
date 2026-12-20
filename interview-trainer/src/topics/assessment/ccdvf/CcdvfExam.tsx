@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLang, type Lang } from "../../../LangContext";
 import { CCDVF_QUESTIONS } from "./questions";
 import { loadRemoteBank } from "./api";
+import { answersOnTimeout, pickWeighted, sameAnswer, shuffleOptions, toAnswer, toggleOption, type Answer } from "./exam";
 import Regenerate from "./Regenerate";
 import { CCDVF_DOMAINS, DOMAIN_INFO, type CcdvfDomain, type CcdvfQuestion, type LangText } from "./types";
 
@@ -11,13 +12,14 @@ const FULL_EXAM_SECONDS = 120 * 60;
 
 const copy = {
   ru: {
-    intro: "Тренажер за офіційним CCDV-F blueprint v1.1. Як і на реальному екзамені, весь контент питань — тільки англійською.",
-    topics: "1. Оберіть домени", size: "2. Оберіть режим", available: "Доступно", questions: "питань",
-    practice: "Practice: 2:00 на питання", full: "Full exam: 120:00 загалом", missing: "бракує",
-    start: "Почати", select: "Оберіть", answers: "відп.", submit: "Підтвердити", next: "Далі →",
-    finish: "Завершити", question: "Питання", time: "Час", correct: "Правильно", wrong: "Неправильно",
-    result: "Результат", review: "Розбір відповідей", newExam: "Новий екзамен", expired: "Час вийшов",
-    source: "Джерело blueprint", exact: "Для multi-select зараховується лише повний збіг.",
+    intro: "Тренажёр по официальному CCDV-F blueprint v1.1. Как и на реальном экзамене, весь контент вопросов — только на английском.",
+    topics: "1. Выберите домены", size: "2. Выберите режим", available: "Доступно", questions: "вопросов",
+    practice: "Practice: 2:00 на вопрос", full: "Full exam: 120:00 на всё", missing: "не хватает",
+    start: "Начать", select: "Выберите", answers: "отв.", submit: "Подтвердить", next: "Далее →",
+    finish: "Завершить", question: "Вопрос", time: "Время", correct: "Правильно", wrong: "Неправильно",
+    result: "Результат", review: "Разбор ответов", newExam: "Новый экзамен", expired: "Время вышло",
+    unanswered: "без ответа (засчитаны как неверные)",
+    source: "Источник blueprint", exact: "Multi-select засчитывается только при полном совпадении.",
   },
   en: {
     intro: "A trainer based on the official CCDV-F blueprint v1.1. Questions are original and are not live exam material.",
@@ -26,44 +28,14 @@ const copy = {
     start: "Start", select: "Select", answers: "answers", submit: "Submit", next: "Next →",
     finish: "Finish", question: "Question", time: "Time", correct: "Correct", wrong: "Incorrect",
     result: "Result", review: "Answer review", newExam: "New exam", expired: "Time expired",
+    unanswered: "unanswered (scored as incorrect)",
     source: "Blueprint source", exact: "Multi-select is scored only on an exact match.",
   },
 };
 
 const local = (value: LangText, lang: Lang) => value[lang];
 const examText = (value: LangText) => value.en;
-const shuffle = <T,>(values: T[]): T[] => {
-  const result = [...values];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-};
-const same = (a: number[], b: number[]) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-
-type Answer = { question: CcdvfQuestion; selected: number[]; ok: boolean };
-
-
-function pickWeighted(bank: CcdvfQuestion[], count: number, domains: CcdvfDomain[]): CcdvfQuestion[] {
-  const pool = bank.filter((question) => domains.includes(question.domain));
-  if (count >= pool.length) return shuffle(pool);
-  const totalWeight = domains.reduce((sum, domain) => sum + DOMAIN_INFO[domain].weight, 0);
-  const picked: CcdvfQuestion[] = [];
-  const used = new Set<string>();
-  for (const domain of domains) {
-    const target = Math.max(1, Math.round(count * DOMAIN_INFO[domain].weight / totalWeight));
-    for (const question of shuffle(pool.filter((item) => item.domain === domain)).slice(0, target)) {
-      if (picked.length < count && !used.has(question.id)) { picked.push(question); used.add(question.id); }
-    }
-  }
-  for (const question of shuffle(pool)) {
-    if (picked.length >= count) break;
-    if (!used.has(question.id)) { picked.push(question); used.add(question.id); }
-  }
-  return shuffle(picked);
-}
 
 export default function CcdvfExam() {
   const lang = useLang();
@@ -105,31 +77,31 @@ export default function CcdvfExam() {
 
   useEffect(() => {
     if (!exam || finished || seconds > 0 || submitted) return;
-    const question = exam[index];
-    const answer = { question, selected, ok: same(selected, question.correct) };
-    setAnswers((current) => [...current, answer]);
-    if (full) setIndex(exam.length); else setSubmitted(true);
+    if (full) {
+      setAnswers((current) => [...current, ...answersOnTimeout(exam, index, selected)]);
+      setIndex(exam.length);
+    } else {
+      setAnswers((current) => [...current, toAnswer(exam[index], selected)]);
+      setSubmitted(true);
+    }
   }, [seconds, exam, finished, full, index, selected, submitted]);
 
   const toggleDomain = (domain: CcdvfDomain) => setDomains((current) =>
     current.includes(domain) ? current.filter((item) => item !== domain) : [...current, domain]);
   const begin = (size: number) => {
     setRequestedSize(size);
-    setExam(pickWeighted(bank, size, domains));
+    setExam(pickWeighted(bank, size, domains).map(shuffleOptions));
     setIndex(0); setSelected([]); setSubmitted(false); setAnswers([]);
     setSeconds(size === 70 ? FULL_EXAM_SECONDS : PRACTICE_SECONDS);
   };
   const choose = (option: number) => {
     if (submitted || !exam) return;
     const limit = exam[index].correct.length;
-    setSelected((current) => current.includes(option)
-      ? current.filter((item) => item !== option)
-      : current.length < limit ? [...current, option] : current);
+    setSelected((current) => toggleOption(current, option, limit));
   };
   const submit = () => {
     if (!exam || selected.length !== exam[index].correct.length) return;
-    const question = exam[index];
-    setAnswers((current) => [...current, { question, selected, ok: same(selected, question.correct) }]);
+    setAnswers((current) => [...current, toAnswer(exam[index], selected)]);
     if (full) {
       setIndex((value) => value + 1);
       setSelected([]);
@@ -179,9 +151,11 @@ export default function CcdvfExam() {
 
   if (finished) {
     const correct = answers.filter((answer) => answer.ok).length;
+    const unanswered = answers.filter((answer) => answer.selected.length === 0).length;
     const percent = answers.length ? Math.round(correct / answers.length * 100) : 0;
     return <>
       <div className="card"><h2>{ui.result}: {correct}/{answers.length} ({percent}%)</h2>
+        {unanswered > 0 && <p className="hint">⏱ {ui.expired}: {unanswered} {ui.unanswered}</p>}
         {CCDVF_DOMAINS.filter((domain) => answers.some((a) => a.question.domain === domain)).map((domain) => {
           const domainAnswers = answers.filter((a) => a.question.domain === domain);
           return <p key={domain}>{local(DOMAIN_INFO[domain].label, lang)}: <b>{domainAnswers.filter((a) => a.ok).length}/{domainAnswers.length}</b></p>;
@@ -201,7 +175,7 @@ export default function CcdvfExam() {
   }
 
   const question = exam[index];
-  const isCorrect = same(selected, question.correct);
+  const isCorrect = sameAnswer(selected, question.correct);
   return <div className="card">
     <p className="hint">{ui.question} {index + 1}/{exam.length} · <span className="badge">{local(DOMAIN_INFO[question.domain].label, lang)}</span>{" "}
       <b style={{ color: seconds <= 20 ? "#e5484d" : undefined }}>⏱ {ui.time}: {formatTime(seconds)}</b>

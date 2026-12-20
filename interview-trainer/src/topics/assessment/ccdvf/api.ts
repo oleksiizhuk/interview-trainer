@@ -25,7 +25,7 @@ export const fromApi = (question: ApiQuestion): CcdvfQuestion => ({
   options: question.options.map((option) => ({ ru: option.text, en: option.text })) as CcdvfQuestion["options"],
   correct: question.correctOptionIds.map((id) => question.options.findIndex((option) => option.id === id)),
   explanation: { ru: question.explanation, en: question.explanation }, source: "CCDV-F question bank API",
-  blueprintVersion: "1.1", reviewedAt: new Date().toISOString().slice(0, 10),
+  blueprintVersion: "1.1", reviewedAt: new Date().toISOString().slice(0, 10), fixedOrder: true,
 });
 
 // Merge, never replace: the NEST bank can be small or uneven across domains,

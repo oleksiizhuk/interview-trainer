@@ -30,14 +30,15 @@ the git-workflow skill).
   panel of 3 interviewers — how to pass it (HowToPass), the assessment test
   (Quiz limited to assessment sections + oral mock panel with a timer,
   open questions in `mockQuestions.ts`), My stories (STAR builder,
-  localStorage), Soft skills, AI (incl. Claude API / Claude Code / MCP pages
-  built from the user's course notes, repo github.com/oleksiizhuk/AI — link
-  back to its folders), Senior RN pages. Quiz banks: `soft.ts`,
+  localStorage), Soft skills, AI, Senior RN pages. Quiz banks: `soft.ts`,
   `ai.ts`, `senior-arch.ts`, `senior-ops.ts` (prefixes `Soft`, `AI`,
   `Senior`). Sections pick their tab via `mode` in SECTIONS.
   The Claude AI section (`mode: "claude"`): Claude certification — the CCDV-F
   mock exam (`src/topics/assessment/ccdvf/`, topic id `as-ccdvf` is linked
-  from outside — never rename); guard: `ccdvf.test.ts`.
+  from outside — never rename; logic in `exam.ts`, questions English-only, ≥70
+  offline covering the domain weights); guard: `ccdvf.test.ts`. Plus the
+  Claude API / Claude Code / MCP pages built from the user's course notes,
+  repo github.com/oleksiizhuk/AI — link back to its folders.
 - `interview-trainer/exercises/` — standalone JS Core scripts from earlier study
   rounds, run with `node exercises/<dir>/<file>.ts`. Deliberately CommonJS
   (own package.json) and outside the app's tsc — `this` puzzles need sloppy

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CCDVF_QUESTIONS } from "../topics/assessment/ccdvf/questions";
+import { CCDVF_EXTRA_QUESTIONS } from "../topics/assessment/ccdvf/questionsExtra";
+import { answersOnTimeout, domainQuotas, pickWeighted, shuffleOptions, toggleOption } from "../topics/assessment/ccdvf/exam";
 import { CCDVF_DOMAINS } from "../topics/assessment/ccdvf/types";
 import { generateQuestions, mergeBank } from "../topics/assessment/ccdvf/api";
 
@@ -23,6 +25,58 @@ describe("CCDV-F question bank", () => {
       expect(question.explanation.ru).not.toBe("");
       expect(question.explanation.en).not.toBe("");
     }
+  });
+});
+
+describe("CCDV-F exam logic", () => {
+  const all = [...CCDVF_DOMAINS];
+
+  it("has enough offline questions for a full exam by domain weights", () => {
+    for (const [domain, quota] of domainQuotas(70, all)) {
+      expect(CCDVF_QUESTIONS.filter((question) => question.domain === domain).length, domain).toBeGreaterThanOrEqual(quota);
+    }
+  });
+
+  it("does not give the answer away by option length", () => {
+    for (const { id, options } of CCDVF_EXTRA_QUESTIONS) {
+      const lengths = options.map((option) => option.en.length);
+      expect(Math.max(...lengths) / Math.min(...lengths), id).toBeLessThanOrEqual(1.5);
+    }
+  });
+
+  it.each([10, 20, 50, 70])("picks %i unique questions with every domain present", (count) => {
+    const picked = pickWeighted(CCDVF_QUESTIONS, count, all);
+    expect(new Set(picked.map((question) => question.id)).size).toBe(count);
+    expect(new Set(picked.map((question) => question.domain)).size).toBe(all.length);
+  });
+
+  it("shuffles options without losing the correct ones", () => {
+    const positions = new Set<number>();
+    for (const question of CCDVF_QUESTIONS) {
+      const mixed = shuffleOptions(question);
+      const texts = (item: typeof question) => item.correct.map((index) => item.options[index].en).sort();
+      expect(texts(mixed)).toEqual(texts(question));
+      mixed.correct.forEach((index) => positions.add(index));
+    }
+    expect(positions.size).toBe(4);
+  });
+
+  it("keeps the option order of API questions", () => {
+    const fixed = { ...CCDVF_QUESTIONS[0], fixedOrder: true as const };
+    expect(shuffleOptions(fixed)).toBe(fixed);
+  });
+
+  it("replaces a single choice and caps a multiple one", () => {
+    expect(toggleOption([0], 2, 1)).toEqual([2]);
+    expect(toggleOption([2], 2, 1)).toEqual([]);
+    expect(toggleOption([0], 2, 2)).toEqual([0, 2]);
+    expect(toggleOption([0, 2], 3, 2)).toEqual([0, 2]);
+  });
+
+  it("scores unanswered questions as wrong when the full exam times out", () => {
+    const exam = CCDVF_QUESTIONS.slice(0, 5);
+    const rest = answersOnTimeout(exam, 2, exam[2].correct);
+    expect(rest.map((answer) => answer.ok)).toEqual([true, false, false]);
   });
 });
 

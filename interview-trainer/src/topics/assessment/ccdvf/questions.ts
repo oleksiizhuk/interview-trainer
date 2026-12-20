@@ -1,3 +1,4 @@
+import { CCDVF_EXTRA_QUESTIONS } from "./questionsExtra";
 import type { CcdvfDomain, CcdvfQuestion, LangText } from "./types";
 
 const t = (ru: string, en: string): LangText => ({ ru, en });
@@ -141,4 +142,6 @@ export const CCDVF_QUESTIONS: CcdvfQuestion[] = [
     t("Який механізм найкращий?", "Which mechanism is best?"),
     [t("MCP server", "An MCP server"), t("Локальний Skill одного repo", "A local Skill in one repository"), t("CLAUDE.md", "CLAUDE.md"), t("Built-in command alias", "A built-in command alias")], [0],
     t("MCP дає client-neutral protocol boundary і незалежне розгортання capability.", "MCP provides a client-neutral protocol boundary and independent capability deployment.")),
+
+  ...CCDVF_EXTRA_QUESTIONS,
 ];
