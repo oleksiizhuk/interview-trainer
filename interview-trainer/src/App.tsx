@@ -298,19 +298,26 @@ const SECTIONS: Section[] = [
 const ALL_TOPICS = SECTIONS.flatMap((s) => s.topics);
 const sectionOf = (topicId: string) => SECTIONS.find((s) => s.topics.some((t) => t.id === topicId))?.name ?? "";
 
-// Верхние табы: RN — собес-тренажёр (с переключателем RU/EN),
+// Разделы сайта (mode): RN — собес-тренажёр (с переключателем RU/EN),
 // ENG — тренажёр английского (язык интерфейса там не нужен),
 // PATH — Learn Path, общий прогресс с другом (с переключателем RU/EN),
 // ASSESS — подготовка к senior-ассессменту (с переключателем RU/EN).
 const sectionMode = (s: Section): Mode => s.mode ?? "rn";
-const MODES: { id: Mode; label: string; sections: Section[] }[] = (["rn", "eng", "path", "assess"] as const).map((id) => ({
+const MODES: { id: Mode; sections: Section[] }[] = (["rn", "eng", "path", "assess"] as const).map((id) => ({
   id,
-  label: id.toUpperCase(),
   sections: SECTIONS.filter((s) => sectionMode(s) === id),
 }));
 const modeOf = (id: string): Mode => {
   const section = SECTIONS.find((s) => s.topics.some((t) => t.id === id));
   return section ? sectionMode(section) : "rn";
+};
+// Короткие подписи разделов в навигации: полные слова с иконкой, а не коды
+// RN / ENG — те читались как выбор языка.
+const MODE_NAV: Record<Mode, { icon: string; ru: string; en: string }> = {
+  rn: { icon: "💻", ru: "Собес", en: "Interview" },
+  eng: { icon: "📖", ru: "Английский", en: "English" },
+  path: { icon: "🗺️", ru: "Learn Path", en: "Learn Path" },
+  assess: { icon: "🎯", ru: "Ассессмент", en: "Assessment" },
 };
 const MODE_TITLE: Record<Mode, { ru: string; en: string }> = {
   rn: { ru: "Собес-тренажёр", en: "Interview Trainer" },
@@ -337,7 +344,7 @@ export default function App() {
   }));
   const mode = modeOf(topicId);
   const hasLangToggle = mode !== "eng";
-  // Таб ENG — всегда английский интерфейс (RU/EN — в табах RN и ASSESS)
+  // Раздел «Английский» — всегда английский интерфейс
   const uiLang: Lang = hasLangToggle ? lang : "en";
   const modeSections = MODES.find((m) => m.id === mode)?.sections ?? [];
   const [menuOpen, setMenuOpen] = useState(false); // мобильное меню (≤768px)
@@ -361,26 +368,24 @@ export default function App() {
   const pickMode = (m: Mode) => {
     if (m !== mode) pickTopic(lastTopic[m]);
   };
-  // RN | ENG | PATH — переключатель тренажёров; «Ассессмент» — отдельная кнопка,
-  // чтобы не выглядеть третьим «языком» в одном ряду с ENG.
+  // Все четыре раздела — один ряд равноправных кнопок; язык — отдельно (🌐).
+  // На телефоне в верхней панели подпись скрыта (CSS), остаётся иконка.
   const modeTabs = (cls: string) => (
-    <div className={cls}>
-      {MODES.filter((m) => m.id !== "assess").map((m) => (
-        <button key={m.id} className={mode === m.id ? "active" : ""} onClick={() => pickMode(m.id)}>
-          {m.label}
+    <div className={cls} role="group" aria-label={uiLang === "en" ? "Sections" : "Разделы"}>
+      {MODES.map((m) => (
+        <button
+          key={m.id}
+          className={mode === m.id ? "active" : ""}
+          aria-pressed={mode === m.id}
+          aria-label={MODE_NAV[m.id][uiLang]}
+          title={MODE_TITLE[m.id][uiLang]}
+          onClick={() => pickMode(m.id)}
+        >
+          <span aria-hidden="true">{MODE_NAV[m.id].icon}</span>
+          <span className="mode-label">{MODE_NAV[m.id][uiLang]}</span>
         </button>
       ))}
     </div>
-  );
-  const assessButton = (cls: string, label: string) => (
-    <button
-      className={cls + (mode === "assess" ? " active" : "")}
-      aria-pressed={mode === "assess"}
-      onClick={() => pickMode("assess")}
-      title={MODE_TITLE.assess[uiLang]}
-    >
-      {label}
-    </button>
   );
   useEffect(() => {
     window.history.replaceState(null, "", "#" + topicId);
@@ -420,7 +425,6 @@ export default function App() {
         </button>
         <span className="topbar-title">{title}</span>
         {modeTabs("topbar-modes")}
-        {assessButton("topbar-assess", "🎯")}
         {hasLangToggle && (
           <button
             className="topbar-lang"
@@ -435,7 +439,6 @@ export default function App() {
       {menuOpen && <div className="backdrop" onClick={() => setMenuOpen(false)} />}
       <nav className={"sidebar" + (menuOpen ? " open" : "")}>
         {modeTabs("mode-tabs")}
-        {assessButton("assess-btn", "🎯 " + MODE_TITLE.assess[uiLang])}
         <h2>{MODE_TITLE[mode][uiLang]}</h2>
         {hasLangToggle && (
           <div className="lang-toggle" role="group" aria-label={uiLang === "en" ? "Language" : "Язык"}>

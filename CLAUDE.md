@@ -83,8 +83,9 @@ Invoke the matching project skill BEFORE the task, every time: `interview-topic`
 
 - Register new topics in `interview-trainer/src/App.tsx` (SECTIONS), section
   order: JS Core → React → Redux → ... → Тренировка → Разное. The sidebar has
-  three top tabs (RN = interview trainer, ENG = English, ASSESS = senior
-  assessment prep; a section's tab is its `mode` field) and section headers
+  four top buttons with full names (Собес = `rn`, Английский = `eng`, Learn
+  Path = `path`, Ассессмент = `assess`; a section's button is its `mode`
+  field; never short codes like ENG — they read as a language switch) and section headers
   are accordions (the current topic's section opens automatically).
 - Add 2–3 questions for every new topic to `src/quiz/questions.ts`
   ({ t, q, o[4], a, e }), keeping the topic order in the bank.

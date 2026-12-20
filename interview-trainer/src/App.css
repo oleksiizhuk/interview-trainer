@@ -18,18 +18,17 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color
 .sidebar button.section-title:hover { color: #cfd2e3; background: #23233b; }
 .section-title .chev { transition: transform 0.15s ease; font-size: 12px; }
 .section-title.open .chev { transform: rotate(90deg); }
-/* верхние табы RN / ENG */
-.mode-tabs {
-  flex-direction: row !important; gap: 0 !important; margin: 0 8px 12px; flex-shrink: 0;
-  border: 1px solid #3a3a58; border-radius: 8px; overflow: hidden;
+/* разделы сайта — сетка 2×2: иконка + полное название */
+.sidebar .mode-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 8px 12px; flex-shrink: 0;
 }
-.mode-tabs button {
-  flex: 1; text-align: center; padding: 7px 0; border-radius: 0;
-  font-size: 13px; font-weight: 700; letter-spacing: 1px;
+.sidebar .mode-tabs button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px; border: 1px solid #3a3a58; font-size: 12.5px; font-weight: 600;
 }
-.mode-tabs button.active { background: #4f6ef7; color: #fff; }
+.sidebar .mode-tabs button.active { border-color: #4f6ef7; }
 /* RU | EN — язык интерфейса: зелёный и с подписью «🌐 Язык», чтобы не путать
-   с переключателем тренажёров RN | ENG (синий) */
+   с переключателем разделов (синий) */
 .sidebar .lang-toggle { flex-direction: row; align-items: center; gap: 6px; margin: 0 8px 8px; }
 .lang-label { color: #8b8fa8; font-size: 12px; margin-right: auto; white-space: nowrap; }
 .sidebar .lang-toggle button {
@@ -187,7 +186,7 @@ button.en-opt.wrong { background: #ffd9d9; border-color: #e5484d; }
     border-radius: 8px; font-size: 18px; line-height: 1; cursor: pointer;
     min-width: 40px; min-height: 40px;
   }
-  /* язык — зелёная рамка и 🌐, чтобы «RU» не читался как ещё один таб рядом с RN | ENG */
+  /* язык — зелёная рамка и 🌐, чтобы «RU» не читался как ещё один раздел */
   .topbar-lang { font-size: 12px; font-weight: 700; border-color: #2f9e44; padding: 0 6px; white-space: nowrap; flex-shrink: 0; }
   .topbar-modes {
     display: flex; margin-left: auto; flex-shrink: 0;
@@ -195,9 +194,10 @@ button.en-opt.wrong { background: #ffd9d9; border-color: #e5484d; }
   }
   .topbar-modes button {
     border: 0; background: transparent; color: #fff; cursor: pointer;
-    padding: 0 10px; min-height: 38px; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 0 8px; min-height: 38px; font-size: 17px;
   }
   .topbar-modes button.active { background: #4f6ef7; }
+  .topbar-modes .mode-label { display: none; }
   .topbar-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
   .sidebar {
@@ -228,22 +228,6 @@ button.en-opt.wrong { background: #ffd9d9; border-color: #e5484d; }
   .en-story, .en-gap { font-size: 15.5px; }
   /* iOS Safari зумит страницу при фокусе на поле с шрифтом < 16px */
   textarea, input, .editor { font-size: 16px !important; }
-}
-
-/* ── Кнопка «Ассессмент» (отдельно от переключателя RN | ENG) */
-.sidebar button.assess-btn {
-  margin: 0 8px 12px; text-align: center; font-weight: 700;
-  border: 1px solid #f59f00; color: #ffd43b; background: transparent; border-radius: 8px;
-}
-.sidebar button.assess-btn.active { background: #f59f00; color: #1e1e2e; }
-.topbar-assess { display: none; }
-@media (max-width: 768px) {
-  .topbar-assess {
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    min-width: 40px; min-height: 40px; border-radius: 8px; cursor: pointer;
-    border: 1px solid #f59f00; background: transparent; font-size: 18px;
-  }
-  .topbar-assess.active { background: #f59f00; }
 }
 
 /* ── AI-чат: плавающая кнопка и панель */

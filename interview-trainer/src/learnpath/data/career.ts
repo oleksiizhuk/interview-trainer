@@ -421,8 +421,8 @@ export const CAREER_TRACK: PathTrack = {
           ),
           tasks: [
             t(
-              "Записать 6–8 историй по STAR в разделе «My stories» (ASSESS) тренажёра",
-              "Write 6–8 STAR stories in the trainer's “My stories” section (ASSESS)"
+              "Записать 6–8 историй по STAR в разделе «Ассессмент → My stories» тренажёра",
+              "Write 6–8 STAR stories in the trainer's “Assessment → My stories” page"
             ),
             t(
               "Подготовить рассказ об архитектуре RN-монорепо на 5 минут: решения и trade-offs",
@@ -453,8 +453,8 @@ export const CAREER_TRACK: PathTrack = {
               "Weekly — a 45-minute mock: take turns as interviewer and candidate"
             ),
             t(
-              "Использовать устную панель с таймером из ASSESS-таба",
-              "Use the oral panel with a timer from the ASSESS tab"
+              "Использовать устную панель с таймером из раздела «Ассессмент»",
+              "Use the oral panel with a timer from the Assessment section"
             ),
             t(
               "Записывать фидбэк: что было сильным, что улучшить к следующему разу",
@@ -513,13 +513,13 @@ export const CAREER_TRACK: PathTrack = {
           title: t("Регулярная разговорная практика", "Regular speaking practice"),
           kind: "life",
           why: t(
-            "Технический словарь забывается без практики. Короткие регулярные сессии и раздел ENG в тренажёре держат язык в тонусе.",
-            "Technical vocabulary fades without practice. Short regular sessions and the trainer's ENG tab keep the language in shape."
+            "Технический словарь забывается без практики. Короткие регулярные сессии и раздел «Английский» в тренажёре держат язык в тонусе.",
+            "Technical vocabulary fades without practice. Short regular sessions and the trainer's English section keep the language in shape."
           ),
           tasks: [
             t(
-              "2 раза в неделю — 15 минут карточек и spaced review в ENG-табе тренажёра",
-              "Twice a week — 15 minutes of cards and spaced review in the trainer's ENG tab"
+              "2 раза в неделю — 15 минут карточек и spaced review в разделе «Английский» тренажёра",
+              "Twice a week — 15 minutes of cards and spaced review in the trainer's English section"
             ),
             t(
               "Раз в неделю проводить mock с другом полностью на английском",
